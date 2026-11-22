@@ -147,9 +147,17 @@ html, body {
   flex-shrink: 0;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1360px) {
   .brand-sub {
     display: none;
+  }
+}
+
+@media (max-width: 1280px) {
+  .header-controls .btn,
+  .header-controls .session-mode-badge {
+    padding: 5px 8px;
+    font-size: 0.78rem;
   }
 }
 
@@ -176,11 +184,17 @@ html, body {
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  text-decoration: none;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   background: var(--bg-hover);
   border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -1353,10 +1367,410 @@ html, body {
   border-color: var(--wrong-border);
 }
 
-.btn-danger-soft:hover {
+.btn-danger-soft:hover:not(:disabled) {
   background: var(--wrong);
   color: #fff;
   border-color: var(--wrong);
+}
+
+/* ==================== SHEET-HISTORY: PRACTICE & TEST MODES ==================== */
+.btn-practice {
+  background: var(--correct-bg);
+  color: var(--correct);
+  border-color: var(--correct-border);
+}
+
+.btn-practice:hover:not(:disabled) {
+  background: var(--correct);
+  color: #fff;
+  border-color: var(--correct);
+}
+
+.btn-test {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.btn-test:hover:not(:disabled) {
+  background: var(--warning);
+  color: #fff;
+  border-color: var(--warning);
+}
+
+.session-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-color);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.session-mode-badge.mode-practice {
+  background: var(--correct-bg);
+  color: var(--correct);
+  border-color: var(--correct-border);
+}
+
+.session-mode-badge.mode-test {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+/* Session Setup Modal */
+.session-setup-card {
+  max-width: 520px;
+  padding: 20px 24px;
+  gap: 14px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setup-field-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.required-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setup-select {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.setup-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.roster-status {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  min-height: 1.1em;
+}
+
+.roster-status.is-error {
+  color: var(--wrong);
+}
+
+.mode-info-box {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.mode-info-box.is-practice {
+  border-left-color: var(--correct);
+}
+
+.mode-info-box.is-test {
+  border-left-color: var(--warning);
+}
+
+.setup-error-msg {
+  background: var(--wrong-bg);
+  border: 1px solid var(--wrong-border);
+  color: var(--wrong);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.session-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* Save status banner (Summary & Pass modal) */
+.save-status-banner {
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+}
+
+.save-status-banner.is-saving {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.save-status-banner.is-saved {
+  background: var(--correct-bg);
+  border-color: var(--correct-border);
+  color: var(--correct);
+}
+
+.save-status-banner.is-error {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+/* History Modal Tabs & Sheet Records */
+.history-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.history-tab-btn {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.history-tab-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.history-tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.sheet-history-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.sheet-history-toolbar select {
+  min-width: 170px;
+  max-width: 240px;
+  text-align: left;
+}
+
+.sheet-source-badge {
+  margin-left: auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.sheet-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.sheet-record-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sheet-record-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sheet-record-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+}
+
+.sheet-record-time {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.record-badge-pass {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--correct-bg);
+  color: var(--correct);
+  border: 1px solid var(--correct-border);
+}
+
+.record-badge-abort {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--wrong-bg);
+  color: var(--wrong);
+  border: 1px solid var(--wrong-border);
+}
+
+.record-badge-practice {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.sheet-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.sheet-meta-chip {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+
+.sheet-record-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.practice-qa-details {
+  border-top: 1px dashed var(--border-color);
+  padding-top: 8px;
+}
+
+.practice-qa-details summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+  user-select: none;
+}
+
+.practice-qa-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.practice-qa-item {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  user-select: text;
+}
+
+.practice-qa-item.is-wrong {
+  border-left: 3px solid var(--wrong);
+}
+
+.practice-qa-item.is-correct {
+  border-left: 3px solid var(--correct);
+}
+
+.practice-qa-text-pre {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background: var(--bg-surface-alt);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  user-select: text;
 }
 
 </style>
@@ -1372,10 +1786,19 @@ html, body {
       </div>
       <div class="header-controls">
         <a href="index.html" class="btn" title="ポータル（アプリ選択画面）へ戻る"><span class="btn-icon">🏠</span><span>ポータル</span></a>
-        
+        <span id="session-mode-badge" class="session-mode-badge" style="display: none;"></span>
+        <button type="button" id="btn-end-session" class="btn btn-danger-soft" style="display: none;">⏹ 練習終了</button>
+        <button type="button" id="btn-open-practice" class="btn btn-practice" title="練習モードを開始（シートに記録）">
+          <span class="btn-icon">📘</span>
+          <span>練習モード</span>
+        </button>
+        <button type="button" id="btn-open-test" class="btn btn-test" title="テストモードを開始（シートに記録）">
+          <span class="btn-icon">🏆</span>
+          <span>テストモード</span>
+        </button>
         <button type="button" id="btn-back-setup" class="btn" style="display: none;">
           <span class="btn-icon">📋</span>
-          <span>パターン選択へ戻る</span>
+          <span>パターン選択</span>
         </button>
         <button type="button" id="btn-history" class="btn" title="これまでの解答履歴・記録を確認">
           <span class="btn-icon">📊</span>
@@ -1387,11 +1810,11 @@ html, body {
         </button>
         <button type="button" id="btn-theme" class="btn" title="ダークモード / ライトモード切替">
           <span class="btn-icon">🌙</span>
-          <span>ダークモード</span>
+          <span>ダーク</span>
         </button>
         <button type="button" id="btn-fullscreen" class="btn" title="全画面表示切替">
           <span class="btn-icon">⛶</span>
-          <span>全画面表示</span>
+          <span>全画面</span>
         </button>
       </div>
     </header>
@@ -1532,8 +1955,8 @@ html, body {
     <main id="view-summary" class="view">
       <div class="summary-card">
         <div class="summary-header">
-          <div class="summary-title">🎉 出題完了！おつかれさまでした</div>
-          <div class="summary-sub">今回の学習結果</div>
+          <div id="sum-title" class="summary-title">🎉 出題完了！おつかれさまでした</div>
+          <div id="sum-sub" class="summary-sub">今回の学習結果</div>
         </div>
 
         <div class="summary-stats">
@@ -1551,13 +1974,18 @@ html, body {
           </div>
           <div class="stat-box">
             <div id="sum-streak" class="stat-val">10 連続</div>
-            <div class="stat-label">最大連続正解</div>
+            <div id="sum-fourth-label" class="stat-label">最大連続正解</div>
           </div>
         </div>
+
+        <div id="summary-save-status" class="save-status-banner" style="display: none;"></div>
 
         <div class="summary-actions">
           <button type="button" id="btn-review-wrong" class="btn btn-primary" style="display:none;">
             ❌ 間違えた問題だけ復習する
+          </button>
+          <button type="button" id="btn-retry-session" class="btn btn-primary" style="display:none;">
+            🔄 もう一度挑戦する
           </button>
           <button type="button" id="btn-retry-same" class="btn btn-primary">
             🔄 同じ設定でもう一度解く
@@ -1583,9 +2011,13 @@ html, body {
       <div class="pass-badge-box">
         <span class="pass-badge">👑 合格認定</span>
       </div>
+      <div id="pass-save-status" class="save-status-banner" style="display: none;"></div>
       <div class="pass-actions">
         <button type="button" id="btn-pass-continue" class="btn btn-primary pass-btn">
           ▶ このまま出題を続ける
+        </button>
+        <button type="button" id="btn-pass-retry-test" class="btn btn-primary pass-btn" style="display: none;">
+          🏆 もう一度テストする
         </button>
         <button type="button" id="btn-pass-history" class="btn">
           📊 履歴を見る
@@ -1609,8 +2041,17 @@ html, body {
         <button type="button" id="btn-close-history" class="modal-close-btn" title="閉じる (Esc)">✕</button>
       </div>
 
-      <!-- History Top Summary Stats -->
-      <div class="history-stats-bar">
+      <!-- History Tabs -->
+      <div class="history-tabs" role="tablist">
+        <button type="button" class="history-tab-btn active" data-htab="all">📝 すべて</button>
+        <button type="button" class="history-tab-btn" data-htab="wrong">❌ 間違いのみ</button>
+        <button type="button" class="history-tab-btn" data-htab="correct">⭕ 正解のみ</button>
+        <button type="button" class="history-tab-btn" data-htab="test">🏆 テスト履歴</button>
+        <button type="button" class="history-tab-btn" data-htab="practice">📘 練習履歴</button>
+      </div>
+
+      <!-- History Top Summary Stats (Local Tabs) -->
+      <div id="history-stats-bar" class="history-stats-bar">
         <div class="h-stat-item">
           <span class="h-stat-val" id="hist-total">0</span>
           <span class="h-stat-lbl">総解答数</span>
@@ -1633,24 +2074,36 @@ html, body {
         </div>
       </div>
 
+      <!-- Sheet History Toolbar (Test / Practice Tabs) -->
+      <div id="sheet-history-toolbar" class="sheet-history-toolbar" style="display: none;">
+        <select id="sheet-history-name-filter" class="btn" title="氏名で絞り込み">
+          <option value="">全員表示</option>
+        </select>
+        <button type="button" id="btn-refresh-sheet-history" class="btn">🔄 更新</button>
+        <span id="sheet-history-source-status" class="sheet-source-badge">☁️ スプレッドシート</span>
+      </div>
+
       <!-- Scrollable History List -->
       <div class="history-list-wrap">
-        <div id="history-empty" class="history-empty" style="display: none;">
-          まだ解答履歴がありません。問題を解くとここに記録されます。
+        <div id="local-history-panel">
+          <div id="history-empty" class="history-empty" style="display: none;">
+            まだ解答履歴がありません。問題を解くとここに記録されます。
+          </div>
+          <table id="history-table" class="history-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">結果</th>
+                <th style="width: 90px;">パターン</th>
+                <th>問題文</th>
+                <th>正解の式</th>
+                <th style="width: 140px;">あなたの解答</th>
+                <th style="width: 80px;">時間</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
         </div>
-        <table id="history-table" class="history-table">
-          <thead>
-            <tr>
-              <th style="width: 50px;">結果</th>
-              <th style="width: 90px;">パターン</th>
-              <th>問題文</th>
-              <th>正解の式</th>
-              <th style="width: 140px;">あなたの解答</th>
-              <th style="width: 80px;">時間</th>
-            </tr>
-          </thead>
-          <tbody id="history-tbody"></tbody>
-        </table>
+        <div id="sheet-history-list" class="sheet-history-list" style="display: none;"></div>
       </div>
 
       <!-- Modal Footer -->
@@ -1661,6 +2114,82 @@ html, body {
         <button type="button" id="btn-close-history-bottom" class="btn btn-primary">
           閉じる (Esc)
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SESSION SETUP MODAL (Practice / Test Mode) -->
+  <div id="modal-session-setup" class="modal-overlay" style="display: none;">
+    <div class="modal-card session-setup-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="session-modal-icon" class="modal-icon">📘</span>
+          <h2 id="session-modal-title" class="modal-title">練習モードの設定</h2>
+        </div>
+        <button type="button" id="btn-close-session-setup" class="modal-close-btn" title="閉じる (Esc)">✕</button>
+      </div>
+
+      <div class="setup-form">
+        <div class="setup-field">
+          <label for="session-user-select" class="setup-field-label">
+            <span>氏名</span>
+            <span class="required-tag">必須</span>
+          </label>
+          <div class="roster-row">
+            <select id="session-user-select" class="setup-select">
+              <option value="">-- 氏名を選択してください --</option>
+            </select>
+            <button type="button" id="btn-reload-roster" class="btn" title="名簿を再読込">🔄</button>
+          </div>
+          <div id="session-roster-status" class="roster-status">名簿を読み込み中...</div>
+        </div>
+
+        <div class="setup-field">
+          <label for="session-scope-select" class="setup-field-label">出題範囲（ジャンル）</label>
+          <select id="session-scope-select" class="setup-select"></select>
+        </div>
+
+        <div id="session-test-course-field" class="setup-field" style="display: none;">
+          <span class="setup-field-label">コース（連続正解の合格目標）</span>
+          <div class="seg-control">
+            <button type="button" class="seg-btn" data-test-goal="5">5連続</button>
+            <button type="button" class="seg-btn active" data-test-goal="10">10連続</button>
+            <button type="button" class="seg-btn" data-test-goal="15">15連続</button>
+            <button type="button" class="seg-btn" data-test-goal="20">20連続</button>
+          </div>
+        </div>
+
+        <div id="session-practice-order-field" class="setup-field">
+          <span class="setup-field-label">出題順（コース）</span>
+          <div class="seg-control">
+            <button type="button" class="seg-btn active" data-practice-order="random">ランダム</button>
+            <button type="button" class="seg-btn" data-practice-order="sequential">番号順</button>
+          </div>
+        </div>
+
+        <div class="setup-field">
+          <span class="setup-field-label">ヒント表示</span>
+          <div class="seg-control">
+            <button type="button" class="seg-btn" data-session-hint="false">ヒントなし</button>
+            <button type="button" class="seg-btn active" data-session-hint="true">ヒントあり</button>
+          </div>
+        </div>
+
+        <div class="setup-field">
+          <span class="setup-field-label">速さの単位表記</span>
+          <div class="seg-control">
+            <button type="button" class="seg-btn active" data-session-speed="prefix">分速m</button>
+            <button type="button" class="seg-btn" data-session-speed="slash">m/分</button>
+          </div>
+        </div>
+
+        <div id="session-mode-info" class="mode-info-box"></div>
+        <div id="session-setup-error" class="setup-error-msg" style="display: none;"></div>
+      </div>
+
+      <div class="session-modal-actions">
+        <button type="button" id="btn-cancel-session-setup" class="btn">キャンセル</button>
+        <button type="button" id="btn-confirm-start-session" class="btn btn-primary">📘 練習を開始する ▶</button>
       </div>
     </div>
   </div>
@@ -11321,6 +11850,16 @@ window.QUESTIONS_DATA = [
 
   const patternsData = window.QUESTIONS_DATA || [];
 
+  // ==================== GOOGLE SHEETS & MODE INTEGRATION ====================
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwTKRRxoPQ182Pg0o0960JXUH5-MKXNb0wU52G0i8VveZjpbLUZS45V0g6L_n4WL-Ty/exec';
+  const TEST_SHEET_NAME = '文字式テスト履歴';
+  const PRACTICE_SHEET_NAME = '文字式練習履歴';
+
+  const ROSTER_CACHE_KEY = 'mojishiki-roster-cache';
+  const PENDING_HISTORY_KEY = 'mojishiki-pending-history';
+  const LOCAL_TEST_HISTORY_KEY = 'mojishiki-local-test-history';
+  const LOCAL_PRACTICE_HISTORY_KEY = 'mojishiki-local-practice-history';
+
   // ==================== SOUND MANAGER (Web Audio API) ====================
   let audioCtx = null;
   let soundEnabled = localStorage.getItem('mojishiki_sound') !== 'false';
@@ -11368,25 +11907,21 @@ window.QUESTIONS_DATA = [
 
   function playCorrectSound() {
     if (!soundEnabled) return;
-    // Pleasant 2-tone chime (C5 -> E5 -> G5)
     playTone(523.25, 0.0, 0.12, 'sine', 0.18);
     playTone(659.25, 0.08, 0.28, 'sine', 0.22);
   }
 
   function playWrongSound() {
     if (!soundEnabled) return;
-    // Low double buzzer (Sawtooth)
     playTone(146.83, 0.0, 0.12, 'sawtooth', 0.16);
     playTone(138.59, 0.14, 0.18, 'sawtooth', 0.18);
   }
 
   function playPassFanfare() {
     if (!soundEnabled) return;
-    // Triumphant fanfare: C5 -> E5 -> G5 -> C6 chord
     playTone(523.25, 0.0, 0.12, 'triangle', 0.20);
     playTone(659.25, 0.12, 0.12, 'triangle', 0.22);
     playTone(783.99, 0.24, 0.16, 'triangle', 0.24);
-    // Chord on top
     playTone(523.25, 0.40, 0.65, 'triangle', 0.15);
     playTone(659.25, 0.40, 0.65, 'triangle', 0.18);
     playTone(783.99, 0.40, 0.65, 'triangle', 0.20);
@@ -11489,6 +12024,30 @@ window.QUESTIONS_DATA = [
     wrongQuestions: []
   };
 
+  // Practice / Test session state
+  let sessionMode = 'free';          // 'free' | 'practice' | 'test'
+  let pendingSetupMode = 'practice'; // 'practice' | 'test'
+  let lastFinishedSessionMode = 'free';
+  let sessionUserName = '';
+  let sessionScopeKey = 'all';
+  let sessionScopeLabel = '';
+  let sessionCourseLabel = '';
+  let sessionAllowHint = true;
+  let sessionTestGoal = 10;
+  let sessionPracticeOrder = 'random';
+  let sessionStartTime = 0;
+  let sessionRecordSaved = false;
+  let sessionBasePool = [];
+  let practiceHistoryItems = [];
+
+  // Remote & local sheet history state
+  let remoteTestHistory = null;
+  let remotePracticeHistory = null;
+  let remoteTestSource = 'sheet';
+  let remotePracticeSource = 'sheet';
+  let activeHistoryTab = 'all';
+  let isFlushingPending = false;
+
   // DOM Elements
   const viewSetup = document.getElementById('view-setup');
   const viewQuiz = document.getElementById('view-quiz');
@@ -11504,6 +12063,12 @@ window.QUESTIONS_DATA = [
   const btnSound = document.getElementById('btn-sound');
   const btnFullscreen = document.getElementById('btn-fullscreen');
   const btnHistory = document.getElementById('btn-history');
+
+  // Header Mode Controls
+  const btnOpenPractice = document.getElementById('btn-open-practice');
+  const btnOpenTest = document.getElementById('btn-open-test');
+  const sessionModeBadge = document.getElementById('session-mode-badge');
+  const btnEndSession = document.getElementById('btn-end-session');
 
   // Quiz DOM
   const progressLabel = document.getElementById('progress-label');
@@ -11532,10 +12097,15 @@ window.QUESTIONS_DATA = [
   const btnNextQuestion = document.getElementById('btn-next-question');
 
   // Summary DOM
+  const sumTitle = document.getElementById('sum-title');
+  const sumSub = document.getElementById('sum-sub');
   const sumTotal = document.getElementById('sum-total');
   const sumCorrect = document.getElementById('sum-correct');
   const sumAccuracy = document.getElementById('sum-accuracy');
   const sumStreak = document.getElementById('sum-streak');
+  const sumFourthLabel = document.getElementById('sum-fourth-label');
+  const summarySaveStatus = document.getElementById('summary-save-status');
+  const btnRetrySession = document.getElementById('btn-retry-session');
   const btnRetrySame = document.getElementById('btn-retry-same');
   const btnReviewWrong = document.getElementById('btn-review-wrong');
   const btnSummaryHistory = document.getElementById('btn-summary-history');
@@ -11544,7 +12114,9 @@ window.QUESTIONS_DATA = [
   // Modal 1: Pass Modal
   const modalPass = document.getElementById('modal-pass');
   const passMsg = document.getElementById('pass-msg');
+  const passSaveStatus = document.getElementById('pass-save-status');
   const btnPassContinue = document.getElementById('btn-pass-continue');
+  const btnPassRetryTest = document.getElementById('btn-pass-retry-test');
   const btnPassHistory = document.getElementById('btn-pass-history');
   const btnPassSetup = document.getElementById('btn-pass-setup');
 
@@ -11553,6 +12125,7 @@ window.QUESTIONS_DATA = [
   const btnCloseHistory = document.getElementById('btn-close-history');
   const btnCloseHistoryBottom = document.getElementById('btn-close-history-bottom');
   const btnClearHistory = document.getElementById('btn-clear-history');
+  const historyStatsBar = document.getElementById('history-stats-bar');
   const histTotal = document.getElementById('hist-total');
   const histAccuracy = document.getElementById('hist-accuracy');
   const histCurrentStreak = document.getElementById('hist-current-streak');
@@ -11560,6 +12133,268 @@ window.QUESTIONS_DATA = [
   const histPassCount = document.getElementById('hist-pass-count');
   const historyEmpty = document.getElementById('history-empty');
   const historyTbody = document.getElementById('history-tbody');
+  const localHistoryPanel = document.getElementById('local-history-panel');
+  const sheetHistoryToolbar = document.getElementById('sheet-history-toolbar');
+  const sheetHistoryNameFilter = document.getElementById('sheet-history-name-filter');
+  const btnRefreshSheetHistory = document.getElementById('btn-refresh-sheet-history');
+  const sheetHistorySourceStatus = document.getElementById('sheet-history-source-status');
+  const sheetHistoryList = document.getElementById('sheet-history-list');
+
+  // Modal 3: Session Setup Modal
+  const modalSessionSetup = document.getElementById('modal-session-setup');
+  const sessionModalIcon = document.getElementById('session-modal-icon');
+  const sessionModalTitle = document.getElementById('session-modal-title');
+  const btnCloseSessionSetup = document.getElementById('btn-close-session-setup');
+  const sessionUserSelect = document.getElementById('session-user-select');
+  const btnReloadRoster = document.getElementById('btn-reload-roster');
+  const sessionRosterStatus = document.getElementById('session-roster-status');
+  const sessionScopeSelect = document.getElementById('session-scope-select');
+  const sessionTestCourseField = document.getElementById('session-test-course-field');
+  const sessionPracticeOrderField = document.getElementById('session-practice-order-field');
+  const sessionModeInfo = document.getElementById('session-mode-info');
+  const sessionSetupError = document.getElementById('session-setup-error');
+  const btnCancelSessionSetup = document.getElementById('btn-cancel-session-setup');
+  const btnConfirmStartSession = document.getElementById('btn-confirm-start-session');
+
+  // ==================== PLAIN TEXT & FORMATTING HELPERS ====================
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatDateTimeJst(date) {
+    const d = date instanceof Date ? date : new Date();
+    const jst = new Date(d.getTime() + (d.getTimezoneOffset() + 540) * 60000);
+    const yyyy = jst.getFullYear();
+    const mm = String(jst.getMonth() + 1).padStart(2, '0');
+    const dd = String(jst.getDate()).padStart(2, '0');
+    const hh = String(jst.getHours()).padStart(2, '0');
+    const mi = String(jst.getMinutes()).padStart(2, '0');
+    const ss = String(jst.getSeconds()).padStart(2, '0');
+    return `${yyyy}/${mm}/${dd} ${hh}:${mi}:${ss}`;
+  }
+
+  function formatDurationLabel(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s < 60) return `${s}秒`;
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m}分${rem}秒`;
+  }
+
+  function convertFracExpr(n, d, hasTrailingFactor) {
+    let num = n.trim();
+    let den = d.trim();
+    if (/[+\- ]/.test(num)) num = `(${num})`;
+    if (/[+\- ]/.test(den) || /^\d+[a-zA-Z]/.test(den) || /^[a-zA-Z]{2,}/.test(den)) {
+      den = `(${den})`;
+    }
+    const frac = `${num}/${den}`;
+    return hasTrailingFactor ? `(${frac})` : frac;
+  }
+
+  function texToPlainText(str) {
+    let s = applySpeedUnit(String(str || ''));
+    s = s.replace(/\$([^$]+)\$/g, function (_, tex) {
+      let t = tex
+        .replace(/\\,\{\}\^\\circ\\text\{\s*C\s*\}/g, '℃')
+        .replace(/\^\\circ\\text\{\s*C\s*\}/g, '℃')
+        .replace(/\\circ/g, '°')
+        .replace(/\\left\(/g, '(')
+        .replace(/\\right\)/g, ')')
+        .replace(/\\times/g, '×')
+        .replace(/\\div/g, '÷')
+        .replace(/\\pm/g, '±')
+        .replace(/\\%/g, '%')
+        .replace(/\\text\{\s*([^}]*)\}/g, ' $1');
+      while (/\\frac\{([^{}]*)\}\{([^{}]*)\}/.test(t)) {
+        t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}(\s*[a-zA-Z(])?/g, function (_, n, d, trail) {
+          return convertFracExpr(n, d, Boolean(trail && trail.trim())) + (trail ? trail.trim() : '');
+        });
+      }
+      t = t
+        .replace(/\^\{([^}]*)\}/g, '^$1')
+        .replace(/[{}]/g, '');
+      return t;
+    });
+    return s
+      .replace(/<sup\b[^>]*>(.*?)<\/sup>/gi, '^$1')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&times;/g, '×')
+      .replace(/&divide;/g, '÷')
+      .replace(/&minus;/g, '−')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s+/g, '(')
+      .replace(/\s+\)/g, ')')
+      .trim();
+  }
+
+  function formatPracticeQaText(items) {
+    if (!Array.isArray(items) || items.length === 0) return '';
+    const lines = items.map((item, idx) => {
+      if (item.isCorrect) {
+        return `${idx + 1}. ⭕ ${item.q} → ${item.chosen}`;
+      }
+      return `${idx + 1}. ❌ ${item.q} → あなた: ${item.chosen}（正解: ${item.ans}）`;
+    });
+    const joined = lines.join('\n');
+    if (joined.length <= 45000) return joined;
+    return joined.slice(0, 44985) + '\n…（省略）';
+  }
+
+  // ==================== GOOGLE SHEETS SYNC & ROSTER ====================
+  function loadLocalHistory(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function addLocalHistoryItem(key, record) {
+    try {
+      const list = loadLocalHistory(key);
+      list.unshift(record);
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+    } catch (e) {}
+  }
+
+  function getPendingHistory() {
+    return loadLocalHistory(PENDING_HISTORY_KEY);
+  }
+
+  function savePendingHistory(list) {
+    try {
+      localStorage.setItem(PENDING_HISTORY_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function enqueuePendingHistory(record) {
+    const list = getPendingHistory();
+    list.push(record);
+    savePendingHistory(list);
+  }
+
+  async function sendHistoryRecord(record) {
+    const res = await fetch(DEFAULT_GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(record)
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    if (!data || !data.ok) {
+      throw new Error((data && data.error) || 'シート保存に失敗しました');
+    }
+    return data;
+  }
+
+  async function flushPendingHistory() {
+    if (isFlushingPending) return;
+    const queue = getPendingHistory();
+    if (queue.length === 0) return;
+    isFlushingPending = true;
+    try {
+      const remaining = [];
+      let sentAny = false;
+      for (let i = 0; i < queue.length; i++) {
+        try {
+          await sendHistoryRecord(queue[i]);
+          sentAny = true;
+        } catch (err) {
+          remaining.push(queue[i]);
+        }
+      }
+      savePendingHistory(remaining);
+      if (sentAny) {
+        remoteTestHistory = null;
+        remotePracticeHistory = null;
+      }
+    } finally {
+      isFlushingPending = false;
+    }
+  }
+
+  function populateRosterOptions(names, preserveValue) {
+    const prev = preserveValue ? sessionUserSelect.value : '';
+    sessionUserSelect.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '-- 氏名を選択してください --';
+    sessionUserSelect.appendChild(placeholder);
+
+    const unique = [];
+    const seen = new Set();
+    (Array.isArray(names) ? names : []).forEach(raw => {
+      const name = String(raw == null ? '' : raw).trim();
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      unique.push(name);
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sessionUserSelect.appendChild(opt);
+    });
+
+    if (prev && seen.has(prev)) {
+      sessionUserSelect.value = prev;
+    } else {
+      sessionUserSelect.value = '';
+    }
+    return unique.length;
+  }
+
+  async function loadRosterFromSheet(forceReload) {
+    sessionRosterStatus.classList.remove('is-error');
+    const cachedRaw = localStorage.getItem(ROSTER_CACHE_KEY);
+    let cachedNames = [];
+    if (cachedRaw) {
+      try {
+        const parsed = JSON.parse(cachedRaw);
+        if (Array.isArray(parsed)) cachedNames = parsed;
+      } catch (e) {}
+    }
+
+    if (cachedNames.length > 0 && !forceReload) {
+      const count = populateRosterOptions(cachedNames, Boolean(sessionUserSelect.value));
+      sessionRosterStatus.textContent = `名簿を読み込みました（キャッシュ ${count} 名）— 最新を確認中...`;
+    } else {
+      sessionRosterStatus.textContent = 'スプレッドシートから名簿を取得中...';
+    }
+
+    try {
+      const res = await fetch(DEFAULT_GAS_URL, { method: 'GET', cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.names)) {
+        throw new Error((data && data.error) || '名簿データの形式が不正です');
+      }
+      localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(data.names));
+      const count = populateRosterOptions(data.names, Boolean(sessionUserSelect.value));
+      sessionRosterStatus.textContent = `名簿取得完了（${count} 名）`;
+    } catch (err) {
+      if (cachedNames.length > 0) {
+        const count = populateRosterOptions(cachedNames, Boolean(sessionUserSelect.value));
+        sessionRosterStatus.textContent = `名簿（オフラインキャッシュ ${count} 名を使用中）`;
+      } else {
+        sessionRosterStatus.classList.add('is-error');
+        sessionRosterStatus.textContent = `名簿の取得に失敗しました（🔄ボタンで再試行できます）`;
+      }
+    }
+  }
 
   // ==================== SPEED UNIT CONVERSION & MATH RENDERING ====================
   function applySpeedUnit(str) {
@@ -11631,8 +12466,8 @@ window.QUESTIONS_DATA = [
     localStorage.setItem('mojishiki_theme', theme);
     const isDark = theme === 'dark';
     btnTheme.innerHTML = isDark
-      ? '<span class="btn-icon">☀️</span><span>ライトモード</span>'
-      : '<span class="btn-icon">🌙</span><span>ダークモード</span>';
+      ? '<span class="btn-icon">☀️</span><span>ライト</span>'
+      : '<span class="btn-icon">🌙</span><span>ダーク</span>';
   }
 
   btnTheme.addEventListener('click', () => {
@@ -11647,18 +12482,17 @@ window.QUESTIONS_DATA = [
   }
 
   btnSound.addEventListener('click', () => {
-    getAudioContext(); // Activate on user click
+    getAudioContext();
     soundEnabled = !soundEnabled;
     localStorage.setItem('mojishiki_sound', soundEnabled ? 'true' : 'false');
     updateSoundButton();
   });
 
-  // Fullscreen management
   function updateFullscreenButton() {
     const isFs = !!document.fullscreenElement;
     btnFullscreen.innerHTML = isFs
-      ? '<span class="btn-icon">🗗</span><span>全画面解除</span>'
-      : '<span class="btn-icon">⛶</span><span>全画面表示</span>';
+      ? '<span class="btn-icon">🗗</span><span>解除</span>'
+      : '<span class="btn-icon">⛶</span><span>全画面</span>';
   }
 
   btnFullscreen.addEventListener('click', () => {
@@ -11760,7 +12594,6 @@ window.QUESTIONS_DATA = [
     updatePatternSelectionUI();
   });
 
-  // Segmented controls for Order, Count & Goal Streak
   document.querySelectorAll('[data-order]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-order]').forEach(b => b.classList.remove('active'));
@@ -11788,6 +12621,9 @@ window.QUESTIONS_DATA = [
   function updateSpeedUnitUI() {
     document.querySelectorAll('[data-speed]').forEach(b => {
       b.classList.toggle('active', b.dataset.speed === speedUnitMode);
+    });
+    document.querySelectorAll('[data-session-speed]').forEach(b => {
+      b.classList.toggle('active', b.dataset.sessionSpeed === speedUnitMode);
     });
     if (btnQuizSpeed) {
       btnQuizSpeed.textContent = speedUnitMode === 'slash' ? '⚡ 速さ：m/分' : '⚡ 速さ：分速m';
@@ -11836,8 +12672,8 @@ window.QUESTIONS_DATA = [
     });
   }
 
-  // Quick Pattern Dropdown in Quiz View
   quickPatternSelect.addEventListener('change', () => {
+    if (sessionMode !== 'free') return;
     const val = quickPatternSelect.value;
     if (val === 'all') {
       patternsData.forEach(p => selectedPatternIds.add(p.id));
@@ -11849,11 +12685,11 @@ window.QUESTIONS_DATA = [
     startQuiz();
   });
 
-  // ==================== QUIZ EXECUTION ====================
-  function collectPool() {
+  // ==================== SESSION SETUP MODAL & MODE CONTROL ====================
+  function collectPoolForPatternIds(idSet) {
     const pool = [];
     patternsData.forEach(p => {
-      if (!selectedPatternIds.has(p.id)) return;
+      if (!idSet.has(p.id)) return;
       p.subpatterns.forEach(sp => {
         sp.questions.forEach(q => {
           pool.push({
@@ -11874,6 +12710,388 @@ window.QUESTIONS_DATA = [
     return pool;
   }
 
+  function collectPool() {
+    return collectPoolForPatternIds(selectedPatternIds);
+  }
+
+  function getScopeInfo(scopeKey) {
+    if (scopeKey === 'all') {
+      return {
+        label: '全15パターン',
+        pool: collectPoolForPatternIds(new Set(patternsData.map(p => p.id)))
+      };
+    }
+    if (scopeKey === 'selected') {
+      const ids = Array.from(selectedPatternIds).sort((a, b) => a - b);
+      const label = ids.length === patternsData.length
+        ? '全15パターン'
+        : (ids.length === 1
+          ? `P${ids[0]} ${patternsData.find(p => p.id === ids[0]).title}`
+          : `選択中(${ids.map(id => 'P' + id).join(',')})`);
+      return {
+        label,
+        pool: collectPoolForPatternIds(selectedPatternIds)
+      };
+    }
+    if (scopeKey === 'group_basic') {
+      return {
+        label: '基本・数量（P1〜7）',
+        pool: collectPoolForPatternIds(new Set([1, 2, 3, 4, 5, 6, 7]))
+      };
+    }
+    if (scopeKey === 'group_speed') {
+      return {
+        label: '単位・速さ（P8〜11）',
+        pool: collectPoolForPatternIds(new Set([8, 9, 10, 11]))
+      };
+    }
+    if (scopeKey === 'group_ratio') {
+      return {
+        label: '割合・売買・食塩水（P12〜15）',
+        pool: collectPoolForPatternIds(new Set([12, 13, 14, 15]))
+      };
+    }
+    if (scopeKey.startsWith('pat_')) {
+      const pid = Number(scopeKey.slice(4));
+      const pat = patternsData.find(p => p.id === pid);
+      if (pat) {
+        return {
+          label: `P${pat.id} ${pat.title}`,
+          pool: collectPoolForPatternIds(new Set([pid]))
+        };
+      }
+    }
+    return {
+      label: '全15パターン',
+      pool: collectPoolForPatternIds(new Set(patternsData.map(p => p.id)))
+    };
+  }
+
+  function populateScopeSelect() {
+    sessionScopeSelect.innerHTML = '';
+    const addOpt = (val, text) => {
+      const o = document.createElement('option');
+      o.value = val;
+      o.textContent = text;
+      sessionScopeSelect.appendChild(o);
+    };
+    const totalAll = patternsData.reduce((sum, p) => sum + p.subpatterns.reduce((s, sp) => s + sp.questions.length, 0), 0);
+    addOpt('all', `全15パターン（全${totalAll}問）`);
+    if (selectedPatternIds.size > 0 && selectedPatternIds.size < patternsData.length) {
+      const selCount = collectPool().length;
+      addOpt('selected', `現在選択中のパターン（${selectedPatternIds.size}パターン・${selCount}問）`);
+    }
+    addOpt('group_basic', '基本・数量（パターン1〜7・175問）');
+    addOpt('group_speed', '単位・速さ（パターン8〜11・155問）');
+    addOpt('group_ratio', '割合・売買・食塩水（パターン12〜15・120問）');
+    patternsData.forEach(p => {
+      const cnt = p.subpatterns.reduce((s, sp) => s + sp.questions.length, 0);
+      addOpt(`pat_${p.id}`, `パターン${p.id}：${p.title}（${cnt}問）`);
+    });
+
+    if (selectedPatternIds.size > 0 && selectedPatternIds.size < patternsData.length) {
+      sessionScopeSelect.value = 'selected';
+    } else {
+      sessionScopeSelect.value = 'all';
+    }
+  }
+
+  function updateSessionSetupHintButtons(allowHint) {
+    sessionAllowHint = Boolean(allowHint);
+    document.querySelectorAll('[data-session-hint]').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.sessionHint === 'true') === sessionAllowHint);
+    });
+  }
+
+  function openSessionSetupModal(mode) {
+    getAudioContext();
+    pendingSetupMode = mode === 'test' ? 'test' : 'practice';
+    const isTest = pendingSetupMode === 'test';
+
+    // Mandatory reset: prevent user mix-up on shared devices
+    sessionUserSelect.value = '';
+    sessionSetupError.style.display = 'none';
+    sessionSetupError.textContent = '';
+
+    populateScopeSelect();
+
+    sessionModalIcon.textContent = isTest ? '🏆' : '📘';
+    sessionModalTitle.textContent = isTest ? 'テストモードの設定' : '練習モードの設定';
+    sessionTestCourseField.style.display = isTest ? 'flex' : 'none';
+    sessionPracticeOrderField.style.display = isTest ? 'none' : 'flex';
+
+    updateSessionSetupHintButtons(!isTest);
+    updateSpeedUnitUI();
+
+    sessionModeInfo.className = `mode-info-box ${isTest ? 'is-test' : 'is-practice'}`;
+    sessionModeInfo.innerHTML = isTest
+      ? '🏆 <strong>テストモード：</strong>目標の連続正解数を達成すると「合格」となります。テスト結果（合格・中断）は Google スプレッドシートに自動保存されます。'
+      : '📘 <strong>練習モード：</strong>好きなタイミングで「⏹ 練習終了」を押して終了できます。1問ごとの問題と解答も Google スプレッドシートに保存されます。';
+
+    btnConfirmStartSession.className = `btn ${isTest ? 'btn-test' : 'btn-practice'}`;
+    btnConfirmStartSession.textContent = isTest ? '🏆 テストを開始する ▶' : '📘 練習を開始する ▶';
+
+    modalSessionSetup.style.display = 'flex';
+    flushPendingHistory();
+    loadRosterFromSheet(false);
+  }
+
+  function closeSessionSetupModal() {
+    modalSessionSetup.style.display = 'none';
+  }
+
+  function updateSessionHeaderUI() {
+    if (sessionMode === 'free') {
+      sessionModeBadge.style.display = 'none';
+      btnEndSession.style.display = 'none';
+      btnOpenPractice.style.display = 'inline-flex';
+      btnOpenTest.style.display = 'inline-flex';
+      btnHistory.disabled = false;
+      btnHistory.title = 'これまでの解答履歴・記録を確認';
+      quickPatternSelect.disabled = false;
+      btnBackSetup.style.display = viewSetup.classList.contains('active') ? 'none' : 'inline-flex';
+      return;
+    }
+
+    btnOpenPractice.style.display = 'none';
+    btnOpenTest.style.display = 'none';
+    btnBackSetup.style.display = 'none';
+    quickPatternSelect.disabled = true;
+
+    if (sessionMode === 'practice') {
+      sessionModeBadge.className = 'session-mode-badge mode-practice';
+      sessionModeBadge.textContent = `📘 ${sessionUserName}｜練習中 ${stats.correct}/${practiceHistoryItems.length}`;
+      sessionModeBadge.style.display = 'inline-flex';
+      btnEndSession.textContent = '⏹ 練習終了';
+      btnEndSession.style.display = 'inline-flex';
+      btnHistory.disabled = false;
+      btnHistory.title = 'これまでの解答履歴・記録を確認';
+    } else if (sessionMode === 'test') {
+      sessionModeBadge.className = 'session-mode-badge mode-test';
+      sessionModeBadge.textContent = `🏆 ${sessionUserName}｜テスト ${stats.streak}/${sessionTestGoal}連続`;
+      sessionModeBadge.style.display = 'inline-flex';
+      btnEndSession.textContent = '⏹ テスト中断';
+      btnEndSession.style.display = 'inline-flex';
+      btnHistory.disabled = true;
+      btnHistory.title = 'テスト中は履歴を開けません';
+    }
+  }
+
+  function startConfiguredSession() {
+    const selectedName = sessionUserSelect.value.trim();
+    if (!selectedName) {
+      sessionSetupError.textContent = '⚠️ 氏名を選択してください。名簿が出ない場合は右の「🔄」ボタンを押してください。';
+      sessionSetupError.style.display = 'block';
+      sessionUserSelect.focus();
+      return;
+    }
+
+    const scopeKey = sessionScopeSelect.value || 'all';
+    const scopeInfo = getScopeInfo(scopeKey);
+    if (!scopeInfo.pool || scopeInfo.pool.length === 0) {
+      sessionSetupError.textContent = '⚠️ 出題できる問題が見つかりません。別の範囲を選択してください。';
+      sessionSetupError.style.display = 'block';
+      return;
+    }
+
+    const activeSpeedBtn = document.querySelector('[data-session-speed].active');
+    if (activeSpeedBtn) {
+      setSpeedUnitMode(activeSpeedBtn.dataset.sessionSpeed);
+    }
+
+    if (autoNextTimer) {
+      clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+    modalPass.style.display = 'none';
+    modalHistory.style.display = 'none';
+    closeSessionSetupModal();
+
+    sessionMode = pendingSetupMode;
+    lastFinishedSessionMode = 'free';
+    sessionUserName = selectedName;
+    sessionScopeKey = scopeKey;
+    sessionScopeLabel = scopeInfo.label;
+    sessionCourseLabel = sessionMode === 'test'
+      ? `${sessionTestGoal}連続合格コース`
+      : (sessionPracticeOrder === 'sequential' ? '番号順練習' : 'ランダム練習');
+    sessionBasePool = scopeInfo.pool.slice();
+    sessionStartTime = Date.now();
+    sessionRecordSaved = false;
+    practiceHistoryItems = [];
+
+    quizQueue = (sessionMode === 'test' || sessionPracticeOrder === 'random')
+      ? shuffleArray(sessionBasePool)
+      : sessionBasePool.slice();
+    currentIndex = 0;
+    hasPassedThisRound = false;
+    stats = {
+      correct: 0,
+      wrong: 0,
+      streak: 0,
+      maxStreak: 0,
+      wrongQuestions: []
+    };
+
+    showView('quiz');
+    updateSessionHeaderUI();
+    loadQuestion();
+  }
+
+  function setSaveBannerState(el, state, text) {
+    if (!el) return;
+    el.classList.remove('is-saving', 'is-saved', 'is-error');
+    if (state) el.classList.add(state);
+    el.textContent = text;
+    el.style.display = 'block';
+  }
+
+  async function persistTestSessionRecord(record, statusEl) {
+    addLocalHistoryItem(LOCAL_TEST_HISTORY_KEY, record);
+    remoteTestHistory = null;
+    setSaveBannerState(statusEl, 'is-saving', '☁️ スプレッドシート「文字式テスト履歴」に保存中...');
+    try {
+      await sendHistoryRecord(record);
+      setSaveBannerState(statusEl, 'is-saved', '✅ Google スプレッドシートに保存しました');
+    } catch (err) {
+      enqueuePendingHistory(record);
+      setSaveBannerState(statusEl, 'is-error', '⚠️ 通信エラーのためローカルに退避しました（次回自動再送信します）');
+    }
+  }
+
+  async function persistPracticeSessionRecord(record, statusEl) {
+    addLocalHistoryItem(LOCAL_PRACTICE_HISTORY_KEY, record);
+    remotePracticeHistory = null;
+    setSaveBannerState(statusEl, 'is-saving', '☁️ スプレッドシート「文字式練習履歴」に保存中...');
+    try {
+      await sendHistoryRecord(record);
+      setSaveBannerState(statusEl, 'is-saved', '✅ Google スプレッドシートに保存しました（問題と解答つき）');
+    } catch (err) {
+      enqueuePendingHistory(record);
+      setSaveBannerState(statusEl, 'is-error', '⚠️ 通信エラーのためローカルに退避しました（次回自動再送信します）');
+    }
+  }
+
+  function buildCalcLabel() {
+    return `${sessionAllowHint ? 'ヒントあり' : 'ヒントなし'} / ${speedUnitMode === 'slash' ? 'm/分' : '分速m'}`;
+  }
+
+  function showSessionSummary(mode, record) {
+    lastFinishedSessionMode = mode;
+    sessionMode = 'free';
+    updateSessionHeaderUI();
+    showView('summary');
+
+    const total = record.totalAnswered;
+    const acc = total > 0 ? Math.round((record.correctCount / total) * 100) : 0;
+
+    sumTitle.textContent = mode === 'practice'
+      ? '📘 練習終了！おつかれさまでした'
+      : '🏆 テスト中断（記録を保存しました）';
+    sumSub.textContent = `${record.name} ｜ ${record.course} ｜ ${record.category} ｜ ${record.calc}`;
+    sumTotal.textContent = `${total} 問`;
+    sumCorrect.textContent = `${record.correctCount} 問`;
+    sumAccuracy.textContent = `${acc}%`;
+    sumStreak.textContent = formatDurationLabel(record.durationSec);
+    sumFourthLabel.textContent = '所要時間';
+
+    btnReviewWrong.style.display = 'none';
+    btnRetrySame.style.display = 'none';
+    btnRetrySession.style.display = 'inline-flex';
+    btnRetrySession.textContent = mode === 'practice' ? '📘 もう一度練習する' : '🏆 もう一度テストする';
+  }
+
+  function finishPracticeSession() {
+    if (sessionRecordSaved) return;
+    sessionRecordSaved = true;
+    const totalAnswered = practiceHistoryItems.length;
+    const correctCount = stats.correct;
+    const wrongCount = stats.wrong;
+    const durationSec = Math.max(1, Math.round((Date.now() - sessionStartTime) / 1000));
+    const record = {
+      mode: 'practice',
+      sheet: PRACTICE_SHEET_NAME,
+      timestamp: formatDateTimeJst(new Date()),
+      name: sessionUserName,
+      course: sessionCourseLabel,
+      category: sessionScopeLabel,
+      calc: buildCalcLabel(),
+      totalAnswered,
+      correctCount,
+      wrongCount,
+      accuracy: totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0,
+      durationSec,
+      items: practiceHistoryItems.slice(),
+      qaText: formatPracticeQaText(practiceHistoryItems)
+    };
+    showSessionSummary('practice', record);
+    persistPracticeSessionRecord(record, summarySaveStatus);
+  }
+
+  function finishTestSessionRecord(resultLabel, statusEl) {
+    if (sessionRecordSaved) return null;
+    sessionRecordSaved = true;
+    const totalAnswered = stats.correct + stats.wrong;
+    const durationSec = Math.max(1, Math.round((Date.now() - sessionStartTime) / 1000));
+    const record = {
+      mode: 'test',
+      sheet: TEST_SHEET_NAME,
+      timestamp: formatDateTimeJst(new Date()),
+      name: sessionUserName,
+      course: sessionCourseLabel,
+      category: sessionScopeLabel,
+      calc: buildCalcLabel(),
+      result: resultLabel,
+      totalAnswered,
+      correctCount: stats.correct,
+      wrongCount: stats.wrong,
+      durationSec
+    };
+    persistTestSessionRecord(record, statusEl);
+    return record;
+  }
+
+  function handleEndSessionClick() {
+    if (autoNextTimer) {
+      clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+    if (sessionMode === 'practice') {
+      if (practiceHistoryItems.length === 0) {
+        if (!confirm('まだ1問も解答していません。練習を終了しますか？（0問のためシートには保存されません）')) {
+          return;
+        }
+        sessionMode = 'free';
+        updateSessionHeaderUI();
+        showView('setup');
+        return;
+      }
+      finishPracticeSession();
+      return;
+    }
+
+    if (sessionMode === 'test') {
+      const answeredCount = stats.correct + stats.wrong;
+      if (answeredCount === 0) {
+        if (!confirm('まだ1問も解答していません。テストを中止しますか？')) {
+          return;
+        }
+        sessionMode = 'free';
+        updateSessionHeaderUI();
+        showView('setup');
+        return;
+      }
+      if (!confirm('テストを中断しますか？（ここまでの記録は「中断」としてスプレッドシートに保存されます）')) {
+        return;
+      }
+      const record = finishTestSessionRecord('中断', summarySaveStatus);
+      if (record) {
+        showSessionSummary('test', record);
+      }
+    }
+  }
+
+  // ==================== QUIZ EXECUTION ====================
   function shuffleArray(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -11890,6 +13108,9 @@ window.QUESTIONS_DATA = [
       autoNextTimer = null;
     }
     modalPass.style.display = 'none';
+    sessionMode = 'free';
+    lastFinishedSessionMode = 'free';
+    updateSessionHeaderUI();
 
     let pool = customPool || collectPool();
     if (pool.length === 0) return;
@@ -11932,11 +13153,12 @@ window.QUESTIONS_DATA = [
     }
     modalPass.style.display = 'none';
     modalHistory.style.display = 'none';
+    modalSessionSetup.style.display = 'none';
 
     viewSetup.classList.toggle('active', name === 'setup');
     viewQuiz.classList.toggle('active', name === 'quiz');
     viewSummary.classList.toggle('active', name === 'summary');
-    btnBackSetup.style.display = name === 'setup' ? 'none' : 'inline-flex';
+    btnBackSetup.style.display = (name !== 'setup' && sessionMode === 'free') ? 'inline-flex' : 'none';
   }
 
   function setActionSlotState(mode) {
@@ -11956,20 +13178,28 @@ window.QUESTIONS_DATA = [
     currentSelectedIndex = -1;
     currentQuestion = quizQueue[currentIndex];
 
-    // Status bar
     const total = quizQueue.length;
-    progressLabel.textContent = `第 ${currentIndex + 1} 問 / 全 ${total} 問`;
-    progressFill.style.width = `${((currentIndex + 1) / total) * 100}%`;
+    if (sessionMode === 'practice') {
+      const answeredCount = practiceHistoryItems.length;
+      progressLabel.textContent = `練習中：第 ${answeredCount + 1} 問`;
+      const baseLen = Math.max(1, sessionBasePool.length);
+      progressFill.style.width = `${(((currentIndex % baseLen) + 1) / baseLen) * 100}%`;
+    } else if (sessionMode === 'test') {
+      const totalDone = stats.correct + stats.wrong;
+      progressLabel.textContent = `テスト中：累計 ${totalDone + 1} 問目（連続 ${stats.streak} / ${sessionTestGoal}）`;
+      progressFill.style.width = `${Math.min(100, (stats.streak / Math.max(1, sessionTestGoal)) * 100)}%`;
+    } else {
+      progressLabel.textContent = `第 ${currentIndex + 1} 問 / 全 ${total} 問`;
+      progressFill.style.width = `${((currentIndex + 1) / total) * 100}%`;
+    }
     updateScorePills();
 
-    // Question Header & Badges
     if (qNumBadge) {
       qNumBadge.textContent = `Q${currentIndex + 1}`;
     }
     qPatternBadge.textContent = `パターン${currentQuestion.patternId}：${applySpeedUnit(currentQuestion.patternTitle)}`;
     qSubpatternBadge.innerHTML = `${currentQuestion.subpatternId} ${renderMathInString(currentQuestion.subpatternTitle)}（問${currentQuestion.num}）`;
 
-    // Dynamic font sizing based on visible text length so long word problems never overflow
     const plainLen = currentQuestion.text
       .replace(/\\text\{\s*([^}]*)\}/g, '$1')
       .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
@@ -11985,12 +13215,14 @@ window.QUESTIONS_DATA = [
 
     qText.innerHTML = renderMathInString(currentQuestion.text);
 
-    // Hint
+    // Hint visibility (respect Test/Practice session option)
+    const hintAllowed = sessionMode === 'free' || sessionAllowHint;
+    btnToggleHint.style.display = hintAllowed ? 'inline-flex' : 'none';
+    qHintBar.style.display = hintAllowed ? 'flex' : 'none';
     qHintBar.classList.remove('revealed');
-    qHintContent.innerHTML = renderMathInString(currentQuestion.patternHint);
+    qHintContent.innerHTML = hintAllowed ? renderMathInString(currentQuestion.patternHint) : '';
     btnToggleHint.textContent = '💡 考え方のヒント (H)';
 
-    // Build 4 shuffled choices
     const rawChoices = [
       { expr: currentQuestion.correct, isCorrect: true, reason: '正解の式です！' },
       ...currentQuestion.mistakes.map(m => ({
@@ -12015,7 +13247,6 @@ window.QUESTIONS_DATA = [
       choicesGrid.appendChild(btn);
     });
 
-    // Reset fixed Action Slot to prompt state
     setActionSlotState('prompt');
   }
 
@@ -12023,9 +13254,13 @@ window.QUESTIONS_DATA = [
     pillCorrect.textContent = `⭕ 正解 ${stats.correct}`;
     pillWrong.textContent = `❌ ミス ${stats.wrong}`;
 
-    if (goalStreak > 0) {
-      pillStreak.textContent = `🔥 ${stats.streak} / 目標 ${goalStreak} 連続`;
-      if (stats.streak >= goalStreak) {
+    const activeGoal = sessionMode === 'test'
+      ? sessionTestGoal
+      : (sessionMode === 'practice' ? 0 : goalStreak);
+
+    if (activeGoal > 0) {
+      pillStreak.textContent = `🔥 ${stats.streak} / 目標 ${activeGoal} 連続`;
+      if (stats.streak >= activeGoal) {
         pillStreak.style.background = 'var(--correct-bg)';
         pillStreak.style.color = 'var(--correct)';
       } else {
@@ -12036,6 +13271,10 @@ window.QUESTIONS_DATA = [
       pillStreak.textContent = `🔥 ${stats.streak} 連続`;
       pillStreak.style.background = 'var(--warning-bg)';
       pillStreak.style.color = 'var(--warning)';
+    }
+
+    if (sessionMode !== 'free') {
+      updateSessionHeaderUI();
     }
   }
 
@@ -12048,8 +13287,16 @@ window.QUESTIONS_DATA = [
     const chosen = currentChoices[selectedIndex];
     const isRight = chosen.isCorrect;
 
-    // Record in persistent history
     recordHistoryItem(currentQuestion, chosen.expr, isRight);
+
+    if (sessionMode === 'practice') {
+      practiceHistoryItems.push({
+        q: texToPlainText(currentQuestion.text),
+        chosen: texToPlainText(chosen.expr),
+        ans: texToPlainText(currentQuestion.correct),
+        isCorrect: isRight
+      });
+    }
 
     if (isRight) {
       stats.correct++;
@@ -12065,7 +13312,6 @@ window.QUESTIONS_DATA = [
     }
     updateScorePills();
 
-    // Style Choice Buttons
     const buttons = choicesGrid.querySelectorAll('.choice-btn');
     buttons.forEach((btn, idx) => {
       btn.disabled = true;
@@ -12082,32 +13328,53 @@ window.QUESTIONS_DATA = [
     if (isRight) {
       setActionSlotState('correct');
 
-      // Check for PASS condition (Goal Streak Achieved!)
-      if (goalStreak > 0 && stats.streak >= goalStreak && !hasPassedThisRound) {
+      if (sessionMode === 'test' && stats.streak >= sessionTestGoal && !hasPassedThisRound) {
         hasPassedThisRound = true;
         recordPassAchievement();
         playPassFanfare();
 
-        // Show Pass Congratulations Modal!
-        passMsg.innerHTML = `目標の <strong>${goalStreak} 連続正解</strong> を見事に達成しました！<br><span style="font-size:0.88rem; color:var(--text-secondary); margin-top:4px; display:inline-block;">文字式のルールがしっかり身についています！</span>`;
+        const record = finishTestSessionRecord('合格', passSaveStatus);
+        lastFinishedSessionMode = 'test';
+        sessionMode = 'free';
+        updateSessionHeaderUI();
+
+        const durText = record ? formatDurationLabel(record.durationSec) : '';
+        passMsg.innerHTML = `<strong>${escapeHtml(record ? record.name : sessionUserName)}</strong> さん、目標の <strong>${sessionTestGoal} 連続正解</strong> を見事に達成しました！<br><span style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px; display:inline-block;">${escapeHtml(record ? record.category : sessionScopeLabel)} ／ 所要時間 ${escapeHtml(durText)}</span>`;
+        btnPassContinue.style.display = 'none';
+        btnPassRetryTest.style.display = 'inline-flex';
         modalPass.style.display = 'flex';
         return;
       }
 
-      // Normal Correct: Auto advance after ~500ms
+      if (sessionMode === 'free' && goalStreak > 0 && stats.streak >= goalStreak && !hasPassedThisRound) {
+        hasPassedThisRound = true;
+        recordPassAchievement();
+        playPassFanfare();
+
+        passMsg.innerHTML = `目標の <strong>${goalStreak} 連続正解</strong> を見事に達成しました！<br><span style="font-size:0.88rem; color:var(--text-secondary); margin-top:4px; display:inline-block;">文字式のルールがしっかり身についています！</span>`;
+        passSaveStatus.style.display = 'none';
+        btnPassContinue.style.display = 'inline-flex';
+        btnPassRetryTest.style.display = 'none';
+        modalPass.style.display = 'flex';
+        return;
+      }
+
       autoNextTimer = setTimeout(() => {
         nextQuestion();
       }, 500);
     } else {
-      // Incorrect: Show concise wrong bar in the fixed action slot
       setActionSlotState('wrong');
       wrongFeedbackText.innerHTML = `正解：<strong>${renderMathInString(currentQuestion.correct)}</strong>`;
       if (wrongReasonText) {
         wrongReasonText.innerHTML = chosen.reason ? `⚠️ ${renderMathInString(chosen.reason)}` : '';
       }
-      btnNextQuestion.textContent = (currentIndex + 1 < quizQueue.length)
-        ? '次の問題へ進む (Enter / Space) ▶'
-        : '結果発表を見る (Enter / Space) 🏁';
+      if (sessionMode === 'free') {
+        btnNextQuestion.textContent = (currentIndex + 1 < quizQueue.length)
+          ? '次の問題へ進む (Enter / Space) ▶'
+          : '結果発表を見る (Enter / Space) 🏁';
+      } else {
+        btnNextQuestion.textContent = '次の問題へ進む (Enter / Space) ▶';
+      }
     }
   }
 
@@ -12117,6 +13384,19 @@ window.QUESTIONS_DATA = [
       autoNextTimer = null;
     }
     if (!answered) return;
+
+    if (sessionMode !== 'free') {
+      if (currentIndex + 1 >= quizQueue.length) {
+        const refill = (sessionMode === 'test' || sessionPracticeOrder === 'random')
+          ? shuffleArray(sessionBasePool)
+          : sessionBasePool.slice();
+        quizQueue = quizQueue.concat(refill);
+      }
+      currentIndex++;
+      loadQuestion();
+      return;
+    }
+
     if (currentIndex + 1 < quizQueue.length) {
       currentIndex++;
       loadQuestion();
@@ -12126,25 +13406,29 @@ window.QUESTIONS_DATA = [
   }
 
   function showSummary() {
+    lastFinishedSessionMode = 'free';
     showView('summary');
     const total = quizQueue.length;
     const acc = total > 0 ? Math.round((stats.correct / total) * 100) : 0;
 
+    sumTitle.textContent = '🎉 出題完了！おつかれさまでした';
+    sumSub.textContent = '今回の学習結果';
     sumTotal.textContent = `${total} 問`;
     sumCorrect.textContent = `${stats.correct} 問`;
     sumAccuracy.textContent = `${acc}%`;
     sumStreak.textContent = `${stats.maxStreak} 連続`;
+    sumFourthLabel.textContent = '最大連続正解';
+    summarySaveStatus.style.display = 'none';
+    btnRetrySession.style.display = 'none';
+    btnRetrySame.style.display = 'inline-flex';
 
     btnReviewWrong.style.display = stats.wrongQuestions.length > 0 ? 'inline-flex' : 'none';
     btnReviewWrong.textContent = `❌ 間違えた問題だけ復習する（${stats.wrongQuestions.length}問）`;
   }
 
-  // ==================== HISTORY MODAL UI ====================
-  function openHistoryModal() {
-    getAudioContext();
+  // ==================== HISTORY MODAL UI & SHEET HISTORY VIEWER ====================
+  function renderLocalHistoryTab(tab) {
     const hist = getStoredHistory();
-
-    // Summary stats
     histTotal.textContent = `${hist.totalAnswers}問`;
     const acc = hist.totalAnswers > 0 ? Math.round((hist.totalCorrect / hist.totalAnswers) * 100) : 0;
     histAccuracy.textContent = `${acc}%`;
@@ -12152,48 +13436,313 @@ window.QUESTIONS_DATA = [
     histMaxStreak.textContent = `${Math.max(hist.maxStreakEver, stats.maxStreak)}連勝`;
     histPassCount.textContent = `${hist.passCount}回`;
 
-    // Populate list
-    historyTbody.innerHTML = '';
-    if (!hist.logs || hist.logs.length === 0) {
-      historyEmpty.style.display = 'block';
-      document.getElementById('history-table').style.display = 'none';
-    } else {
-      historyEmpty.style.display = 'none';
-      document.getElementById('history-table').style.display = 'table';
-
-      hist.logs.forEach(item => {
-        const tr = document.createElement('tr');
-        const badgeClass = item.isCorrect ? 'h-badge-correct' : 'h-badge-wrong';
-        const badgeText = item.isCorrect ? '⭕ 正解' : '❌ ミス';
-        const chosenDisp = item.isCorrect ? '<span style="color:var(--text-muted);">-</span>' : renderMathInString(item.chosenExpr);
-
-        tr.innerHTML = `
-          <td><span class="${badgeClass}">${badgeText}</span></td>
-          <td><span class="h-pat-tag">P${item.patternId} ${item.subpatternId}</span></td>
-          <td>${renderMathInString(item.text)}</td>
-          <td><strong>${renderMathInString(item.correctExpr)}</strong></td>
-          <td>${chosenDisp}</td>
-          <td style="color:var(--text-muted); font-size:0.75rem;">${item.time}</td>
-        `;
-        historyTbody.appendChild(tr);
-      });
+    let logs = hist.logs || [];
+    if (tab === 'wrong') {
+      logs = logs.filter(item => !item.isCorrect);
+    } else if (tab === 'correct') {
+      logs = logs.filter(item => item.isCorrect);
     }
 
+    historyTbody.innerHTML = '';
+    if (logs.length === 0) {
+      historyEmpty.textContent = tab === 'wrong'
+        ? '間違えた問題はまだありません。'
+        : (tab === 'correct' ? '正解した問題はまだありません。' : 'まだ解答履歴がありません。問題を解くとここに記録されます。');
+      historyEmpty.style.display = 'block';
+      document.getElementById('history-table').style.display = 'none';
+      return;
+    }
+
+    historyEmpty.style.display = 'none';
+    document.getElementById('history-table').style.display = 'table';
+
+    logs.forEach(item => {
+      const tr = document.createElement('tr');
+      const badgeClass = item.isCorrect ? 'h-badge-correct' : 'h-badge-wrong';
+      const badgeText = item.isCorrect ? '⭕ 正解' : '❌ ミス';
+      const chosenDisp = item.isCorrect ? '<span style="color:var(--text-muted);">-</span>' : renderMathInString(item.chosenExpr);
+
+      tr.innerHTML = `
+        <td><span class="${badgeClass}">${badgeText}</span></td>
+        <td><span class="h-pat-tag">P${escapeHtml(item.patternId)} ${escapeHtml(item.subpatternId)}</span></td>
+        <td>${renderMathInString(item.text)}</td>
+        <td><strong>${renderMathInString(item.correctExpr)}</strong></td>
+        <td>${chosenDisp}</td>
+        <td style="color:var(--text-muted); font-size:0.75rem;">${escapeHtml(item.time)}</td>
+      `;
+      historyTbody.appendChild(tr);
+    });
+  }
+
+  function populateSheetNameFilter(records) {
+    const prev = sheetHistoryNameFilter.value;
+    sheetHistoryNameFilter.innerHTML = '<option value="">全員表示</option>';
+    const names = [];
+    const seen = new Set();
+    records.forEach(r => {
+      const n = String(r && r.name ? r.name : '').trim();
+      if (!n || seen.has(n)) return;
+      seen.add(n);
+      names.push(n);
+    });
+    names.sort((a, b) => a.localeCompare(b, 'ja'));
+    names.forEach(n => {
+      const opt = document.createElement('option');
+      opt.value = n;
+      opt.textContent = n;
+      sheetHistoryNameFilter.appendChild(opt);
+    });
+    sheetHistoryNameFilter.value = seen.has(prev) ? prev : '';
+  }
+
+  function renderSheetHistoryRecords(tab) {
+    const isTest = tab === 'test';
+    const records = isTest ? (remoteTestHistory || []) : (remotePracticeHistory || []);
+    const source = isTest ? remoteTestSource : remotePracticeSource;
+
+    sheetHistorySourceStatus.textContent = source === 'sheet'
+      ? '☁️ スプレッドシート'
+      : '📱 ローカル保存（オフライン）';
+
+    populateSheetNameFilter(records);
+    const filterName = sheetHistoryNameFilter.value;
+    const filtered = filterName ? records.filter(r => String(r.name || '').trim() === filterName) : records;
+
+    if (filtered.length === 0) {
+      sheetHistoryList.innerHTML = `<div class="history-empty">${
+        filterName
+          ? `${escapeHtml(filterName)} さんの${isTest ? 'テスト' : '練習'}履歴はまだありません。`
+          : `まだ${isTest ? 'テスト' : '練習'}履歴がありません。`
+      }</div>`;
+      return;
+    }
+
+    sheetHistoryList.innerHTML = filtered.map(r => {
+      if (isTest) {
+        const isPass = r.result === '合格';
+        const badgeCls = isPass ? 'record-badge-pass' : 'record-badge-abort';
+        return `
+          <div class="sheet-record-card">
+            <div class="sheet-record-head">
+              <div class="sheet-record-who">
+                <span>${escapeHtml(r.name || '（氏名なし）')}</span>
+                <span class="${badgeCls}">${escapeHtml(r.result || '')}</span>
+              </div>
+              <span class="sheet-record-time">${escapeHtml(r.timestamp || '')}</span>
+            </div>
+            <div class="sheet-record-meta">
+              <span class="sheet-meta-chip">🎯 ${escapeHtml(r.course || '')}</span>
+              <span class="sheet-meta-chip">📚 ${escapeHtml(r.category || '')}</span>
+              <span class="sheet-meta-chip">⚙️ ${escapeHtml(r.calc || '')}</span>
+            </div>
+            <div class="sheet-record-stats">
+              <span>合計 ${Number(r.totalAnswered || 0)} 問</span>
+              <span>⭕ 正解 ${Number(r.correctCount || 0)}</span>
+              <span>❌ 不正解 ${Number(r.wrongCount || 0)}</span>
+              <span>⏱️ ${escapeHtml(formatDurationLabel(r.durationSec))}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const items = Array.isArray(r.items) ? r.items : [];
+      let detailsHtml = '';
+      if (items.length > 0) {
+        const listHtml = items.map((it, idx) => {
+          const ok = Boolean(it.isCorrect);
+          const itemCls = ok ? 'is-correct' : 'is-wrong';
+          const ansPart = ok
+            ? `⭕ ${idx + 1}. ${escapeHtml(it.q)} → <strong>${escapeHtml(it.chosen)}</strong>`
+            : `❌ ${idx + 1}. ${escapeHtml(it.q)} → あなた: <strong>${escapeHtml(it.chosen)}</strong>（正解: <strong>${escapeHtml(it.ans)}</strong>）`;
+          return `<div class="practice-qa-item ${itemCls}">${ansPart}</div>`;
+        }).join('');
+        detailsHtml = `
+          <details class="practice-qa-details">
+            <summary>📝 問題と解答を見る（${items.length}問）</summary>
+            <div class="practice-qa-list">${listHtml}</div>
+          </details>
+        `;
+      } else if (r.qaText) {
+        detailsHtml = `
+          <details class="practice-qa-details">
+            <summary>📝 問題と解答を見る</summary>
+            <pre class="practice-qa-text-pre">${escapeHtml(r.qaText)}</pre>
+          </details>
+        `;
+      }
+
+      return `
+        <div class="sheet-record-card">
+          <div class="sheet-record-head">
+            <div class="sheet-record-who">
+              <span>${escapeHtml(r.name || '（氏名なし）')}</span>
+              <span class="record-badge-practice">正答率 ${Number(r.accuracy || 0)}%</span>
+            </div>
+            <span class="sheet-record-time">${escapeHtml(r.timestamp || '')}</span>
+          </div>
+          <div class="sheet-record-meta">
+            <span class="sheet-meta-chip">📘 ${escapeHtml(r.course || '')}</span>
+            <span class="sheet-meta-chip">📚 ${escapeHtml(r.category || '')}</span>
+            <span class="sheet-meta-chip">⚙️ ${escapeHtml(r.calc || '')}</span>
+          </div>
+          <div class="sheet-record-stats">
+            <span>合計 ${Number(r.totalAnswered || 0)} 問</span>
+            <span>⭕ 正解 ${Number(r.correctCount || 0)}</span>
+            <span>❌ 不正解 ${Number(r.wrongCount || 0)}</span>
+            <span>⏱️ ${escapeHtml(formatDurationLabel(r.durationSec))}</span>
+          </div>
+          ${detailsHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function loadAndRenderSheetHistory(tab, forceRefresh) {
+    const isTest = tab === 'test';
+    sheetHistorySourceStatus.textContent = '⏳ 読み込み中...';
+    sheetHistoryList.innerHTML = '<div class="history-empty">スプレッドシートから履歴を読み込み中...</div>';
+
+    await flushPendingHistory();
+
+    const cached = isTest ? remoteTestHistory : remotePracticeHistory;
+    if (cached !== null && !forceRefresh) {
+      renderSheetHistoryRecords(tab);
+      return;
+    }
+
+    const action = isTest ? 'history' : 'practice_history';
+    const sheetName = isTest ? TEST_SHEET_NAME : PRACTICE_SHEET_NAME;
+    const localKey = isTest ? LOCAL_TEST_HISTORY_KEY : LOCAL_PRACTICE_HISTORY_KEY;
+
+    try {
+      const url = `${DEFAULT_GAS_URL}?action=${action}&sheet=${encodeURIComponent(sheetName)}`;
+      const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.records)) {
+        throw new Error((data && data.error) || '履歴データの取得に失敗しました');
+      }
+      if (isTest) {
+        remoteTestHistory = data.records;
+        remoteTestSource = 'sheet';
+      } else {
+        remotePracticeHistory = data.records;
+        remotePracticeSource = 'sheet';
+      }
+    } catch (err) {
+      const localRecords = loadLocalHistory(localKey);
+      if (isTest) {
+        remoteTestHistory = localRecords;
+        remoteTestSource = 'local';
+      } else {
+        remotePracticeHistory = localRecords;
+        remotePracticeSource = 'local';
+      }
+    }
+
+    if (activeHistoryTab === tab) {
+      renderSheetHistoryRecords(tab);
+    }
+  }
+
+  function switchHistoryTab(tab) {
+    activeHistoryTab = tab || 'all';
+    document.querySelectorAll('.history-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.htab === activeHistoryTab);
+    });
+
+    const isSheetTab = activeHistoryTab === 'test' || activeHistoryTab === 'practice';
+    historyStatsBar.style.display = isSheetTab ? 'none' : 'grid';
+    localHistoryPanel.style.display = isSheetTab ? 'none' : 'block';
+    sheetHistoryToolbar.style.display = isSheetTab ? 'flex' : 'none';
+    sheetHistoryList.style.display = isSheetTab ? 'flex' : 'none';
+    btnClearHistory.style.display = isSheetTab ? 'none' : 'inline-flex';
+
+    if (isSheetTab) {
+      loadAndRenderSheetHistory(activeHistoryTab, false);
+    } else {
+      renderLocalHistoryTab(activeHistoryTab);
+    }
+  }
+
+  function openHistoryModal(initialTab) {
+    if (sessionMode === 'test') return;
+    getAudioContext();
+    const tab = (typeof initialTab === 'string' && initialTab) ? initialTab : 'all';
     modalHistory.style.display = 'flex';
+    flushPendingHistory();
+    switchHistoryTab(tab);
   }
 
   function closeHistoryModal() {
     modalHistory.style.display = 'none';
   }
 
+  // ==================== EVENT LISTENERS ====================
+  // Session Setup Modal Listeners
+  btnOpenPractice.addEventListener('click', () => openSessionSetupModal('practice'));
+  btnOpenTest.addEventListener('click', () => openSessionSetupModal('test'));
+  btnEndSession.addEventListener('click', handleEndSessionClick);
+  btnCloseSessionSetup.addEventListener('click', closeSessionSetupModal);
+  btnCancelSessionSetup.addEventListener('click', closeSessionSetupModal);
+  btnReloadRoster.addEventListener('click', () => loadRosterFromSheet(true));
+  btnConfirmStartSession.addEventListener('click', startConfiguredSession);
+  sessionUserSelect.addEventListener('change', () => {
+    if (sessionUserSelect.value) {
+      sessionSetupError.style.display = 'none';
+    }
+  });
+  modalSessionSetup.addEventListener('click', (e) => {
+    if (e.target === modalSessionSetup) closeSessionSetupModal();
+  });
+
+  document.querySelectorAll('[data-test-goal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-test-goal]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      sessionTestGoal = Number(btn.dataset.testGoal);
+    });
+  });
+
+  document.querySelectorAll('[data-practice-order]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-practice-order]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      sessionPracticeOrder = btn.dataset.practiceOrder;
+    });
+  });
+
+  document.querySelectorAll('[data-session-hint]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      updateSessionSetupHintButtons(btn.dataset.sessionHint === 'true');
+    });
+  });
+
+  document.querySelectorAll('[data-session-speed]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setSpeedUnitMode(btn.dataset.sessionSpeed);
+    });
+  });
+
   // Pass Modal Actions
   btnPassContinue.addEventListener('click', () => {
     modalPass.style.display = 'none';
-    nextQuestion();
+    if (lastFinishedSessionMode === 'free') {
+      nextQuestion();
+    }
+  });
+  btnPassRetryTest.addEventListener('click', () => {
+    modalPass.style.display = 'none';
+    showView('setup');
+    openSessionSetupModal('test');
   });
   btnPassHistory.addEventListener('click', () => {
+    const targetTab = lastFinishedSessionMode === 'test' ? 'test' : 'all';
     modalPass.style.display = 'none';
-    openHistoryModal();
+    if (targetTab === 'test') {
+      showView('setup');
+    }
+    openHistoryModal(targetTab);
   });
   btnPassSetup.addEventListener('click', () => {
     modalPass.style.display = 'none';
@@ -12201,25 +13750,49 @@ window.QUESTIONS_DATA = [
   });
 
   // History Modal Actions
-  btnHistory.addEventListener('click', openHistoryModal);
-  btnSummaryHistory.addEventListener('click', openHistoryModal);
+  document.querySelectorAll('.history-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchHistoryTab(btn.dataset.htab);
+    });
+  });
+  sheetHistoryNameFilter.addEventListener('change', () => {
+    if (activeHistoryTab === 'test' || activeHistoryTab === 'practice') {
+      renderSheetHistoryRecords(activeHistoryTab);
+    }
+  });
+  btnRefreshSheetHistory.addEventListener('click', () => {
+    if (activeHistoryTab === 'test' || activeHistoryTab === 'practice') {
+      loadAndRenderSheetHistory(activeHistoryTab, true);
+    }
+  });
+
+  btnHistory.addEventListener('click', () => openHistoryModal('all'));
+  btnSummaryHistory.addEventListener('click', () => {
+    const tab = (lastFinishedSessionMode === 'test' || lastFinishedSessionMode === 'practice')
+      ? lastFinishedSessionMode
+      : 'all';
+    openHistoryModal(tab);
+  });
   btnCloseHistory.addEventListener('click', closeHistoryModal);
   btnCloseHistoryBottom.addEventListener('click', closeHistoryModal);
   btnClearHistory.addEventListener('click', () => {
     if (confirm('これまでの解答履歴・学習記録をすべて消去しますか？')) {
       localStorage.removeItem(STORAGE_KEY);
-      openHistoryModal();
+      renderLocalHistoryTab(activeHistoryTab);
     }
   });
 
-  // Background overlay click to close modals
   modalHistory.addEventListener('click', (e) => {
     if (e.target === modalHistory) closeHistoryModal();
   });
   modalPass.addEventListener('click', (e) => {
     if (e.target === modalPass) {
       modalPass.style.display = 'none';
-      nextQuestion();
+      if (lastFinishedSessionMode === 'test') {
+        showView('setup');
+      } else {
+        nextQuestion();
+      }
     }
   });
 
@@ -12229,10 +13802,15 @@ window.QUESTIONS_DATA = [
   btnNextQuestion.addEventListener('click', nextQuestion);
 
   btnToggleHint.addEventListener('click', () => {
+    if (sessionMode !== 'free' && !sessionAllowHint) return;
     const revealed = qHintBar.classList.toggle('revealed');
     btnToggleHint.textContent = revealed ? '💡 ヒントを隠す (H)' : '💡 考え方のヒント (H)';
   });
 
+  btnRetrySession.addEventListener('click', () => {
+    const targetMode = lastFinishedSessionMode === 'test' ? 'test' : 'practice';
+    openSessionSetupModal(targetMode);
+  });
   btnRetrySame.addEventListener('click', () => startQuiz());
   btnReviewWrong.addEventListener('click', () => {
     if (stats.wrongQuestions.length > 0) {
@@ -12243,7 +13821,14 @@ window.QUESTIONS_DATA = [
 
   // Keyboard navigation
   document.addEventListener('keydown', (e) => {
-    // If History Modal is open, Esc closes it
+    if (modalSessionSetup.style.display === 'flex') {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSessionSetupModal();
+      }
+      return;
+    }
+
     if (modalHistory.style.display === 'flex') {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -12252,13 +13837,25 @@ window.QUESTIONS_DATA = [
       return;
     }
 
-    // If Pass Modal is open, Enter or Space continues
     if (modalPass.style.display === 'flex') {
+      if (lastFinishedSessionMode === 'test') {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          modalPass.style.display = 'none';
+          showView('setup');
+        }
+        return;
+      }
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
         e.preventDefault();
         modalPass.style.display = 'none';
         nextQuestion();
       }
+      return;
+    }
+
+    const activeEl = document.activeElement;
+    if (activeEl && (activeEl.tagName === 'SELECT' || activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
       return;
     }
 
@@ -12276,8 +13873,10 @@ window.QUESTIONS_DATA = [
         nextQuestion();
       }
     } else if (e.key.toLowerCase() === 'h') {
-      e.preventDefault();
-      btnToggleHint.click();
+      if (sessionMode === 'free' || sessionAllowHint) {
+        e.preventDefault();
+        btnToggleHint.click();
+      }
     }
   });
 
@@ -12286,6 +13885,8 @@ window.QUESTIONS_DATA = [
   updateSoundButton();
   updateSpeedUnitUI();
   renderPatternGrid();
+  updateSessionHeaderUI();
+  flushPendingHistory();
 })();
 
 </script>
