@@ -1,0 +1,3816 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多項式マスター 〜項・係数・次数・定数項〜</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef3fa;
+      --surface-hover: #e4ecf8;
+      --text: #182235;
+      --text-sub: #4d5c77;
+      --text-muted: #7685a0;
+      --border: #d7e0ef;
+      --border-strong: #bac7de;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+
+      /* Semantic learning colors */
+      --coeff: #2563eb;
+      --coeff-bg: rgba(37, 99, 235, 0.11);
+      --coeff-border: rgba(37, 99, 235, 0.35);
+
+      --deg: #e11d48;
+      --deg-bg: rgba(225, 29, 72, 0.10);
+      --deg-border: rgba(225, 29, 72, 0.35);
+
+      --const: #059669;
+      --const-bg: rgba(5, 150, 105, 0.11);
+      --const-border: rgba(5, 150, 105, 0.35);
+
+      --poly: #7c3aed;
+      --poly-bg: rgba(124, 58, 237, 0.11);
+      --poly-border: rgba(124, 58, 237, 0.35);
+
+      --accent: #3b6df6;
+      --accent-hover: #2958d9;
+      --accent-soft: rgba(59, 109, 246, 0.12);
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.13);
+      --ng: #ef4444;
+      --ng-bg: rgba(239, 68, 68, 0.13);
+      --warn: #d97706;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1422;
+      --surface: #162034;
+      --surface-alt: #1d2942;
+      --surface-hover: #263554;
+      --text: #f1f5f9;
+      --text-sub: #a8b7d0;
+      --text-muted: #7688a8;
+      --border: #2a3a58;
+      --border-strong: #3a4f75;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
+
+      --coeff: #60a5fa;
+      --coeff-bg: rgba(96, 165, 250, 0.16);
+      --coeff-border: rgba(96, 165, 250, 0.42);
+
+      --deg: #fb7185;
+      --deg-bg: rgba(251, 113, 133, 0.16);
+      --deg-border: rgba(251, 113, 133, 0.42);
+
+      --const: #34d399;
+      --const-bg: rgba(52, 211, 153, 0.16);
+      --const-border: rgba(52, 211, 153, 0.42);
+
+      --poly: #a78bfa;
+      --poly-bg: rgba(167, 139, 250, 0.18);
+      --poly-border: rgba(167, 139, 250, 0.45);
+
+      --accent: #5e8eff;
+      --accent-hover: #79a2ff;
+      --accent-soft: rgba(94, 142, 255, 0.18);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.17);
+      --ng: #f87171;
+      --ng-bg: rgba(248, 113, 113, 0.17);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.17);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-image: radial-gradient(rgba(59, 109, 246, 0.10) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Layout shell */
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--poly));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(59, 109, 246, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-sub);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .util-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .util-btn:active {
+      transform: scale(0.97);
+    }
+
+    .util-btn.accent-outline {
+      border-color: var(--poly-border);
+      background: var(--poly-bg);
+      color: var(--poly);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .mode-tab {
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(59, 109, 246, 0.28);
+    }
+
+    .level-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .level-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .level-pill:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .level-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Main Panel */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Color legend strip */
+    .legend-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .legend-badge.coeff { background: var(--coeff-bg); color: var(--coeff); border-color: var(--coeff-border); }
+    .legend-badge.deg { background: var(--deg-bg); color: var(--deg); border-color: var(--deg-border); }
+    .legend-badge.const { background: var(--const-bg); color: var(--const); border-color: var(--const-border); }
+    .legend-badge.poly { background: var(--poly-bg); color: var(--poly); border-color: var(--poly-border); }
+
+    .mode-a-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .action-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .action-btn.note-btn {
+      background: var(--warn-bg);
+      border-color: rgba(217, 119, 6, 0.4);
+      color: var(--warn);
+    }
+
+    .action-btn.note-btn:hover {
+      filter: brightness(0.96);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step-pill {
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .step-pill.active .step-num {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .step-pill.done {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .step-pill.done .step-num {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    /* Prompt Banner */
+    .prompt-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-sub {
+      font-size: 0.83rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .step1-progress {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .step1-formula-row {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .step1-formula-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .step1-formula-math {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    /* Step 1 Cuttable Polynomial Area */
+    .cut-arena {
+      background: var(--bg);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 4px;
+      min-height: 124px;
+    }
+
+    .cut-unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.25s ease;
+    }
+
+    .cut-term-body {
+      font-size: 1.65rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.2;
+    }
+
+    .cut-sign-chip {
+      font-size: 1.5rem;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+    }
+
+    .cut-slot {
+      width: 34px;
+      height: 56px;
+      border-radius: 10px;
+      border: 2px dashed var(--border-strong);
+      background: var(--surface-alt);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      transition: all 0.16s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .cut-slot:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: scale(1.07);
+    }
+
+    .cut-slot.cut-done {
+      width: 24px;
+      border-style: solid;
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
+      cursor: default;
+      margin: 0 6px;
+    }
+
+    .cut-slot.cut-trap-hit {
+      border-color: var(--ng);
+      background: var(--ng-bg);
+      color: var(--ng);
+      animation: shake 0.35s ease;
+    }
+
+    .cut-slot.retired {
+      width: 0;
+      padding: 0;
+      margin: 0;
+      border: none;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Extracted Term Cards Row (Step 2 & Step 3) */
+    .terms-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 4px;
+    }
+
+    .term-card {
+      min-width: 112px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .term-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(59, 109, 246, 0.18);
+    }
+
+    .term-card.completed {
+      border-color: var(--ok);
+      background: var(--surface);
+    }
+
+    .term-card.max-degree-glow {
+      border-color: var(--poly);
+      background: var(--poly-bg);
+      box-shadow: 0 0 0 3px var(--poly-border), 0 10px 24px rgba(124, 58, 237, 0.22);
+      transform: translateY(-4px);
+    }
+
+    .term-card-index {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .term-card-math {
+      font-size: 1.55rem;
+      font-weight: 700;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .term-card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      min-height: 24px;
+    }
+
+    .mini-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid transparent;
+    }
+
+    .mini-badge.coeff { background: var(--coeff-bg); color: var(--coeff); border-color: var(--coeff-border); }
+    .mini-badge.deg { background: var(--deg-bg); color: var(--deg); border-color: var(--deg-border); }
+    .mini-badge.const { background: var(--const-bg); color: var(--const); border-color: var(--const-border); }
+    .mini-badge.pending { background: var(--surface-alt); color: var(--text-muted); border-color: var(--border); }
+
+    /* Question & Choices Box */
+    .qa-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qa-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .qa-question {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 58px;
+      position: relative;
+      transition: all 0.14s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-key {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-content {
+      padding: 0 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--ng);
+      background: var(--ng-bg);
+      color: var(--ng);
+      animation: shake 0.34s ease;
+    }
+
+    .choice-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    /* Hint & Feedback Boxes */
+    .feedback-banner {
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .feedback-banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .feedback-banner.ng {
+      background: var(--ng-bg);
+      border-color: var(--ng);
+      color: var(--ng);
+    }
+
+    .feedback-banner.info {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .breakdown-box {
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .breakdown-eq {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .tok-coeff {
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--coeff-bg);
+      color: var(--coeff);
+      border: 1px solid var(--coeff-border);
+    }
+
+    .tok-var {
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--deg-bg);
+      color: var(--deg);
+      border: 1px solid var(--deg-border);
+    }
+
+    .tok-const {
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--const-bg);
+      color: var(--const);
+      border: 1px solid var(--const-border);
+    }
+
+    .tok-poly {
+      padding: 2px 9px;
+      border-radius: 7px;
+      background: var(--poly-bg);
+      color: var(--poly);
+      border: 1px solid var(--poly-border);
+    }
+
+    /* Note Summary Card (Step 3 complete) */
+    .note-summary-card {
+      background: var(--surface);
+      border: 2px solid var(--poly-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: popIn 0.24s ease;
+    }
+
+    .note-summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .note-summary-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--poly);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .note-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+    }
+
+    .note-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      line-height: 1.6;
+    }
+
+    /* Mode B: Speed Quiz */
+    .quiz-setup {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 8px 2px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-sub);
+      font-size: 0.84rem;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(59, 109, 246, 0.25);
+    }
+
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-chip.combo {
+      background: var(--warn-bg);
+      border-color: rgba(217, 119, 6, 0.4);
+      color: var(--warn);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--poly));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+
+    .quiz-expr-stage {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 108px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .hl-term {
+      display: inline-block;
+      padding: 3px 9px;
+      margin: 0 2px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border-bottom: 3px solid var(--warn);
+      color: var(--text);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+    }
+
+    .quiz-footer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Results Screen */
+    .result-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .rank-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--poly));
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(59, 109, 246, 0.28);
+      flex-shrink: 0;
+    }
+
+    .result-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.28rem;
+      font-weight: 800;
+    }
+
+    .metric-lbl {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .review-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ng);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: popIn 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-hover);
+    }
+
+    .cheat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .cheat-table th, .cheat-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .cheat-table th {
+      background: var(--surface-alt);
+      font-weight: 800;
+    }
+
+    .rule-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .rule-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .rule-card h4 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    /* Fallback Fraction Styling when KaTeX CDN unavailable */
+    .math-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+
+    .mf-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 0.78em;
+      line-height: 1.05;
+      margin: 0 2px;
+    }
+
+    .mf-num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+
+    .mf-den {
+      padding: 1px 3px 0;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .app-shell { padding: 10px 10px 24px; }
+      .stage-card { padding: 14px 12px; }
+      .stepper { grid-template-columns: 1fr; }
+      .choices-grid { grid-template-columns: 1fr; }
+      .result-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cut-term-body { font-size: 1.32rem; padding: 6px 8px; }
+      .cut-sign-chip { font-size: 1.25rem; }
+      .quiz-expr-stage { font-size: 1.3rem; }
+    }
+
+    /* Strict PC No-Scroll Layout */
+    @media (min-width: 900px) {
+      html, body {
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+      }
+
+      .app-shell {
+        height: 100vh;
+        max-height: 100vh;
+        padding: 8px 16px 10px;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .header-card {
+        padding: 8px 12px;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 0.92rem;
+      }
+
+      .brand-title { font-size: 1rem; }
+      .brand-sub { font-size: 0.72rem; }
+      .controls-row { padding-top: 6px; }
+
+      .stage-card {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+
+      .legend-strip { flex-shrink: 0; }
+
+      .mode-section {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .mode-inner,
+      #step1Pane,
+      #cardsSection,
+      #quizSetupPane,
+      #quizPlayPane,
+      #quizResultPane {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .stepper {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .step-pill {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+
+      .prompt-box {
+        padding: 8px 12px;
+        flex-shrink: 0;
+      }
+
+      .prompt-title { font-size: 0.95rem; }
+      .prompt-sub { font-size: 0.76rem; }
+
+      .cut-arena {
+        flex: 1;
+        min-height: 100px;
+        padding: 14px 12px;
+      }
+
+      .terms-row {
+        gap: 8px;
+        padding: 2px 0;
+        flex-shrink: 0;
+      }
+
+      .term-card {
+        min-width: 96px;
+        padding: 7px 10px;
+        gap: 4px;
+      }
+
+      .term-card-math {
+        font-size: 1.32rem;
+        min-height: 34px;
+      }
+
+      .qa-panel {
+        flex: 1;
+        min-height: 0;
+        padding: 11px 14px;
+        gap: 8px;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .qa-question { font-size: 1rem; }
+
+      .choice-btn {
+        padding: 9px 12px;
+        min-height: 46px;
+        font-size: 0.98rem;
+      }
+
+      .feedback-banner {
+        padding: 7px 11px;
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+
+      .breakdown-box {
+        padding: 7px 11px;
+        gap: 3px;
+        font-size: 0.82rem;
+      }
+
+      .breakdown-eq { font-size: 0.92rem; }
+
+      .note-summary-card {
+        flex: 1;
+        min-height: 0;
+        padding: 11px 14px;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .note-summary-expr {
+        font-size: 1.15rem !important;
+        padding: 2px 0 !important;
+      }
+
+      .note-lines {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px 14px;
+        padding: 9px 12px;
+        font-size: 0.85rem;
+      }
+
+      .note-line {
+        line-height: 1.4;
+      }
+
+      .note-line-full {
+        grid-column: 1 / -1;
+      }
+
+      .hud-bar {
+        padding: 7px 12px;
+        flex-shrink: 0;
+      }
+
+      .progress-track { flex-shrink: 0; }
+
+      .quiz-expr-stage {
+        padding: 12px 14px;
+        min-height: 74px;
+        font-size: 1.46rem;
+        flex-shrink: 0;
+      }
+
+      .result-hero {
+        padding: 12px 16px;
+        flex-shrink: 0;
+      }
+
+      .result-metrics { flex-shrink: 0; }
+
+      #wrongReviewSection {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .review-list {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">式</div>
+          <div>
+            <div class="brand-title">多項式マスター 〜項・係数・次数・定数項〜</div>
+            <div class="brand-sub">符号の切れ目・隠れた 1 と -1・分数・複数文字の次数を完全攻略</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="rulesBtn" class="util-btn accent-outline" type="button">📖 ルール早見表</button>
+          <button id="soundBtn" class="util-btn" type="button">🔊 効果音: ON</button>
+          <button id="themeBtn" class="util-btn" type="button">🌙 ダーク</button>
+          <button id="fullscreenBtn" class="util-btn" type="button" title="全画面表示の切り替え (F)">⛶ 全画面</button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="mode-tabs" role="tablist" aria-label="学習モード">
+          <button id="tabModeA" class="mode-tab active" type="button" role="tab" aria-selected="true">✂️ じっくり分解モード</button>
+          <button id="tabModeB" class="mode-tab" type="button" role="tab" aria-selected="false">⚡ スピード特訓モード</button>
+        </div>
+        <div class="level-pills" role="group" aria-label="難易度レベル">
+          <button class="level-pill active" data-level="1" type="button">Lv.1 きほん</button>
+          <button class="level-pill" data-level="2" type="button">Lv.2 符号・1と-1</button>
+          <button class="level-pill" data-level="3" type="button">Lv.3 分数・2文字</button>
+          <button class="level-pill" data-level="4" type="button">Lv.4 実戦ミックス</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN STAGE -->
+    <main class="stage-card">
+      <div class="legend-strip">
+        <div class="legend-items">
+          <span class="legend-badge coeff">青：係数</span>
+          <span class="legend-badge deg">赤：文字・次数</span>
+          <span class="legend-badge const">緑：定数項</span>
+          <span class="legend-badge poly">紫：何次式</span>
+        </div>
+        <div id="modeATopActions" class="mode-a-actions">
+          <button id="noteProblemBtn" class="action-btn note-btn" type="button">📒 ノートの式に挑戦</button>
+          <button id="newPolyBtn" class="action-btn primary" type="button">🎲 新しい式</button>
+        </div>
+      </div>
+
+      <!-- ==================== MODE A: ANATOMY ==================== -->
+      <section id="modeASection" class="mode-section">
+        <div class="mode-inner stack-col">
+          <div class="stepper">
+            <div id="stepPill1" class="step-pill active"><span class="step-num">1</span><span>STEP 1 項に切る</span></div>
+            <div id="stepPill2" class="step-pill"><span class="step-num">2</span><span>STEP 2 各項を解剖</span></div>
+            <div id="stepPill3" class="step-pill"><span class="step-num">3</span><span>STEP 3 何次式？</span></div>
+          </div>
+
+          <!-- Step 1 -->
+          <div id="step1Pane" class="stack-col">
+            <div class="prompt-box">
+              <div>
+                <div class="prompt-title">✂️ ＋ や − の<strong>直前</strong>をタップして、式を「項」に切り分けよう！</div>
+                <div class="prompt-sub">符号（＋や−）は<strong>後ろの項とセット</strong>になるのが鉄則です。</div>
+                <div class="step1-formula-row">
+                  <span class="step1-formula-label">問題の式</span>
+                  <span id="step1Formula" class="step1-formula-math"></span>
+                </div>
+              </div>
+              <div id="step1Counter" class="step1-progress">あと 0 か所</div>
+            </div>
+            <div id="cutArena" class="cut-arena"></div>
+            <div id="step1Feedback" class="feedback-banner hidden"></div>
+          </div>
+
+          <!-- Step 2 & 3 shared extracted cards -->
+          <div id="cardsSection" class="stack-col hidden">
+            <div class="prompt-box">
+              <div>
+                <div id="step23Title" class="prompt-title">🔍 項カードを1枚ずつ解剖しよう</div>
+                <div id="step23Sub" class="prompt-sub">選んだ項について、次数と係数を順番に答えてください。</div>
+              </div>
+              <div id="step2Progress" class="step1-progress">1 / 6 項</div>
+            </div>
+
+            <div id="termsRow" class="terms-row"></div>
+
+            <div id="qaPanel" class="qa-panel">
+              <div class="qa-header">
+                <div id="modeAQuestion" class="qa-question"></div>
+                <button id="hintBtn" class="util-btn" type="button">💡 ヒントを見る (H)</button>
+              </div>
+              <div id="modeAHintBox" class="breakdown-box hidden"></div>
+              <div id="modeAChoices" class="choices-grid"></div>
+              <div id="modeAFeedback" class="feedback-banner hidden"></div>
+            </div>
+
+            <div id="noteSummaryCard" class="note-summary-card hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODE B: SPEED QUIZ ==================== -->
+      <section id="modeBSection" class="mode-section hidden">
+        <div class="mode-inner stack-col">
+          <!-- Setup View -->
+          <div id="quizSetupPane" class="quiz-setup">
+            <div class="prompt-box">
+              <div>
+                <div class="prompt-title">⚡ 10問スピード特訓コースを選ぼう</div>
+                <div class="prompt-sub">上のレベル（Lv.1〜Lv.4）と特訓テーマを組み合わせて練習できます。</div>
+              </div>
+              <span class="step1-progress">全10問・4択</span>
+            </div>
+
+            <div class="filter-pills" id="topicFilterPills">
+              <button class="filter-pill active" data-topic="mix" type="button">🎯 ミックス (全範囲)</button>
+              <button class="filter-pill" data-topic="coeff" type="button">🔵 係数特訓</button>
+              <button class="filter-pill" data-topic="degree" type="button">🔴 次数・何次式</button>
+              <button class="filter-pill" data-topic="focus" type="button">🔎 文字に着目</button>
+              <button class="filter-pill" data-topic="terms" type="button">🟢 定数項・項分け</button>
+              <button class="filter-pill" data-topic="traps" type="button">🔥 ひっかけ集中</button>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <div class="rule-card" style="flex:1; min-width:240px;">
+                <h4>ひっかけ集中コースの出題例</h4>
+                <div>符号の取り違え、係数 <strong>1 / -1</strong>、分数係数、<strong>xy</strong> などの複数文字、何次式の次数足し算ミスなどを集中的に出題します。</div>
+              </div>
+              <button id="startQuizBtn" class="action-btn primary" style="padding:13px 26px; font-size:1rem;" type="button">🚀 10問スタート</button>
+            </div>
+          </div>
+
+          <!-- Active Quiz View -->
+          <div id="quizPlayPane" class="stack-col hidden">
+            <div class="hud-bar">
+              <div class="hud-stats">
+                <span id="hudProgress" class="hud-chip">第 1 / 10 問</span>
+                <span id="hudScore" class="hud-chip">正解: 0</span>
+                <span id="hudCombo" class="hud-chip combo">🔥 0連続</span>
+                <span id="hudTimer" class="hud-chip">⏱ 00:00</span>
+              </div>
+              <button id="quitQuizBtn" class="util-btn" type="button">コース選択へ戻る</button>
+            </div>
+
+            <div class="progress-track">
+              <div id="quizProgressBar" class="progress-fill"></div>
+            </div>
+
+            <div id="quizExprStage" class="quiz-expr-stage"></div>
+
+            <div class="qa-panel">
+              <div class="qa-header">
+                <div id="quizQuestionText" class="qa-question"></div>
+                <span id="quizTopicBadge" class="mini-badge pending">ミックス</span>
+              </div>
+              <div id="quizChoices" class="choices-grid"></div>
+              <div id="quizFeedback" class="feedback-banner hidden"></div>
+              <div id="quizBreakdown" class="breakdown-box hidden"></div>
+              <div class="quiz-footer-controls">
+                <label class="toggle-label">
+                  <input id="autoAdvanceChk" type="checkbox" checked />
+                  正解で自動進行（0.7秒）
+                </label>
+                <button id="nextQuizBtn" class="action-btn primary hidden" type="button">次の問題へ (Enter)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results View -->
+          <div id="quizResultPane" class="stack-col hidden">
+            <div class="result-hero">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <div id="resultRank" class="rank-badge">S</div>
+                <div>
+                  <div id="resultHeadline" style="font-size:1.2rem; font-weight:800;">パーフェクト！</div>
+                  <div id="resultSub" style="font-size:0.86rem; color:var(--text-sub); font-weight:600;">多項式のルールをしっかりマスターできています。</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="retryWrongBtn" class="action-btn note-btn hidden" type="button">🔁 間違えた問題だけ復習する</button>
+                <button id="retrySetBtn" class="action-btn primary" type="button">🚀 もう1セット挑戦</button>
+              </div>
+            </div>
+
+            <div class="result-metrics">
+              <div class="metric-box"><div id="resScore" class="metric-val">10 / 10</div><div class="metric-lbl">スコア</div></div>
+              <div class="metric-box"><div id="resAccuracy" class="metric-val">100%</div><div class="metric-lbl">正答率</div></div>
+              <div class="metric-box"><div id="resTime" class="metric-val">00:30</div><div class="metric-lbl">タイム</div></div>
+              <div class="metric-box"><div id="resCombo" class="metric-val">10</div><div class="metric-lbl">最大連続正解</div></div>
+            </div>
+
+            <div id="wrongReviewSection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:0.92rem; font-weight:800; color:var(--ng);">間違えた問題の復習</div>
+              <div id="wrongReviewList" class="review-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div id="rulesModalTitle" style="font-size:1.08rem; font-weight:800;">📖 多項式のルール早見表（ノートの式で完全理解）</div>
+        <button id="closeRulesBtn" class="modal-close" type="button" aria-label="閉じる">×</button>
+      </div>
+
+      <div id="modalNoteFormula" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; font-size:1.35rem; font-weight:700;"></div>
+
+      <table class="cheat-table">
+        <thead>
+          <tr>
+            <th>項</th>
+            <th>分解イメージ</th>
+            <th>次数・種類</th>
+            <th>係数</th>
+            <th>テストの注意点</th>
+          </tr>
+        </thead>
+        <tbody id="cheatTableBody"></tbody>
+      </table>
+
+      <div class="rule-cards">
+        <div class="rule-card">
+          <h4>1. 符号は後ろの項とセット</h4>
+          <div><span id="ruleSignEx"></span> のような式は、<strong>＋や−の直前</strong>で切ります。だから 2番目の項は <span class="tok-const" style="background:var(--surface); border-color:var(--border); color:var(--text);">−b</span>、最後は <span class="tok-const">−3</span> です。</div>
+        </div>
+        <div class="rule-card">
+          <h4>2. 隠れた 1 と −1</h4>
+          <div>文字の前に数が書かれていないときは <strong>1</strong> が隠れています。<br><code>-b</code> の係数は <span class="tok-coeff">−1</span>、<code>-xy</code> の係数は <span class="tok-coeff">−1</span> です（0 ではない！）。</div>
+        </div>
+        <div class="rule-card">
+          <h4>3. 分数の係数</h4>
+          <div>分数が文字の横にあるときも、分子に文字が乗っているとき（<code>-3y³/2</code>）も、文字以外の部分 <span class="tok-coeff">−3/2</span> がそのまま係数です。</div>
+        </div>
+        <div class="rule-card">
+          <h4>4. 次数は「文字を掛けた個数」</h4>
+          <div><code>-xy</code> は <span class="tok-var">x × y</span>（文字2個）なので <strong>2次</strong>。<br><code>-3/2 y³</code> は <span class="tok-var">y × y × y</span>（文字3個）なので <strong>3次</strong>です。</div>
+        </div>
+        <div class="rule-card">
+          <h4>5. 何次式かは「最大値」で決まる</h4>
+          <div>すべての項の次数を<strong>足すのではなく</strong>、いちばん大きい次数を選びます。ノートの式は最大が 3次 なので <span class="tok-poly">3次式</span> です。</div>
+        </div>
+        <div class="rule-card">
+          <h4>6. 〔文字〕に着目するときの次数</h4>
+          <div>指定された文字だけを「文字」として数え、他の文字は数字（定数）扱いします。例：<code>3xy³ 〔y〕</code> は式全体が <span class="tok-poly">4次式</span>、<code>y</code> に着目すると <span class="tok-var">3次式</span> です。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ==================== MATH & POLYNOMIAL ENGINE ==================== */
+      function gcd(a, b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b !== 0) {
+          const t = a % b;
+          a = b;
+          b = t;
+        }
+        return a || 1;
+      }
+
+      function reduceFrac(num, den) {
+        if (den === 0) throw new Error('Denominator cannot be 0');
+        if (num === 0) return { num: 0, den: 1 };
+        if (den < 0) {
+          num = -num;
+          den = -den;
+        }
+        const g = gcd(num, den);
+        return { num: num / g, den: den / g };
+      }
+
+      function makeTerm(num, den, vars = [], style = 'standard') {
+        const frac = reduceFrac(num, den);
+        const cleanVars = vars
+          .filter(v => v.exp > 0)
+          .map(v => ({ name: v.name, exp: v.exp }));
+        return {
+          num: frac.num,
+          den: frac.den,
+          vars: cleanVars,
+          style: cleanVars.length > 0 ? style : 'standard'
+        };
+      }
+
+      function isConstant(term) {
+        return term.vars.length === 0;
+      }
+
+      function termDegree(term) {
+        return term.vars.reduce((sum, v) => sum + v.exp, 0);
+      }
+
+      function polyDegree(terms) {
+        return Math.max(...terms.map(termDegree));
+      }
+
+      function termDegreeForVar(term, varName) {
+        const found = term.vars.find(v => v.name === varName);
+        return found ? found.exp : 0;
+      }
+
+      function polyDegreeForVar(terms, varName) {
+        return Math.max(...terms.map(t => termDegreeForVar(t, varName)));
+      }
+
+      function varSignature(term) {
+        if (term.vars.length === 0) return 'CONST';
+        return [...term.vars]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(v => `${v.name}^${v.exp}`)
+          .join('*');
+      }
+
+      function coeffKey(num, den) {
+        const f = reduceFrac(num, den);
+        return `${f.num}/${f.den}`;
+      }
+
+      function coeffToLatex(num, den) {
+        const f = reduceFrac(num, den);
+        if (f.den === 1) return `${f.num}`;
+        const sign = f.num < 0 ? '-' : '';
+        return `${sign}\\frac{${Math.abs(f.num)}}{${f.den}}`;
+      }
+
+      function varsToLatex(vars) {
+        return vars.map(v => (v.exp === 1 ? v.name : `${v.name}^{${v.exp}}`)).join('');
+      }
+
+      function unsignedTermLatex(term) {
+        const absNum = Math.abs(term.num);
+        const den = term.den;
+        const vStr = varsToLatex(term.vars);
+
+        if (isConstant(term)) {
+          return den === 1 ? `${absNum}` : `\\frac{${absNum}}{${den}}`;
+        }
+
+        if (den === 1) {
+          return absNum === 1 ? vStr : `${absNum}${vStr}`;
+        }
+
+        if (term.style === 'merged') {
+          const top = absNum === 1 ? vStr : `${absNum}${vStr}`;
+          return `\\frac{${top}}{${den}}`;
+        }
+
+        return `\\frac{${absNum}}{${den}}${vStr}`;
+      }
+
+      function termToLatex(term, opts = {}) {
+        const { isFirst = false, standalone = true } = opts;
+        const body = unsignedTermLatex(term);
+        if (term.num < 0) return `-${body}`;
+        if (standalone || isFirst) return body;
+        return `+${body}`;
+      }
+
+      function polyToLatex(terms, highlightIndex = -1) {
+        return terms
+          .map((t, i) => {
+            const signPart = t.num < 0 ? '-' : (i === 0 ? '' : '+');
+            const body = unsignedTermLatex(t);
+            if (i === highlightIndex) {
+              const standalone = `${t.num < 0 ? '-' : ''}${body}`;
+              const prefix = i === 0 ? '' : (t.num < 0 ? '' : '+');
+              if (i > 0 && t.num < 0) {
+                return `\\htmlClass{hl-term}{-${body}}`;
+              }
+              return `${prefix}\\htmlClass{hl-term}{${standalone}}`;
+            }
+            return `${signPart}${body}`;
+          })
+          .join(' ');
+      }
+
+      // Render LaTeX safely with KaTeX or clean HTML fallback
+      function latexToFallbackHtml(latex) {
+        let s = String(latex)
+          .replace(/\\htmlClass\{hl-term\}\{([^}]*(?:\{[^}]*\}[^}]*)*)\}/g, '<span class="hl-term">$1</span>')
+          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="mf-frac"><span class="mf-num">$1</span><span class="mf-den">$2</span></span>')
+          .replace(/\\text\{([^{}]*)\}/g, '$1')
+          .replace(/\\quad/g, '&nbsp;&nbsp;')
+          .replace(/\\;/g, '&nbsp;')
+          .replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
+          .replace(/\^([0-9])/g, '<sup>$1</sup>')
+          .replace(/\\times/g, '×');
+        return `<span class="math-fallback">${s}</span>`;
+      }
+
+      function renderMath(el, latex, displayMode = false) {
+        if (!el) return;
+        if (window.katex && typeof window.katex.render === 'function') {
+          try {
+            window.katex.render(latex, el, {
+              throwOnError: false,
+              displayMode,
+              trust: (ctx) => ctx.command === '\\htmlClass'
+            });
+            return;
+          } catch (_) {
+            // Fall through to HTML fallback
+          }
+        }
+        el.innerHTML = latexToFallbackHtml(latex);
+      }
+
+      function mathHtml(latex) {
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            return window.katex.renderToString(latex, {
+              throwOnError: false,
+              displayMode: false,
+              trust: (ctx) => ctx.command === '\\htmlClass'
+            });
+          } catch (_) {
+            // Fall through
+          }
+        }
+        return latexToFallbackHtml(latex);
+      }
+
+      function termBreakdownHtml(term) {
+        const tHtml = mathHtml(termToLatex(term, { standalone: true }));
+        if (isConstant(term)) {
+          return `
+            <div class="breakdown-eq">
+              <span>${tHtml}</span>
+              <span>→</span>
+              <span class="tok-const">文字がついていない数の項 ＝ 定数項</span>
+            </div>
+            <div style="font-size:0.82rem; color:var(--text-sub);">定数項には「係数」や「文字の次数（0次とみる）」はありません。</div>
+          `;
+        }
+        const coeffTex = coeffToLatex(term.num, term.den);
+        const coeffDisplay = term.num < 0 || term.den > 1 ? `(${mathHtml(coeffTex)})` : mathHtml(coeffTex);
+        const varFactors = [];
+        term.vars.forEach(v => {
+          for (let i = 0; i < v.exp; i++) varFactors.push(v.name);
+        });
+        const deg = varFactors.length;
+        const varProductHtml = varFactors.map(v => mathHtml(v)).join(' × ');
+        const mergedNote = term.style === 'merged'
+          ? `<div style="font-size:0.82rem; color:var(--text-sub);">分数の上に文字が乗っているときは、${mathHtml(coeffTex)} と文字 ${mathHtml(varsToLatex(term.vars))} に分けて考えます。</div>`
+          : '';
+        return `
+          <div class="breakdown-eq">
+            <span>${tHtml}</span>
+            <span>＝</span>
+            <span class="tok-coeff">${coeffDisplay}</span>
+            <span>×</span>
+            <span class="tok-var">${varProductHtml}</span>
+          </div>
+          ${mergedNote}
+          <div style="font-size:0.83rem; color:var(--text-sub);">
+            <span class="tok-coeff">係数：${mathHtml(coeffTex)}</span> ／
+            <span class="tok-var">掛けた文字が ${deg}個 → ${deg}次の項</span>
+          </div>
+        `;
+      }
+
+      // Exact handwritten note polynomial: 3a - b + 1/2 x^2 - xy - 3/2 y^3 - 3
+      const NOTE_EXAMPLE_TERMS = [
+        makeTerm(3, 1, [{ name: 'a', exp: 1 }]),
+        makeTerm(-1, 1, [{ name: 'b', exp: 1 }]),
+        makeTerm(1, 2, [{ name: 'x', exp: 2 }]),
+        makeTerm(-1, 1, [{ name: 'x', exp: 1 }, { name: 'y', exp: 1 }]),
+        makeTerm(-3, 2, [{ name: 'y', exp: 3 }]),
+        makeTerm(-3, 1, [])
+      ];
+
+      /* ==================== GENERATOR ==================== */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function randomNonZeroSign(negProb = 0.5) {
+        return Math.random() < negProb ? -1 : 1;
+      }
+
+      function buildVarPool(level) {
+        if (level === 1) {
+          return [
+            [{ name: 'x', exp: 1 }],
+            [{ name: 'y', exp: 1 }],
+            [{ name: 'a', exp: 1 }],
+            [{ name: 'b', exp: 1 }],
+            [{ name: 'x', exp: 2 }],
+            [{ name: 'y', exp: 2 }],
+            [{ name: 'a', exp: 2 }]
+          ];
+        }
+        if (level === 2) {
+          return [
+            [{ name: 'a', exp: 1 }],
+            [{ name: 'b', exp: 1 }],
+            [{ name: 'x', exp: 1 }],
+            [{ name: 'y', exp: 1 }],
+            [{ name: 'x', exp: 2 }],
+            [{ name: 'y', exp: 2 }],
+            [{ name: 'x', exp: 3 }],
+            [{ name: 'y', exp: 3 }],
+            [{ name: 'x', exp: 1 }, { name: 'y', exp: 1 }]
+          ];
+        }
+        if (level === 3) {
+          return [
+            [{ name: 'a', exp: 1 }],
+            [{ name: 'b', exp: 1 }],
+            [{ name: 'x', exp: 1 }],
+            [{ name: 'y', exp: 1 }],
+            [{ name: 'x', exp: 2 }],
+            [{ name: 'y', exp: 2 }],
+            [{ name: 'y', exp: 3 }],
+            [{ name: 'x', exp: 3 }],
+            [{ name: 'x', exp: 1 }, { name: 'y', exp: 1 }],
+            [{ name: 'a', exp: 1 }, { name: 'b', exp: 1 }],
+            [{ name: 'x', exp: 2 }, { name: 'y', exp: 1 }]
+          ];
+        }
+        return [
+          [{ name: 'a', exp: 1 }],
+          [{ name: 'b', exp: 1 }],
+          [{ name: 'x', exp: 1 }],
+          [{ name: 'y', exp: 1 }],
+          [{ name: 'x', exp: 2 }],
+          [{ name: 'y', exp: 2 }],
+          [{ name: 'x', exp: 3 }],
+          [{ name: 'y', exp: 3 }],
+          [{ name: 'x', exp: 1 }, { name: 'y', exp: 1 }],
+          [{ name: 'a', exp: 1 }, { name: 'b', exp: 1 }],
+          [{ name: 'x', exp: 2 }, { name: 'y', exp: 1 }],
+          [{ name: 'x', exp: 1 }, { name: 'y', exp: 2 }],
+          [{ name: 'x', exp: 2 }, { name: 'y', exp: 2 }],
+          [{ name: 'x', exp: 3 }, { name: 'y', exp: 1 }]
+        ];
+      }
+
+      function generatePolynomial(level, opts = {}) {
+        const lv = Math.min(4, Math.max(1, Number(level) || 1));
+        const forceTrap = Boolean(opts.forceTrap);
+        const minTerms = opts.minTerms || (lv === 1 ? 3 : 4);
+        const maxTerms = opts.maxTerms || (lv === 1 ? 4 : lv === 2 ? 5 : 6);
+        const targetCount = randInt(minTerms, maxTerms);
+
+        const includeConst = opts.includeConst !== undefined
+          ? opts.includeConst
+          : (lv === 1 ? true : lv <= 3 ? Math.random() < 0.85 : Math.random() < 0.75);
+
+        const varCountTarget = includeConst ? targetCount - 1 : targetCount;
+        const pool = shuffle(buildVarPool(lv));
+        const usedSigs = new Set();
+        const terms = [];
+
+        // Ensure multi-variable term in Lv3/Lv4
+        if (lv >= 3) {
+          const multiCandidates = pool.filter(v => v.length >= 2);
+          const chosenVars = pick(multiCandidates);
+          const sign = forceTrap ? -1 : randomNonZeroSign(0.6);
+          const num = forceTrap && Math.random() < 0.65 ? sign : sign * randInt(1, 3);
+          const t = makeTerm(num, 1, chosenVars);
+          usedSigs.add(varSignature(t));
+          terms.push(t);
+        }
+
+        // Ensure fraction term in Lv3/Lv4
+        if (lv >= 3 && terms.length < varCountTarget) {
+          const candidate = pool.find(v => !usedSigs.has(varSignature(makeTerm(1, 1, v))));
+          if (candidate) {
+            const fracPair = pick([[1, 2], [3, 2], [1, 3], [2, 3], [3, 4], [5, 2]]);
+            const sign = randomNonZeroSign(0.55);
+            const style = (lv === 4 && (Math.random() < 0.7 || forceTrap)) ? 'merged' : 'standard';
+            const t = makeTerm(sign * fracPair[0], fracPair[1], candidate, style);
+            usedSigs.add(varSignature(t));
+            terms.push(t);
+          }
+        }
+
+        // Ensure +/-1 coefficient term in Lv2+
+        if (lv >= 2 && terms.length < varCountTarget) {
+          const candidate = pool.find(v => !usedSigs.has(varSignature(makeTerm(1, 1, v))));
+          if (candidate) {
+            const sign = forceTrap ? -1 : randomNonZeroSign(0.75);
+            const t = makeTerm(sign, 1, candidate);
+            usedSigs.add(varSignature(t));
+            terms.push(t);
+          }
+        }
+
+        // Fill remaining variable terms
+        for (const vList of pool) {
+          if (terms.length >= varCountTarget) break;
+          const sig = varSignature(makeTerm(1, 1, vList));
+          if (usedSigs.has(sig)) continue;
+          usedSigs.add(sig);
+
+          const sign = randomNonZeroSign(lv === 1 ? 0.45 : 0.55);
+          if (lv >= 3 && Math.random() < 0.35) {
+            const fracPair = pick([[1, 2], [3, 2], [1, 3], [2, 3], [1, 4], [3, 4], [5, 2]]);
+            const style = (lv === 4 && Math.random() < 0.55) ? 'merged' : 'standard';
+            terms.push(makeTerm(sign * fracPair[0], fracPair[1], vList, style));
+          } else {
+            const absNum = (lv === 1 && Math.random() < 0.85) ? randInt(2, 8) : (Math.random() < 0.3 ? 1 : randInt(2, 7));
+            terms.push(makeTerm(sign * absNum, 1, vList));
+          }
+        }
+
+        if (includeConst) {
+          const sign = forceTrap ? -1 : randomNonZeroSign(0.6);
+          if (lv >= 3 && Math.random() < 0.2) {
+            const fracPair = pick([[1, 2], [3, 2], [1, 3]]);
+            terms.push(makeTerm(sign * fracPair[0], fracPair[1], []));
+          } else {
+            terms.push(makeTerm(sign * randInt(1, 9), 1, []));
+          }
+        }
+
+        // Shuffle variable terms, keeping constant term mostly toward the end like textbooks
+        const varTerms = shuffle(terms.filter(t => !isConstant(t)));
+        const constTerms = terms.filter(t => isConstant(t));
+        const ordered = Math.random() < 0.85 ? [...varTerms, ...constTerms] : shuffle(terms);
+        return ordered;
+      }
+
+      /* ==================== CHOICE GENERATORS ==================== */
+      function buildCoeffChoices(term) {
+        const correctKey = coeffKey(term.num, term.den);
+        const choices = new Map();
+        const addChoice = (num, den) => {
+          const f = reduceFrac(num, den);
+          if (f.num === 0 && Math.abs(term.num) !== 1) {
+            // still valid as a distractor, keep it!
+          }
+          const k = `${f.num}/${f.den}`;
+          if (!choices.has(k)) {
+            choices.set(k, {
+              key: k,
+              latex: f.num === 0 ? '0' : coeffToLatex(f.num, f.den),
+              isCorrect: k === correctKey
+            });
+          }
+        };
+
+        addChoice(term.num, term.den);
+        // Sign flip
+        addChoice(-term.num, term.den);
+
+        // Pedagogical traps
+        if (term.den === 1) {
+          if (Math.abs(term.num) === 1) {
+            addChoice(0, 1);
+            addChoice(term.num * 2, 1);
+          } else {
+            addChoice(term.num > 0 ? 1 : -1, 1);
+          }
+          const deg = termDegree(term);
+          if (deg >= 2) {
+            addChoice(deg, 1);
+            addChoice(-deg, 1);
+          }
+        } else {
+          // Fraction traps: numerator only, reciprocal, integer 1/-1
+          addChoice(term.num, 1);
+          addChoice(-term.num, 1);
+          addChoice(term.den * (term.num < 0 ? -1 : 1), Math.abs(term.num));
+          addChoice(term.num < 0 ? -1 : 1, term.den);
+          addChoice(1, term.den);
+        }
+
+        // Fill up to 4 unique choices if needed
+        const fallbacks = [
+          [1, 1], [-1, 1], [2, 1], [-2, 1], [3, 1], [-3, 1], [1, 2], [-1, 2]
+        ];
+        for (const [fn, fd] of fallbacks) {
+          if (choices.size >= 4) break;
+          addChoice(fn, fd);
+        }
+
+        // Keep correct + 3 distractors
+        const list = [...choices.values()];
+        const correctItem = list.find(c => c.isCorrect);
+        const distractors = shuffle(list.filter(c => !c.isCorrect)).slice(0, 3);
+        return shuffle([correctItem, ...distractors]);
+      }
+
+      function buildTermDegreeChoices(term) {
+        const deg = termDegree(term);
+        if (isConstant(term)) {
+          return shuffle([
+            { key: '1', label: '1次の項', isCorrect: false },
+            { key: '2', label: '2次の項', isCorrect: false },
+            { key: '3', label: '3次の項', isCorrect: false },
+            { key: '0', label: '定数項', isCorrect: true }
+          ]);
+        }
+
+        const keys = new Set([String(deg), '0']);
+        const candidates = [1, 2, 3, 4];
+        for (const c of candidates) {
+          if (keys.size >= 4) break;
+          keys.add(String(c));
+        }
+        return shuffle([...keys].map(k => ({
+          key: k,
+          label: k === '0' ? '定数項' : `${k}次の項`,
+          isCorrect: k === String(deg)
+        })));
+      }
+
+      function buildPolyDegreeChoices(terms) {
+        const maxDeg = polyDegree(terms);
+        const sumDeg = terms.reduce((s, t) => s + termDegree(t), 0);
+        const termCount = terms.length;
+        const keys = new Set([maxDeg]);
+
+        [sumDeg, maxDeg + 1, maxDeg - 1, termCount, 1, 2, 3, 4, 5].forEach(val => {
+          if (keys.size < 4 && val >= 1) {
+            keys.add(val);
+          }
+        });
+
+        let extra = 6;
+        while (keys.size < 4) {
+          keys.add(extra++);
+        }
+
+        return shuffle([...keys].map(d => ({
+          key: String(d),
+          label: `${d}次式`,
+          isCorrect: d === maxDeg
+        })));
+      }
+
+      /* ==================== MODE B QUESTION GENERATOR ==================== */
+      function formatTermsListLatex(list, dropNegative = false, attachMinusToPrev = false) {
+        if (attachMinusToPrev && list.length >= 2) {
+          // Trap: move '-' onto previous term and drop '-' from negative term
+          const arr = list.map(t => termToLatex(t, { standalone: true }));
+          const negIdx = list.findIndex((t, idx) => idx > 0 && t.num < 0);
+          if (negIdx > 0) {
+            arr[negIdx - 1] = `${arr[negIdx - 1]}-`;
+            arr[negIdx] = unsignedTermLatex(list[negIdx]);
+            return arr.join(' ,\\; ');
+          }
+        }
+        return list.map((t, i) => {
+          if (dropNegative && i > 0 && t.num < 0) {
+            return unsignedTermLatex(t);
+          }
+          return termToLatex(t, { standalone: true });
+        }).join(' ,\\; ');
+      }
+
+      // Exact textbook problems: "次の各式は何次式か。また，〔 〕内の文字に着目すると何次式か。"
+      const FOCUS_TEXTBOOK_PROBLEMS = [
+        {
+          exprLatex: '3xy^{3}',
+          expandedTerms: [makeTerm(3, 1, [{ name: 'x', exp: 1 }, { name: 'y', exp: 3 }])],
+          focusVar: 'y',
+          hasParens: false,
+          expandedLatex: ''
+        },
+        {
+          exprLatex: 'a^{2} + 1 - a^{4}b',
+          expandedTerms: [
+            makeTerm(1, 1, [{ name: 'a', exp: 2 }]),
+            makeTerm(1, 1, []),
+            makeTerm(-1, 1, [{ name: 'a', exp: 4 }, { name: 'b', exp: 1 }])
+          ],
+          focusVar: 'b',
+          hasParens: false,
+          expandedLatex: ''
+        },
+        {
+          exprLatex: 'xyz + x^{3}',
+          expandedTerms: [
+            makeTerm(1, 1, [{ name: 'x', exp: 1 }, { name: 'y', exp: 1 }, { name: 'z', exp: 1 }]),
+            makeTerm(1, 1, [{ name: 'x', exp: 3 }])
+          ],
+          focusVar: 'x',
+          hasParens: false,
+          expandedLatex: ''
+        },
+        {
+          exprLatex: '-a^{3} + 2ab^{2} - 4b^{4}',
+          expandedTerms: [
+            makeTerm(-1, 1, [{ name: 'a', exp: 3 }]),
+            makeTerm(2, 1, [{ name: 'a', exp: 1 }, { name: 'b', exp: 2 }]),
+            makeTerm(-4, 1, [{ name: 'b', exp: 4 }])
+          ],
+          focusVar: 'a',
+          hasParens: false,
+          expandedLatex: ''
+        },
+        {
+          exprLatex: 'y^{2} + (a - b)y - ab',
+          expandedTerms: [
+            makeTerm(1, 1, [{ name: 'y', exp: 2 }]),
+            makeTerm(1, 1, [{ name: 'a', exp: 1 }, { name: 'y', exp: 1 }]),
+            makeTerm(-1, 1, [{ name: 'b', exp: 1 }, { name: 'y', exp: 1 }]),
+            makeTerm(-1, 1, [{ name: 'a', exp: 1 }, { name: 'b', exp: 1 }])
+          ],
+          focusVar: 'a',
+          hasParens: true,
+          expandedLatex: 'y^{2} + ay - by - ab'
+        },
+        {
+          exprLatex: '-2x^{2} + 3xy^{2} - y^{3}',
+          expandedTerms: [
+            makeTerm(-2, 1, [{ name: 'x', exp: 2 }]),
+            makeTerm(3, 1, [{ name: 'x', exp: 1 }, { name: 'y', exp: 2 }]),
+            makeTerm(-1, 1, [{ name: 'y', exp: 3 }])
+          ],
+          focusVar: 'y',
+          hasParens: false,
+          expandedLatex: ''
+        }
+      ];
+
+      function focusBreakdownHtml(spec) {
+        const overall = polyDegree(spec.expandedTerms);
+        const focus = polyDegreeForVar(spec.expandedTerms, spec.focusVar);
+        const vHtml = mathHtml(spec.focusVar);
+        const termNotes = spec.expandedTerms.map(t => {
+          const tHtml = mathHtml(termToLatex(t, { standalone: true }));
+          const fd = termDegreeForVar(t, spec.focusVar);
+          return `${tHtml}（${fd === 0 ? `${vHtml}なし:0次` : `${vHtml}:${fd}次`}）`;
+        }).join('、');
+        const expandLine = spec.hasParens
+          ? `<div style="font-size:0.81rem; color:var(--text-sub);">展開すると：${mathHtml(spec.expandedLatex)}</div>`
+          : '';
+        return `
+          ${expandLine}
+          <div class="breakdown-eq" style="font-size:0.88rem;">
+            <span class="tok-poly">全体：${overall}次式</span>
+            <span>／</span>
+            <span class="tok-var">${vHtml} に着目：${focus}次式</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-sub);">各項の ${vHtml} の次数：${termNotes}</div>
+        `;
+      }
+
+      function generateFocusProblem(level) {
+        const lv = Math.min(4, Math.max(1, Number(level) || 1));
+        const varPairs = [
+          ['x', 'y', 'z'],
+          ['a', 'b', 'c'],
+          ['x', 'y', 'a']
+        ];
+        const [v1, v2, v3] = pick(varPairs);
+        const families = lv === 1
+          ? ['monomial', 'diffPoly']
+          : lv === 2
+            ? ['monomial', 'diffPoly', 'equalPoly']
+            : ['monomial', 'diffPoly', 'equalPoly', 'parens'];
+        const family = pick(families);
+
+        const maybeCoeff = (allowFrac) => {
+          const sign = randomNonZeroSign(0.45);
+          if (allowFrac && Math.random() < 0.35) {
+            const [fn, fd] = pick([[1, 2], [3, 2], [2, 3], [3, 4]]);
+            return [sign * fn, fd];
+          }
+          return [sign * (Math.random() < 0.3 ? 1 : randInt(2, 5)), 1];
+        };
+
+        if (family === 'monomial') {
+          const e1 = randInt(1, lv === 1 ? 2 : 3);
+          const e2 = randInt(1, lv === 1 ? 2 : 3);
+          const useThird = lv >= 3 && Math.random() < 0.45;
+          const vars = useThird
+            ? [{ name: v1, exp: e1 }, { name: v2, exp: e2 }, { name: v3, exp: randInt(1, 2) }]
+            : [{ name: v1, exp: e1 }, { name: v2, exp: e2 }];
+          const [num, den] = maybeCoeff(lv === 4);
+          const term = makeTerm(num, den, vars);
+          const focusVar = pick(vars).name;
+          return {
+            exprLatex: polyToLatex([term]),
+            expandedTerms: [term],
+            focusVar,
+            hasParens: false,
+            expandedLatex: ''
+          };
+        }
+
+        if (family === 'diffPoly') {
+          const focusVar = Math.random() < 0.5 ? v2 : v1;
+          const otherVar = focusVar === v1 ? v2 : v1;
+          const otherBigExp = lv === 1 ? 2 : randInt(2, 4);
+          const focusSmallExp = randInt(1, lv <= 2 ? 2 : 3);
+          const focusOnlyExp = randInt(1, lv === 1 ? 2 : 3);
+
+          const [n1, d1] = maybeCoeff(lv === 4);
+          const [n2, d2] = maybeCoeff(lv === 4);
+          const t1 = makeTerm(n1, d1, [{ name: otherVar, exp: otherBigExp }, { name: focusVar, exp: focusSmallExp }]);
+          const t2 = makeTerm(n2, d2, [{ name: otherVar, exp: Math.max(1, otherBigExp - 1) }]);
+          const terms = [t2, t1];
+          if (lv >= 2) {
+            if (Math.random() < 0.5) {
+              terms.splice(1, 0, makeTerm(randomNonZeroSign() * randInt(1, 5), 1, []));
+            } else {
+              terms.push(makeTerm(randomNonZeroSign() * randInt(1, 4), 1, [{ name: focusVar, exp: focusOnlyExp }]));
+            }
+          }
+          // Deduplicate signatures cleanly
+          const seen = new Set();
+          const uniqueTerms = [];
+          for (const t of shuffle(terms)) {
+            const sig = varSignature(t);
+            if (!seen.has(sig)) {
+              seen.add(sig);
+              uniqueTerms.push(t);
+            }
+          }
+          return {
+            exprLatex: polyToLatex(uniqueTerms),
+            expandedTerms: uniqueTerms,
+            focusVar,
+            hasParens: false,
+            expandedLatex: ''
+          };
+        }
+
+        if (family === 'equalPoly') {
+          const focusVar = Math.random() < 0.5 ? v1 : v2;
+          const otherVar = focusVar === v1 ? v2 : v1;
+          const maxExp = lv <= 2 ? 2 : 3;
+          const [n1, d1] = maybeCoeff(lv === 4);
+          const [n2, d2] = maybeCoeff(false);
+          const t1 = makeTerm(n1, d1, [{ name: otherVar, exp: 1 }, { name: focusVar, exp: Math.max(1, maxExp - 1) }]);
+          const t2 = makeTerm(n2, d2, [{ name: focusVar, exp: maxExp }]);
+          const t3 = lv >= 3 && Math.random() < 0.5
+            ? makeTerm(randomNonZeroSign() * randInt(1, 3), 1, [{ name: otherVar, exp: 1 }, { name: v3, exp: 1 }, { name: focusVar, exp: 1 }])
+            : makeTerm(randomNonZeroSign() * randInt(1, 4), 1, [{ name: otherVar, exp: 2 }]);
+          const seen = new Set();
+          const uniqueTerms = [];
+          for (const t of shuffle([t1, t2, t3])) {
+            const sig = varSignature(t);
+            if (!seen.has(sig)) {
+              seen.add(sig);
+              uniqueTerms.push(t);
+            }
+          }
+          return {
+            exprLatex: polyToLatex(uniqueTerms),
+            expandedTerms: uniqueTerms,
+            focusVar,
+            hasParens: false,
+            expandedLatex: ''
+          };
+        }
+
+        // family === 'parens' (level >= 3)
+        const mainVar = pick(['x', 'y']);
+        const pVar1 = 'a';
+        const pVar2 = 'b';
+        const c1 = randInt(1, 3);
+        const c2 = randInt(1, 3) * (Math.random() < 0.6 ? -1 : 1);
+        const c3 = randInt(1, 3) * (Math.random() < 0.5 ? -1 : 1);
+        const focusVar = Math.random() < 0.5 ? pVar1 : pVar2;
+        const innerLatex = `${c1 === 1 ? '' : c1}${pVar1} ${c2 < 0 ? '-' : '+'} ${Math.abs(c2) === 1 ? '' : Math.abs(c2)}${pVar2}`;
+        const lastCoeff = c3 === 1 ? '' : (c3 === -1 ? '-' : `${c3}`);
+        const exprLatex = `${mainVar}^{2} + (${innerLatex})${mainVar} ${c3 < 0 ? '-' : '+'} ${Math.abs(c3) === 1 ? '' : Math.abs(c3)}${pVar1}${pVar2}`;
+        const expandedTerms = [
+          makeTerm(1, 1, [{ name: mainVar, exp: 2 }]),
+          makeTerm(c1, 1, [{ name: pVar1, exp: 1 }, { name: mainVar, exp: 1 }]),
+          makeTerm(c2, 1, [{ name: pVar2, exp: 1 }, { name: mainVar, exp: 1 }]),
+          makeTerm(c3, 1, [{ name: pVar1, exp: 1 }, { name: pVar2, exp: 1 }])
+        ];
+        void lastCoeff;
+        return {
+          exprLatex,
+          expandedTerms,
+          focusVar,
+          hasParens: true,
+          expandedLatex: polyToLatex(expandedTerms)
+        };
+      }
+
+      function buildFocusQuizQuestion(level, presetSpec = null) {
+        const spec = presetSpec || generateFocusProblem(level);
+        const overall = polyDegree(spec.expandedTerms);
+        const focus = polyDegreeForVar(spec.expandedTerms, spec.focusVar);
+        const v = spec.focusVar;
+        const vHtml = mathHtml(v);
+
+        // Find degree of another variable present in the expression for strong distractors
+        const otherVars = [...new Set(spec.expandedTerms.flatMap(t => t.vars.map(vr => vr.name)))].filter(name => name !== v);
+        const otherDeg = otherVars.length > 0 ? polyDegreeForVar(spec.expandedTerms, otherVars[0]) : Math.max(1, overall - 1);
+        const sumDeg = spec.expandedTerms.reduce((s, t) => s + termDegree(t), 0);
+
+        const exprLatex = `${spec.exprLatex} \\quad \\text{〔}${v}\\text{〕}`;
+        const variant = Math.random() < 0.6 ? 'focusPair' : 'focusOnly';
+
+        if (variant === 'focusPair') {
+          const pairMap = new Map();
+          const addPair = (oo, ff) => {
+            if (oo < 1 || ff < 1) return;
+            const k = `${oo},${ff}`;
+            if (!pairMap.has(k)) {
+              pairMap.set(k, {
+                key: k,
+                html: `全体 <strong>${oo}次式</strong> ／ ${vHtml}に着目 <strong>${ff}次式</strong>`,
+                isCorrect: oo === overall && ff === focus
+              });
+            }
+          };
+
+          addPair(overall, focus);
+          addPair(focus, overall);
+          addPair(overall, overall);
+          addPair(focus, focus);
+          addPair(overall, otherDeg);
+          addPair(sumDeg, focus);
+          addPair(overall, Math.max(1, focus - 1));
+          addPair(overall, focus + 1);
+          addPair(overall + 1, focus);
+          addPair(Math.max(1, overall - 1), focus);
+
+          for (let oo = 1; oo <= 6 && pairMap.size < 4; oo++) {
+            for (let ff = 1; ff <= 5 && pairMap.size < 4; ff++) {
+              addPair(oo, ff);
+            }
+          }
+
+          const all = [...pairMap.values()];
+          const correct = all.find(c => c.isCorrect);
+          const dist = shuffle(all.filter(c => !c.isCorrect)).slice(0, 3);
+          return {
+            qType: 'focusPair',
+            topicLabel: '文字に着目',
+            exprLatex,
+            promptHtml: `この式の <span class="tok-poly">全体の次数</span> と <span class="tok-var">${vHtml} に着目した次数</span> の組は？`,
+            choices: shuffle([correct, ...dist]),
+            correctDisplayHtml: correct.html,
+            explanation: `式全体では ${overall}次式、${vHtml} だけに着目すると ${focus}次式 です。`,
+            breakdownTerm: null,
+            breakdownHtml: focusBreakdownHtml(spec)
+          };
+        }
+
+        // variant === 'focusOnly'
+        const degSet = new Set([focus]);
+        [overall, otherDeg, focus + 1, Math.max(1, focus - 1), sumDeg, 1, 2, 3, 4, 5].forEach(d => {
+          if (degSet.size < 4 && d >= 1) degSet.add(d);
+        });
+        let extra = 6;
+        while (degSet.size < 4) degSet.add(extra++);
+
+        return {
+          qType: 'focusOnly',
+          topicLabel: '文字に着目',
+          exprLatex,
+          promptHtml: `この式は <span class="tok-var">${vHtml} に着目する</span> と何次式？`,
+          choices: shuffle([...degSet].map(d => ({
+            key: String(d),
+            html: `${d}次式`,
+            isCorrect: d === focus
+          }))),
+          correctDisplayHtml: `${focus}次式`,
+          explanation: `${vHtml} 以外の文字を数字（定数）として見ると、${vHtml} の最高次数は ${focus} なので ${focus}次式 です。`,
+          breakdownTerm: null,
+          breakdownHtml: focusBreakdownHtml(spec)
+        };
+      }
+
+      function generateQuizQuestion(level, topic) {
+        if (topic === 'focus') {
+          return buildFocusQuizQuestion(level);
+        }
+        const forceTrap = topic === 'traps';
+        let allowedTypes = ['coeff', 'termDegree', 'constant', 'polyDegree', 'termsList', 'termCount'];
+        if (level >= 3) allowedTypes.push('focus');
+        if (topic === 'coeff') allowedTypes = ['coeff'];
+        else if (topic === 'degree') allowedTypes = level >= 3 ? ['termDegree', 'polyDegree', 'focus'] : ['termDegree', 'polyDegree'];
+        else if (topic === 'terms') allowedTypes = ['constant', 'termsList', 'termCount'];
+        else if (topic === 'traps') allowedTypes = level >= 3 ? ['coeff', 'termDegree', 'constant', 'polyDegree', 'termsList', 'focus'] : ['coeff', 'termDegree', 'constant', 'polyDegree', 'termsList'];
+
+        const qType = pick(allowedTypes);
+        if (qType === 'focus') {
+          return buildFocusQuizQuestion(level);
+        }
+
+        if (qType === 'coeff' || qType === 'termDegree') {
+          const terms = generatePolynomial(level, { forceTrap, minTerms: 3, maxTerms: 5 });
+          const varIndices = terms.map((t, idx) => (!isConstant(t) ? idx : -1)).filter(i => i >= 0);
+          // Prefer tricky terms in trap mode or Lv2+
+          let targetIdx = pick(varIndices);
+          if (forceTrap) {
+            const tricky = varIndices.filter(i =>
+              Math.abs(terms[i].num) === 1 || terms[i].den > 1 || terms[i].vars.length > 1
+            );
+            if (tricky.length > 0) targetIdx = pick(tricky);
+          }
+          const target = terms[targetIdx];
+          const exprLatex = polyToLatex(terms, targetIdx);
+
+          if (qType === 'coeff') {
+            const rawChoices = buildCoeffChoices(target);
+            const ans = rawChoices.find(c => c.isCorrect);
+            return {
+              qType,
+              topicLabel: '係数',
+              exprLatex,
+              promptHtml: '色がついた項の <span class="tok-coeff">係数</span> はどれ？',
+              choices: rawChoices.map(c => ({
+                key: c.key,
+                html: mathHtml(c.latex),
+                isCorrect: c.isCorrect
+              })),
+              correctDisplayHtml: mathHtml(ans.latex),
+              explanation: `項 ${mathHtml(termToLatex(target, { standalone: true }))} の数字部分（符号ふくむ）が係数なので ${mathHtml(ans.latex)} です。`,
+              breakdownTerm: target
+            };
+          } else {
+            const rawChoices = buildTermDegreeChoices(target);
+            const ans = rawChoices.find(c => c.isCorrect);
+            return {
+              qType,
+              topicLabel: '項の次数',
+              exprLatex,
+              promptHtml: '色がついた項は <span class="tok-var">何次の項</span> ？（または定数項）',
+              choices: rawChoices.map(c => ({
+                key: c.key,
+                html: c.label,
+                isCorrect: c.isCorrect
+              })),
+              correctDisplayHtml: ans.label,
+              explanation: `掛け合わされている文字の個数がそのまま次数になるため、${ans.label} です。`,
+              breakdownTerm: target
+            };
+          }
+        }
+
+        if (qType === 'constant') {
+          const includeConst = level === 4 ? Math.random() < 0.72 : true;
+          const terms = generatePolynomial(level, { forceTrap, includeConst, minTerms: 3, maxTerms: 5 });
+          const cTerm = terms.find(t => isConstant(t));
+          const exprLatex = polyToLatex(terms);
+          const choicesMap = new Map();
+
+          if (cTerm) {
+            const ansKey = coeffKey(cTerm.num, cTerm.den);
+            const addFracChoice = (n, d) => {
+              const f = reduceFrac(n, d);
+              const k = `${f.num}/${f.den}`;
+              if (!choicesMap.has(k)) {
+                choicesMap.set(k, {
+                  key: k,
+                  html: mathHtml(coeffToLatex(f.num, f.den)),
+                  isCorrect: k === ansKey
+                });
+              }
+            };
+            addFracChoice(cTerm.num, cTerm.den);
+            addFracChoice(-cTerm.num, cTerm.den);
+            choicesMap.set('NONE', { key: 'NONE', html: 'なし', isCorrect: false });
+            // Add a variable term as a distractor
+            const vTerm = terms.find(t => !isConstant(t));
+            if (vTerm) {
+              const vTex = termToLatex(vTerm, { standalone: true });
+              choicesMap.set(`VAR:${vTex}`, { key: `VAR:${vTex}`, html: mathHtml(vTex), isCorrect: false });
+            }
+            let n = 1;
+            while (choicesMap.size < 4) {
+              addFracChoice(n++, 1);
+            }
+            const list = [...choicesMap.values()];
+            const correct = list.find(c => c.isCorrect);
+            const dist = shuffle(list.filter(c => !c.isCorrect)).slice(0, 3);
+            return {
+              qType,
+              topicLabel: '定数項',
+              exprLatex,
+              promptHtml: 'この式の <span class="tok-const">定数項</span> はどれ？',
+              choices: shuffle([correct, ...dist]),
+              correctDisplayHtml: correct.html,
+              explanation: `文字がついていない数の項（符号もセット）が定数項なので ${correct.html} です。`,
+              breakdownTerm: cTerm
+            };
+          } else {
+            choicesMap.set('NONE', { key: 'NONE', html: 'なし', isCorrect: true });
+            const lastVar = terms[terms.length - 1];
+            const lastCoeff = coeffKey(lastVar.num, lastVar.den);
+            choicesMap.set(lastCoeff, { key: lastCoeff, html: mathHtml(coeffToLatex(lastVar.num, lastVar.den)), isCorrect: false });
+            choicesMap.set('0', { key: '0', html: '0', isCorrect: false });
+            choicesMap.set('LAST', { key: 'LAST', html: mathHtml(termToLatex(lastVar, { standalone: true })), isCorrect: false });
+            const list = [...choicesMap.values()].slice(0, 4);
+            return {
+              qType,
+              topicLabel: '定数項',
+              exprLatex,
+              promptHtml: 'この式の <span class="tok-const">定数項</span> はどれ？',
+              choices: shuffle(list),
+              correctDisplayHtml: 'なし',
+              explanation: 'すべての項に文字がついているため、定数項はありません（なし）。',
+              breakdownTerm: null
+            };
+          }
+        }
+
+        if (qType === 'polyDegree') {
+          const terms = generatePolynomial(level, { forceTrap, minTerms: 3, maxTerms: 5 });
+          const maxDeg = polyDegree(terms);
+          const exprLatex = polyToLatex(terms);
+          const rawChoices = buildPolyDegreeChoices(terms);
+          const degSummary = terms.map(t => `${mathHtml(termToLatex(t, { standalone: true }))}（${isConstant(t) ? '定数' : `${termDegree(t)}次`}）`).join('、');
+          return {
+            qType,
+            topicLabel: '何次式',
+            exprLatex,
+            promptHtml: 'この多項式は <span class="tok-poly">何次式</span> ？',
+            choices: rawChoices.map(c => ({
+              key: c.key,
+              html: c.label,
+              isCorrect: c.isCorrect
+            })),
+            correctDisplayHtml: `${maxDeg}次式`,
+            explanation: `各項の次数は ${degSummary}。いちばん大きい次数をとるので ${maxDeg}次式 です。`,
+            breakdownTerm: null
+          };
+        }
+
+        if (qType === 'termsList') {
+          // Ensure at least one negative term after index 0 so sign traps are meaningful
+          let terms = generatePolynomial(level, { forceTrap: true, minTerms: 3, maxTerms: 4 });
+          if (!terms.slice(1).some(t => t.num < 0)) {
+            terms[terms.length - 1] = makeTerm(-Math.abs(terms[terms.length - 1].num), terms[terms.length - 1].den, terms[terms.length - 1].vars, terms[terms.length - 1].style);
+          }
+          const exprLatex = polyToLatex(terms);
+          const correctTex = formatTermsListLatex(terms, false, false);
+
+          const trap1Tex = formatTermsListLatex(terms, true, false); // drop '-' on later terms
+          const trap2Tex = formatTermsListLatex(terms, false, true); // attach '-' to previous term
+          const trap3Terms = terms.slice(0, -1); // missing last term
+          const trap3Tex = formatTermsListLatex(trap3Terms, false, false);
+          // Trap 4: flip all non-first signs
+          const flippedTerms = terms.map((t, i) => i === 0 ? t : makeTerm(-t.num, t.den, t.vars, t.style));
+          const trap4Tex = formatTermsListLatex(flippedTerms, false, false);
+
+          const candidateMap = new Map();
+          const addOpt = (k, tex, ok) => {
+            if (!candidateMap.has(tex)) {
+              candidateMap.set(tex, { key: k, html: mathHtml(tex), isCorrect: ok });
+            }
+          };
+          addOpt('OK', correctTex, true);
+          addOpt('T1', trap1Tex, false);
+          addOpt('T2', trap2Tex, false);
+          addOpt('T4', trap4Tex, false);
+          addOpt('T3', trap3Tex, false);
+
+          const all = [...candidateMap.values()];
+          const okItem = all.find(x => x.isCorrect);
+          const others = shuffle(all.filter(x => !x.isCorrect)).slice(0, 3);
+          return {
+            qType,
+            topicLabel: '項の分け方',
+            exprLatex,
+            promptHtml: 'この式の <strong>項</strong> をすべて正しく並べたものはどれ？',
+            choices: shuffle([okItem, ...others]),
+            correctDisplayHtml: okItem.html,
+            explanation: '＋や−の直前で切り、符号を後ろの項にくっつけて並べるのが正解です。',
+            breakdownTerm: null
+          };
+        }
+
+        // qType === 'termCount'
+        const terms = generatePolynomial(level, { forceTrap, minTerms: 3, maxTerms: 6 });
+        const count = terms.length;
+        const exprLatex = polyToLatex(terms);
+        const counts = new Set([count]);
+        [count - 1, count + 1, count + 2, 2, 3, 4, 5, 6].forEach(c => {
+          if (counts.size < 4 && c >= 2) counts.add(c);
+        });
+        return {
+          qType,
+          topicLabel: '項の数',
+          exprLatex,
+          promptHtml: 'この式は <strong>いくつの項</strong> でできている？',
+          choices: shuffle([...counts].map(c => ({
+            key: String(c),
+            html: `${c}個`,
+            isCorrect: c === count
+          }))),
+          correctDisplayHtml: `${count}個`,
+          explanation: `＋や−の前で区切ると ${mathHtml(formatTermsListLatex(terms))} の ${count}個 に分かれます。`,
+          breakdownTerm: null
+        };
+      }
+
+      /* ==================== AUDIO (WEB AUDIO API) ==================== */
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function playSnip() {
+        playTone(980, 0.06, 'triangle', 0.07, 0);
+        playTone(1320, 0.07, 'sine', 0.06, 0.03);
+      }
+
+      function playOk() {
+        playTone(587.33, 0.1, 'sine', 0.08, 0);
+        playTone(880, 0.16, 'sine', 0.08, 0.07);
+      }
+
+      function playNg() {
+        playTone(220, 0.14, 'sawtooth', 0.05, 0);
+        playTone(175, 0.18, 'sawtooth', 0.05, 0.09);
+      }
+
+      function playFanfare() {
+        playTone(523.25, 0.12, 'triangle', 0.08, 0);
+        playTone(659.25, 0.12, 'triangle', 0.08, 0.09);
+        playTone(783.99, 0.12, 'triangle', 0.08, 0.18);
+        playTone(1046.5, 0.28, 'triangle', 0.09, 0.27);
+      }
+
+      /* ==================== APP STATE ==================== */
+      const state = {
+        mode: 'A', // 'A' | 'B'
+        level: 3,  // Default Lv.3 so the note level is ready right away
+        modeA: {
+          terms: [],
+          isNoteExample: true,
+          step: 1, // 1: cut, 2: anatomy, 3: polyDegree, 4: complete
+          cutDone: [], // boolean[terms.length - 1]
+          termIdx: 0,
+          subStage: 'degree', // 'degree' | 'coeff'
+          termResults: [], // { degreeDone, coeffDone }
+          hintVisible: false,
+          currentChoices: [],
+          locked: false
+        },
+        modeB: {
+          topic: 'mix',
+          running: false,
+          questions: [],
+          qIndex: 0,
+          score: 0,
+          combo: 0,
+          maxCombo: 0,
+          wrongItems: [],
+          answered: false,
+          startTime: 0,
+          elapsedSec: 0,
+          timerId: null,
+          autoTimerId: null
+        }
+      };
+
+      /* ==================== DOM HELPERS ==================== */
+      const $ = (id) => document.getElementById(id);
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      /* ==================== THEME & MODAL ==================== */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem('takoushiki_theme', theme); } catch (_) {}
+        const btn = $('themeBtn');
+        if (btn) btn.textContent = theme === 'dark' ? '☀️ ライト' : '🌙 ダーク';
+      }
+
+      function populateCheatSheet() {
+        const formulaEl = $('modalNoteFormula');
+        const signExEl = $('ruleSignEx');
+        const tbody = $('cheatTableBody');
+        if (formulaEl) renderMath(formulaEl, polyToLatex(NOTE_EXAMPLE_TERMS));
+        if (signExEl) signExEl.innerHTML = mathHtml('3a - b');
+        if (!tbody) return;
+
+        const notes = [
+          '文字 a が1個 → 1次',
+          '− がセットで、隠れた 1 がある',
+          '分数の係数と x が2個',
+          '−1 と x, y の2文字で2次',
+          'いちばん次数が大きい（3次）',
+          '文字がないので定数項'
+        ];
+
+        tbody.innerHTML = NOTE_EXAMPLE_TERMS.map((t, i) => {
+          const termTex = mathHtml(termToLatex(t, { standalone: true }));
+          const degCell = isConstant(t)
+            ? '<span class="mini-badge const">定数項</span>'
+            : `<span class="mini-badge deg">${termDegree(t)}次の項</span>`;
+          const coeffCell = isConstant(t)
+            ? '<span style="color:var(--text-muted);">なし</span>'
+            : `<span class="mini-badge coeff">${mathHtml(coeffToLatex(t.num, t.den))}</span>`;
+
+          let decomp = '';
+          if (isConstant(t)) {
+            decomp = mathHtml('-3');
+          } else {
+            const cTex = coeffToLatex(t.num, t.den);
+            const cStr = t.num < 0 || t.den > 1 ? `(${mathHtml(cTex)})` : mathHtml(cTex);
+            const vars = [];
+            t.vars.forEach(v => { for (let k = 0; k < v.exp; k++) vars.push(mathHtml(v.name)); });
+            decomp = `${cStr} × ${vars.join(' × ')}`;
+          }
+
+          return `
+            <tr>
+              <td style="font-size:1.05rem; font-weight:700;">${termTex}</td>
+              <td>${decomp}</td>
+              <td>${degCell}</td>
+              <td>${coeffCell}</td>
+              <td style="text-align:left; font-size:0.8rem;">${notes[i]}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function openModal() {
+        populateCheatSheet();
+        $('rulesModal').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        $('rulesModal').classList.add('hidden');
+      }
+
+      /* ==================== MODE A: RENDER & INTERACTION ==================== */
+      function startModeAProblem(useNoteExample = false) {
+        const terms = useNoteExample
+          ? NOTE_EXAMPLE_TERMS.map(t => makeTerm(t.num, t.den, t.vars, t.style))
+          : generatePolynomial(state.level);
+
+        state.modeA = {
+          terms,
+          isNoteExample: useNoteExample,
+          step: 1,
+          cutDone: Array(Math.max(0, terms.length - 1)).fill(false),
+          termIdx: 0,
+          subStage: 'degree',
+          termResults: terms.map(() => ({ degreeDone: false, coeffDone: false })),
+          hintVisible: false,
+          currentChoices: [],
+          locked: false
+        };
+
+        renderModeA();
+      }
+
+      function updateStepperUI() {
+        const s = state.modeA.step;
+        const pills = [$('stepPill1'), $('stepPill2'), $('stepPill3')];
+        pills.forEach((p, idx) => {
+          const stepNum = idx + 1;
+          p.classList.remove('active', 'done');
+          if (s > stepNum) p.classList.add('done');
+          else if (s === stepNum) p.classList.add('active');
+        });
+      }
+
+      function renderModeA() {
+        updateStepperUI();
+        const a = state.modeA;
+
+        if (a.step === 1) {
+          $('step1Pane').classList.remove('hidden');
+          $('cardsSection').classList.add('hidden');
+          renderStep1();
+        } else {
+          $('step1Pane').classList.add('hidden');
+          $('cardsSection').classList.remove('hidden');
+          renderStep2Or3();
+        }
+      }
+
+      function renderStep1() {
+        const a = state.modeA;
+        const remaining = a.cutDone.filter(Boolean).length;
+        const totalCuts = a.cutDone.length;
+        renderMath($('step1Formula'), polyToLatex(a.terms));
+        $('step1Counter').textContent = `あと ${totalCuts - remaining} か所`;
+        $('step1Feedback').classList.add('hidden');
+
+        const arena = $('cutArena');
+        arena.innerHTML = '';
+
+        a.terms.forEach((term, idx) => {
+          if (idx > 0) {
+            const cutIdx = idx - 1;
+            const isCut = a.cutDone[cutIdx];
+
+            // Correct cut slot BEFORE the sign
+            const correctBtn = document.createElement('button');
+            correctBtn.type = 'button';
+            correctBtn.className = `cut-slot ${isCut ? 'cut-done' : ''}`;
+            correctBtn.dataset.cut = 'correct';
+            correctBtn.dataset.idx = String(cutIdx);
+            correctBtn.title = '符号の前で切る';
+            correctBtn.disabled = isCut;
+            correctBtn.innerHTML = isCut ? '│' : '✂️';
+            correctBtn.addEventListener('click', () => handleCutClick(cutIdx, true, correctBtn));
+            arena.appendChild(correctBtn);
+
+            // Sign chip
+            const signChip = document.createElement('span');
+            signChip.className = 'cut-sign-chip';
+            signChip.textContent = term.num < 0 ? '−' : '＋';
+            arena.appendChild(signChip);
+
+            // Trap cut slot AFTER the sign
+            const trapBtn = document.createElement('button');
+            trapBtn.type = 'button';
+            trapBtn.className = `cut-slot ${isCut ? 'retired' : ''}`;
+            trapBtn.dataset.cut = 'trap';
+            trapBtn.dataset.idx = String(cutIdx);
+            trapBtn.title = 'ここを切る？';
+            trapBtn.disabled = isCut;
+            trapBtn.innerHTML = '✂️';
+            trapBtn.addEventListener('click', () => handleCutClick(cutIdx, false, trapBtn));
+            arena.appendChild(trapBtn);
+          }
+
+          const body = document.createElement('span');
+          body.className = 'cut-term-body';
+          const bodyLatex = idx === 0 ? termToLatex(term, { standalone: true }) : unsignedTermLatex(term);
+          body.innerHTML = mathHtml(bodyLatex);
+          arena.appendChild(body);
+        });
+      }
+
+      function handleCutClick(cutIdx, isCorrect, btnEl) {
+        const a = state.modeA;
+        if (a.step !== 1 || a.cutDone[cutIdx]) return;
+
+        const fb = $('step1Feedback');
+        if (!isCorrect) {
+          playNg();
+          btnEl.classList.remove('cut-trap-hit');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('cut-trap-hit');
+          fb.className = 'feedback-banner ng';
+          fb.innerHTML = 'おしい！符号（＋や−）は<strong>後ろの項とセット</strong>です。符号の<strong>直前</strong>で切りましょう！';
+          fb.classList.remove('hidden');
+          return;
+        }
+
+        playSnip();
+        a.cutDone[cutIdx] = true;
+        fb.classList.add('hidden');
+
+        // Update UI in place for snappy animation
+        const allDone = a.cutDone.every(Boolean);
+        renderStep1();
+
+        if (allDone) {
+          const left = 0;
+          $('step1Counter').textContent = `あと ${left} か所`;
+          fb.className = 'feedback-banner ok';
+          fb.innerHTML = `ナイスカット！ ${a.terms.length}個の項に切り分けられました。次は各項を解剖しよう！`;
+          fb.classList.remove('hidden');
+          setTimeout(() => {
+            if (state.modeA === a && a.step === 1) {
+              a.step = 2;
+              renderModeA();
+            }
+          }, 650);
+        }
+      }
+
+      function renderTermCardsRow() {
+        const a = state.modeA;
+        const row = $('termsRow');
+        const maxDeg = polyDegree(a.terms);
+        row.innerHTML = '';
+
+        a.terms.forEach((term, idx) => {
+          const res = a.termResults[idx];
+          const card = document.createElement('div');
+          const isConst = isConstant(term);
+          const isDone = isConst ? res.degreeDone : (res.degreeDone && res.coeffDone);
+          const isActive = a.step === 2 && idx === a.termIdx;
+          const isMaxGlow = a.step === 4 && termDegree(term) === maxDeg;
+
+          card.className = 'term-card';
+          if (isActive) card.classList.add('active');
+          else if (isMaxGlow) card.classList.add('max-degree-glow');
+          else if (isDone) card.classList.add('completed');
+
+          let badgesHtml = '';
+          if (isConst) {
+            badgesHtml = res.degreeDone
+              ? '<span class="mini-badge const">定数項</span>'
+              : '<span class="mini-badge pending">未調査</span>';
+          } else {
+            const degBadge = res.degreeDone
+              ? `<span class="mini-badge deg">${termDegree(term)}次</span>`
+              : '<span class="mini-badge pending">次数?</span>';
+            const coeffBadge = res.coeffDone
+              ? `<span class="mini-badge coeff">係数 ${mathHtml(coeffToLatex(term.num, term.den))}</span>`
+              : '<span class="mini-badge pending">係数?</span>';
+            badgesHtml = `${degBadge}${coeffBadge}`;
+          }
+
+          card.innerHTML = `
+            <div class="term-card-index">項 ${idx + 1}</div>
+            <div class="term-card-math">${mathHtml(termToLatex(term, { standalone: true }))}</div>
+            <div class="term-card-badges">${badgesHtml}</div>
+          `;
+          row.appendChild(card);
+        });
+      }
+
+      function renderStep2Or3() {
+        const a = state.modeA;
+        renderTermCardsRow();
+
+        const hintBtn = $('hintBtn');
+        const hintBox = $('modeAHintBox');
+        const fb = $('modeAFeedback');
+        const qaPanel = $('qaPanel');
+        const summaryCard = $('noteSummaryCard');
+
+        fb.classList.add('hidden');
+
+        if (a.step === 2) {
+          qaPanel.classList.remove('hidden');
+          summaryCard.classList.add('hidden');
+          hintBtn.classList.remove('hidden');
+
+          const term = a.terms[a.termIdx];
+          const termHtml = mathHtml(termToLatex(term, { standalone: true }));
+          $('step23Title').textContent = '🔍 項カードを1枚ずつ解剖しよう';
+          $('step23Sub').textContent = '左のカードから順番に「次数（または定数項）」と「係数」を答えてください。';
+          $('step2Progress').textContent = `${a.termIdx + 1} / ${a.terms.length} 項`;
+
+          if (a.hintVisible) {
+            hintBox.innerHTML = termBreakdownHtml(term);
+            hintBox.classList.remove('hidden');
+          } else {
+            hintBox.classList.add('hidden');
+          }
+
+          if (a.subStage === 'degree') {
+            if (isConstant(term)) {
+              $('modeAQuestion').innerHTML = `項 ${termHtml} はどれ？`;
+            } else {
+              $('modeAQuestion').innerHTML = `項 ${termHtml} は <span class="tok-var">何次の項</span> ？（または定数項）`;
+            }
+            a.currentChoices = buildTermDegreeChoices(term).map(c => ({
+              key: c.key,
+              html: c.label,
+              isCorrect: c.isCorrect
+            }));
+          } else {
+            $('modeAQuestion').innerHTML = `項 ${termHtml} の <span class="tok-coeff">係数</span> は？`;
+            a.currentChoices = buildCoeffChoices(term).map(c => ({
+              key: c.key,
+              html: mathHtml(c.latex),
+              isCorrect: c.isCorrect
+            }));
+          }
+          renderModeAChoices();
+        } else if (a.step === 3) {
+          qaPanel.classList.remove('hidden');
+          summaryCard.classList.add('hidden');
+          hintBtn.classList.add('hidden');
+          hintBox.classList.add('hidden');
+
+          $('step23Title').textContent = '👑 ボス判定：この多項式は何次式？';
+          $('step23Sub').textContent = 'すべての項の次数を並べて、いちばん大きい次数を見つけよう！';
+          $('step2Progress').textContent = '最終ステップ';
+          $('modeAQuestion').innerHTML = `この式全体は <span class="tok-poly">何次式</span> ？`;
+
+          a.currentChoices = buildPolyDegreeChoices(a.terms).map(c => ({
+            key: c.key,
+            html: c.label,
+            isCorrect: c.isCorrect
+          }));
+          renderModeAChoices();
+        } else {
+          // step === 4 (completed summary)
+          qaPanel.classList.add('hidden');
+          summaryCard.classList.remove('hidden');
+          $('step23Title').textContent = '🎉 分解コンプリート！まとめノート';
+          $('step23Sub').textContent = '光っているカードがこの式の次数（最大次数）を決める項です。';
+          $('step2Progress').textContent = '完了！';
+          renderNoteSummary();
+        }
+      }
+
+      function renderModeAChoices() {
+        const a = state.modeA;
+        const container = $('modeAChoices');
+        container.innerHTML = '';
+
+        a.currentChoices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.dataset.idx = String(idx);
+          btn.innerHTML = `<span class="choice-key">${idx + 1}</span><span class="choice-content">${choice.html}</span>`;
+          btn.addEventListener('click', () => handleModeAChoice(idx, btn));
+          container.appendChild(btn);
+        });
+      }
+
+      function handleModeAChoice(idx, btnEl) {
+        const a = state.modeA;
+        if (a.locked) return;
+        const choice = a.currentChoices[idx];
+        if (!choice) return;
+        const fb = $('modeAFeedback');
+
+        if (!choice.isCorrect) {
+          playNg();
+          btnEl.classList.remove('wrong');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('wrong');
+          btnEl.disabled = true;
+
+          let msg = 'おしい！もう一度よく見てみよう。';
+          if (a.step === 2) {
+            const term = a.terms[a.termIdx];
+            if (isConstant(term)) {
+              msg = '文字がついていない数の項なので「定数項」を選びましょう。';
+            } else if (a.subStage === 'degree') {
+              msg = `掛けられている文字を全部数えます。${term.vars.length > 1 ? `${mathHtml(varsToLatex(term.vars))} のように文字が複数あるときは個数を合計します！` : '右上の指数（何乗か）も忘れずに数えよう！'}`;
+            } else {
+              msg = term.num < 0
+                ? 'マイナス符号を見落とさないで！係数は符号もセットです。'
+                : (Math.abs(term.num) === 1 ? '文字の前に数が見えないときは「1」が隠れています（0ではありません）。' : '文字についている数の部分（分数なら分数ごと）が係数です。');
+            }
+          } else if (a.step === 3) {
+            msg = '各項の次数を足すのではなく、すべての項の中で「いちばん大きい次数」を選びます！';
+          }
+          fb.className = 'feedback-banner ng';
+          fb.innerHTML = msg;
+          fb.classList.remove('hidden');
+          return;
+        }
+
+        // Correct!
+        a.locked = true;
+        btnEl.classList.add('correct');
+
+        if (a.step === 2) {
+          playOk();
+          const term = a.terms[a.termIdx];
+          if (a.subStage === 'degree') {
+            a.termResults[a.termIdx].degreeDone = true;
+            if (isConstant(term)) {
+              setTimeout(() => {
+                if (state.modeA !== a) return;
+                a.locked = false;
+                a.hintVisible = false;
+                if (a.termIdx + 1 < a.terms.length) {
+                  a.termIdx++;
+                  a.subStage = 'degree';
+                } else {
+                  a.step = 3;
+                }
+                renderModeA();
+              }, 360);
+            } else {
+              setTimeout(() => {
+                if (state.modeA !== a) return;
+                a.locked = false;
+                a.subStage = 'coeff';
+                renderModeA();
+              }, 340);
+            }
+          } else {
+            a.termResults[a.termIdx].coeffDone = true;
+            setTimeout(() => {
+              if (state.modeA !== a) return;
+              a.locked = false;
+              a.hintVisible = false;
+              if (a.termIdx + 1 < a.terms.length) {
+                a.termIdx++;
+                a.subStage = 'degree';
+              } else {
+                a.step = 3;
+              }
+              renderModeA();
+            }, 360);
+          }
+        } else if (a.step === 3) {
+          playFanfare();
+          setTimeout(() => {
+            if (state.modeA !== a) return;
+            a.locked = false;
+            a.step = 4;
+            renderModeA();
+          }, 420);
+        }
+      }
+
+      function renderNoteSummary() {
+        const a = state.modeA;
+        const maxDeg = polyDegree(a.terms);
+        const fullExpr = mathHtml(polyToLatex(a.terms));
+        const termsList = mathHtml(formatTermsListLatex(a.terms));
+
+        const linesHtml = a.terms.map(t => {
+          const tHtml = mathHtml(termToLatex(t, { standalone: true }));
+          if (isConstant(t)) {
+            return `<div class="note-line"><span>${tHtml}</span><span>は</span><span class="tok-const">定数項</span></div>`;
+          }
+          const vNames = t.vars.map(v => mathHtml(v.name)).join(' と ');
+          const vProd = mathHtml(varsToLatex(t.vars));
+          const deg = termDegree(t);
+          const cTex = mathHtml(coeffToLatex(t.num, t.den));
+          return `
+            <div class="note-line">
+              <span>${tHtml}</span><span>は ${vNames} の</span>
+              <span class="tok-var">${deg}次の項</span><span>、</span>
+              <span>${vProd} の係数は</span><span class="tok-coeff">${cTex}</span>
+            </div>
+          `;
+        }).join('');
+
+        const card = $('noteSummaryCard');
+        card.innerHTML = `
+          <div class="note-summary-head">
+            <div class="note-summary-title">📝 まとめノート</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="summaryNoteBtn" class="action-btn note-btn" type="button">📒 ノートの式を解く</button>
+              <button id="summaryNextBtn" class="action-btn primary" type="button">🎲 次の式に挑戦 (Enter)</button>
+            </div>
+          </div>
+          <div class="note-summary-expr" style="font-size:1.25rem; font-weight:700; text-align:center; padding:6px 0;">${fullExpr}</div>
+          <div class="note-lines">
+            <div class="note-line note-line-full"><strong>項：</strong> <span>${termsList}</span></div>
+            ${linesHtml}
+            <div class="note-line note-line-full" style="margin-top:4px; padding-top:6px; border-top:1px dashed var(--border-strong);">
+              <span>${fullExpr} は</span><span class="tok-poly">${maxDeg}次式</span>
+            </div>
+          </div>
+        `;
+
+        $('summaryNoteBtn').addEventListener('click', () => startModeAProblem(true));
+        $('summaryNextBtn').addEventListener('click', () => startModeAProblem(false));
+      }
+
+      /* ==================== MODE B: SPEED QUIZ ==================== */
+      function clearQuizTimers() {
+        if (state.modeB.timerId) {
+          clearInterval(state.modeB.timerId);
+          state.modeB.timerId = null;
+        }
+        if (state.modeB.autoTimerId) {
+          clearTimeout(state.modeB.autoTimerId);
+          state.modeB.autoTimerId = null;
+        }
+      }
+
+      function showQuizPane(which) {
+        $('quizSetupPane').classList.toggle('hidden', which !== 'setup');
+        $('quizPlayPane').classList.toggle('hidden', which !== 'play');
+        $('quizResultPane').classList.toggle('hidden', which !== 'result');
+      }
+
+      function startQuizSet(customQuestions = null) {
+        clearQuizTimers();
+        const b = state.modeB;
+        if (customQuestions) {
+          b.questions = customQuestions.map(q => ({ ...q }));
+        } else if (b.topic === 'focus') {
+          const presetCount = state.level >= 2 ? 4 : 2;
+          const presets = shuffle(FOCUS_TEXTBOOK_PROBLEMS).slice(0, presetCount)
+            .map(spec => buildFocusQuizQuestion(state.level, spec));
+          const generated = Array.from({ length: 10 - presetCount }, () => buildFocusQuizQuestion(state.level));
+          b.questions = shuffle([...presets, ...generated]);
+        } else {
+          b.questions = Array.from({ length: 10 }, () => generateQuizQuestion(state.level, b.topic));
+        }
+        b.running = true;
+        b.qIndex = 0;
+        b.score = 0;
+        b.combo = 0;
+        b.maxCombo = 0;
+        b.wrongItems = [];
+        b.answered = false;
+        b.startTime = Date.now();
+        b.elapsedSec = 0;
+
+        b.timerId = setInterval(() => {
+          b.elapsedSec = Math.floor((Date.now() - b.startTime) / 1000);
+          $('hudTimer').textContent = `⏱ ${formatTime(b.elapsedSec)}`;
+        }, 500);
+
+        showQuizPane('play');
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const b = state.modeB;
+        const total = b.questions.length;
+        const q = b.questions[b.qIndex];
+        b.answered = false;
+
+        $('hudProgress').textContent = `第 ${b.qIndex + 1} / ${total} 問`;
+        $('hudScore').textContent = `正解: ${b.score}`;
+        $('hudCombo').textContent = `🔥 ${b.combo}連続`;
+        $('hudTimer').textContent = `⏱ ${formatTime(b.elapsedSec)}`;
+        $('quizProgressBar').style.width = `${(b.qIndex / total) * 100}%`;
+
+        renderMath($('quizExprStage'), q.exprLatex);
+        $('quizQuestionText').innerHTML = q.promptHtml;
+        $('quizTopicBadge').textContent = q.topicLabel;
+
+        $('quizFeedback').classList.add('hidden');
+        $('quizBreakdown').classList.add('hidden');
+        $('nextQuizBtn').classList.add('hidden');
+
+        const choicesEl = $('quizChoices');
+        choicesEl.innerHTML = '';
+        q.choices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.dataset.idx = String(idx);
+          btn.innerHTML = `<span class="choice-key">${idx + 1}</span><span class="choice-content">${choice.html}</span>`;
+          btn.addEventListener('click', () => handleQuizAnswer(idx));
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      function handleQuizAnswer(idx) {
+        const b = state.modeB;
+        if (!b.running || b.answered) return;
+        const q = b.questions[b.qIndex];
+        const chosen = q.choices[idx];
+        if (!chosen) return;
+
+        b.answered = true;
+        const buttons = [...$('quizChoices').querySelectorAll('.choice-btn')];
+        buttons.forEach((btn, i) => {
+          btn.disabled = true;
+          const isOk = q.choices[i].isCorrect;
+          if (isOk) btn.classList.add('correct');
+          else if (i === idx) btn.classList.add('wrong');
+          else btn.classList.add('dimmed');
+        });
+
+        const fb = $('quizFeedback');
+        const bd = $('quizBreakdown');
+
+        if (chosen.isCorrect) {
+          playOk();
+          b.score++;
+          b.combo++;
+          if (b.combo > b.maxCombo) b.maxCombo = b.combo;
+          fb.className = 'feedback-banner ok';
+          fb.innerHTML = `⭕ 正解！ ${q.explanation}`;
+        } else {
+          playNg();
+          b.combo = 0;
+          b.wrongItems.push({
+            question: q,
+            userHtml: chosen.html
+          });
+          fb.className = 'feedback-banner ng';
+          fb.innerHTML = `❌ おしい！ 正解は <strong>${q.correctDisplayHtml}</strong>。 ${q.explanation}`;
+        }
+        fb.classList.remove('hidden');
+
+        if (q.breakdownHtml) {
+          bd.innerHTML = q.breakdownHtml;
+          bd.classList.remove('hidden');
+        } else if (q.breakdownTerm) {
+          bd.innerHTML = termBreakdownHtml(q.breakdownTerm);
+          bd.classList.remove('hidden');
+        }
+
+        $('hudScore').textContent = `正解: ${b.score}`;
+        $('hudCombo').textContent = `🔥 ${b.combo}連続`;
+        $('quizProgressBar').style.width = `${((b.qIndex + 1) / b.questions.length) * 100}%`;
+
+        const nextBtn = $('nextQuizBtn');
+        nextBtn.textContent = b.qIndex + 1 >= b.questions.length ? '結果を見る (Enter)' : '次の問題へ (Enter)';
+        nextBtn.classList.remove('hidden');
+
+        if (chosen.isCorrect && $('autoAdvanceChk').checked) {
+          b.autoTimerId = setTimeout(() => {
+            advanceQuiz();
+          }, 700);
+        }
+      }
+
+      function advanceQuiz() {
+        const b = state.modeB;
+        if (!b.running || !b.answered) return;
+        if (b.autoTimerId) {
+          clearTimeout(b.autoTimerId);
+          b.autoTimerId = null;
+        }
+        if (b.qIndex + 1 < b.questions.length) {
+          b.qIndex++;
+          renderQuizQuestion();
+        } else {
+          finishQuiz();
+        }
+      }
+
+      function finishQuiz() {
+        clearQuizTimers();
+        const b = state.modeB;
+        b.running = false;
+        b.elapsedSec = Math.floor((Date.now() - b.startTime) / 1000);
+
+        const total = b.questions.length;
+        const acc = Math.round((b.score / total) * 100);
+        let rank = 'C';
+        let headline = 'ルールをもう一度確認してみよう！';
+        let sub = 'じっくり分解モードや早見表で復習すると一気に伸びます。';
+        if (acc >= 90) {
+          rank = 'S';
+          headline = acc === 100 ? '全問正解パーフェクト！' : 'すばらしい！ほぼ完璧！';
+          sub = '符号・係数・次数・定数項がバッチリ身についています。';
+          playFanfare();
+        } else if (acc >= 70) {
+          rank = 'A';
+          headline = 'いい調子！あと一歩でマスター！';
+          sub = '間違えた問題だけ復習して、ひっかけをなくそう。';
+          playOk();
+        } else if (acc >= 50) {
+          rank = 'B';
+          headline = 'ナイスファイト！';
+          sub = '符号の位置と −1 に気をつけると正答率がグッと上がります。';
+        }
+
+        $('resultRank').textContent = rank;
+        $('resultHeadline').textContent = headline;
+        $('resultSub').textContent = sub;
+        $('resScore').textContent = `${b.score} / ${total}`;
+        $('resAccuracy').textContent = `${acc}%`;
+        $('resTime').textContent = formatTime(b.elapsedSec);
+        $('resCombo').textContent = String(b.maxCombo);
+
+        const wrongSec = $('wrongReviewSection');
+        const wrongList = $('wrongReviewList');
+        const retryWrongBtn = $('retryWrongBtn');
+
+        if (b.wrongItems.length > 0) {
+          wrongSec.classList.remove('hidden');
+          retryWrongBtn.classList.remove('hidden');
+          wrongList.innerHTML = b.wrongItems.map(item => `
+            <div class="review-item">
+              <div style="font-size:1.02rem; font-weight:700;">${mathHtml(item.question.exprLatex)}</div>
+              <div>${item.question.promptHtml}</div>
+              <div>
+                あなたの解答：<strong style="color:var(--ng);">${item.userHtml}</strong> ／
+                正解：<strong style="color:var(--ok);">${item.question.correctDisplayHtml}</strong>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-sub);">${item.question.explanation}</div>
+            </div>
+          `).join('');
+        } else {
+          wrongSec.classList.add('hidden');
+          retryWrongBtn.classList.add('hidden');
+          wrongList.innerHTML = '';
+        }
+
+        showQuizPane('result');
+      }
+
+      /* ==================== MODE / LEVEL SWITCHING ==================== */
+      function switchMode(mode) {
+        state.mode = mode;
+        $('tabModeA').classList.toggle('active', mode === 'A');
+        $('tabModeA').setAttribute('aria-selected', String(mode === 'A'));
+        $('tabModeB').classList.toggle('active', mode === 'B');
+        $('tabModeB').setAttribute('aria-selected', String(mode === 'B'));
+
+        $('modeASection').classList.toggle('hidden', mode !== 'A');
+        $('modeBSection').classList.toggle('hidden', mode !== 'B');
+        $('modeATopActions').classList.toggle('hidden', mode !== 'A');
+
+        if (mode === 'A') {
+          clearQuizTimers();
+          state.modeB.running = false;
+        } else if (!state.modeB.running) {
+          showQuizPane('setup');
+        }
+      }
+
+      function setLevel(level) {
+        state.level = level;
+        document.querySelectorAll('.level-pill').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.level) === level);
+        });
+        if (state.mode === 'A') {
+          startModeAProblem(false);
+        } else if (state.modeB.running) {
+          startQuizSet();
+        }
+      }
+
+      /* ==================== EVENT LISTENERS ==================== */
+      function bindEvents() {
+        $('tabModeA').addEventListener('click', () => switchMode('A'));
+        $('tabModeB').addEventListener('click', () => switchMode('B'));
+
+        document.querySelectorAll('.level-pill').forEach(btn => {
+          btn.addEventListener('click', () => setLevel(Number(btn.dataset.level)));
+        });
+
+        $('noteProblemBtn').addEventListener('click', () => startModeAProblem(true));
+        $('newPolyBtn').addEventListener('click', () => startModeAProblem(false));
+
+        $('hintBtn').addEventListener('click', () => {
+          state.modeA.hintVisible = !state.modeA.hintVisible;
+          renderStep2Or3();
+        });
+
+        document.querySelectorAll('#topicFilterPills .filter-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.modeB.topic = btn.dataset.topic;
+            document.querySelectorAll('#topicFilterPills .filter-pill').forEach(p => {
+              p.classList.toggle('active', p === btn);
+            });
+          });
+        });
+
+        $('startQuizBtn').addEventListener('click', () => startQuizSet());
+        $('quitQuizBtn').addEventListener('click', () => {
+          clearQuizTimers();
+          state.modeB.running = false;
+          showQuizPane('setup');
+        });
+        $('nextQuizBtn').addEventListener('click', () => advanceQuiz());
+        $('retrySetBtn').addEventListener('click', () => startQuizSet());
+        $('retryWrongBtn').addEventListener('click', () => {
+          const retryQs = state.modeB.wrongItems.map(item => item.question);
+          if (retryQs.length > 0) startQuizSet(retryQs);
+        });
+
+        $('rulesBtn').addEventListener('click', openModal);
+        $('closeRulesBtn').addEventListener('click', closeModal);
+        $('rulesModal').addEventListener('click', (e) => {
+          if (e.target === $('rulesModal')) closeModal();
+        });
+
+        $('soundBtn').addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          $('soundBtn').textContent = soundEnabled ? '🔊 効果音: ON' : '🔇 効果音: OFF';
+          if (soundEnabled) playOk();
+        });
+
+        $('themeBtn').addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme') || 'light';
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+
+        function updateFullscreenBtn() {
+          const btn = $('fullscreenBtn');
+          if (!btn) return;
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          btn.textContent = isFs ? '⛶ 解除' : '⛶ 全画面';
+        }
+
+        function toggleFullscreen() {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs) {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (typeof req === 'function') {
+              Promise.resolve(req.call(el)).catch(() => {});
+            }
+          } else {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (typeof exit === 'function') {
+              Promise.resolve(exit.call(document)).catch(() => {});
+            }
+          }
+        }
+
+        $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+        document.addEventListener('fullscreenchange', updateFullscreenBtn);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+        updateFullscreenBtn();
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          if (!$('rulesModal').classList.contains('hidden')) {
+            if (e.key === 'Escape') closeModal();
+            return;
+          }
+
+          if (e.key === 'f' || e.key === 'F') {
+            toggleFullscreen();
+            return;
+          }
+
+          if (e.key >= '1' && e.key <= '4') {
+            const idx = Number(e.key) - 1;
+            if (state.mode === 'A' && (state.modeA.step === 2 || state.modeA.step === 3)) {
+              const btn = $('modeAChoices').querySelectorAll('.choice-btn')[idx];
+              if (btn && !btn.disabled) btn.click();
+            } else if (state.mode === 'B' && state.modeB.running && !state.modeB.answered) {
+              const btn = $('quizChoices').querySelectorAll('.choice-btn')[idx];
+              if (btn && !btn.disabled) btn.click();
+            }
+            return;
+          }
+
+          if ((e.key === 'h' || e.key === 'H') && state.mode === 'A' && state.modeA.step === 2) {
+            $('hintBtn').click();
+            return;
+          }
+
+          if (e.key === 'Enter') {
+            if (state.mode === 'A' && state.modeA.step === 4) {
+              startModeAProblem(false);
+            } else if (state.mode === 'B' && state.modeB.running && state.modeB.answered) {
+              advanceQuiz();
+            }
+          }
+        });
+      }
+
+      /* ==================== INIT ==================== */
+      function init() {
+        let savedTheme = 'light';
+        try {
+          savedTheme = localStorage.getItem('takoushiki_theme') || 'light';
+        } catch (_) {}
+        applyTheme(savedTheme);
+        bindEvents();
+        // Start with the user's handwritten note expression in Mode A!
+        startModeAProblem(true);
+      }
+
+      // Expose pure math/generator API for automated verification
+      window.__TAKOUSHIKI_API__ = {
+        gcd,
+        reduceFrac,
+        makeTerm,
+        isConstant,
+        termDegree,
+        polyDegree,
+        termDegreeForVar,
+        polyDegreeForVar,
+        varSignature,
+        coeffToLatex,
+        termToLatex,
+        polyToLatex,
+        termBreakdownHtml,
+        NOTE_EXAMPLE_TERMS,
+        FOCUS_TEXTBOOK_PROBLEMS,
+        generatePolynomial,
+        generateFocusProblem,
+        buildCoeffChoices,
+        buildTermDegreeChoices,
+        buildPolyDegreeChoices,
+        buildFocusQuizQuestion,
+        generateQuizQuestion
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

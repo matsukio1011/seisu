@@ -123,12 +123,12 @@
         <span>どの数学トレーニングを始めますか？</span>
       </h2>
       <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-        カードをクリックするか、キーボードの <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">1</kbd> 〜 <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">8</kbd> または矢印キーで選んで <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">Enter</kbd> でスタートできます
+        カードをクリックするか、キーボードの <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">1</kbd> 〜 <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">9</kbd> または矢印キーで選んで <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">Enter</kbd> でスタートできます
       </p>
     </div>
 
-    <!-- App Cards Container (8 Cards: 4x2 on PC) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-2.5 sm:gap-3 w-full shrink-0 animate-pop">
+    <!-- App Cards Container (9 Cards: 5+4 on PC) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-2.5 sm:gap-3 w-full shrink-0 animate-pop">
 <a href="seisu.html" id="cardSeisu" class="app-card group glass-card rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-pink-500 dark:hover:border-pink-500 shadow-md hover:shadow-xl hover:shadow-pink-500/10 p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-200 relative overflow-hidden cursor-pointer">
         <!-- Top Badge & Number -->
         <div class="flex items-center justify-between mb-2">
@@ -425,6 +425,43 @@
           <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
         </div>
       </a>
+<a href="takoushiki.html" id="cardTakoushiki" class="app-card group glass-card rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-rose-500 dark:hover:border-rose-500 shadow-md hover:shadow-xl hover:shadow-rose-500/10 p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-200 relative overflow-hidden cursor-pointer">
+        <!-- Top Badge & Number -->
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base sm:text-lg font-bold shadow-inner group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-superscript"></i>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/80 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+              項・係数・次数
+            </span>
+            <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:bg-rose-600 group-hover:text-white text-slate-500 dark:text-slate-300 font-mono font-black text-xs flex items-center justify-center border border-slate-200 dark:border-slate-700 transition-colors shadow-xs">9</span>
+          </div>
+        </div>
+
+        <!-- Title & Description -->
+        <div class="space-y-1 mb-2.5">
+          <h3 class="text-sm sm:text-base font-black tracking-tight group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors flex items-center gap-1.5">
+            <span>多項式マスター</span>
+          </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+            項の切り分け・係数・次数・定数項から〔文字〕に着目した次数まで！2モードで完全攻略。
+          </p>
+        </div>
+
+        <!-- Feature Tags -->
+        <div class="flex flex-wrap gap-1 mb-3">
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">項カット分解</span>
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">スピード特訓</span>
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">文字に着目</span>
+        </div>
+
+        <!-- Launch Button -->
+        <div class="w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 group-hover:from-rose-700 group-hover:to-pink-700 text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5 transition-all">
+          <span>多項式マスターへ</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
     </div>
 
   </main>
@@ -435,10 +472,10 @@
       <div class="flex items-center gap-2">
         <span class="font-bold text-slate-700 dark:text-slate-300">数学トレーニングシリーズ</span>
         <span>•</span>
-        <span>全8アプリ収録</span>
+        <span>全9アプリ収録</span>
       </div>
       <div class="text-[11px] text-slate-400">
-        キーボードショートカット対応 (1〜8 / 矢印 / Enter / F)
+        キーボードショートカット対応 (1〜9 / 矢印 / Enter / F)
       </div>
     </div>
   </footer>
@@ -453,6 +490,7 @@
       cardRoot: document.getElementById('cardRoot'),
       cardJukeizu: document.getElementById('cardJukeizu'),
       cardTasukigake: document.getElementById('cardTasukigake'),
+      cardTakoushiki: document.getElementById('cardTakoushiki'),
       themeToggleBtn: document.getElementById('themeToggleBtn'),
       themeIcon: document.getElementById('themeIcon'),
       fullscreenToggleBtn: document.getElementById('fullscreenToggleBtn'),
@@ -468,7 +506,8 @@
       el.cardMojishiki,
       el.cardRoot,
       el.cardJukeizu,
-      el.cardTasukigake
+      el.cardTasukigake,
+      el.cardTakoushiki
     ];
 
     function updateCardFocus() {
@@ -558,6 +597,9 @@
       } else if (e.key === '8') {
         e.preventDefault();
         window.location.href = 'tasukigake.html';
+      } else if (e.key === '9') {
+        e.preventDefault();
+        window.location.href = 'takoushiki.html';
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         selectedIndex = (selectedIndex - 1 + cards.length) % cards.length;
