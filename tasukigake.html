@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>たすき掛け 因数分解 | 中3数学</title>
+  <title>たすき掛け 因数分解 | 中3・高1数学</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -32,6 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     html, body {
@@ -162,13 +163,69 @@
     .pop-anim {
       animation: popBanner 0.2s ease-out;
     }
+
+    /* High School Mode (2-variable tasuki) */
+    .high-eq-line {
+      font-size: clamp(1.05rem, min(1.65vw, 2.6vh), 1.45rem);
+      line-height: 1.3;
+    }
+    .high-katex .katex,
+    .high-choice-katex .katex {
+      font-size: 1em;
+    }
+    .high-choice-katex {
+      font-size: clamp(0.88rem, min(1.38vw, 2.25vh), 1.2rem);
+      line-height: 1.25;
+    }
+    .high-choice-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .high-choice-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .high-choice-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .high-tasuki-col-right {
+      min-width: clamp(4.75rem, 8.5vw, 7.25rem);
+      height: clamp(6.5rem, 19vh, 10.5rem);
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .high-tasuki-col-right:hover {
+      transform: translateY(-1px);
+    }
+    .high-tasuki-col-right:active {
+      transform: scale(0.97);
+    }
+    .high-tasuki-col-left {
+      height: clamp(6.5rem, 19vh, 10.5rem);
+      width: clamp(3.25rem, 4.8vw, 4.4rem);
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .high-tasuki-col-left:hover {
+      transform: translateY(-1px);
+    }
+    .high-tasuki-col-left:active {
+      transform: scale(0.97);
+    }
+    .high-tasuki-expr {
+      font-size: clamp(0.95rem, min(1.55vw, 2.5vh), 1.35rem);
+      line-height: 1.1;
+    }
+    .high-sign-btn {
+      font-size: clamp(0.95rem, min(1.5vw, 2.4vh), 1.3rem);
+      line-height: 1;
+      padding: 0.08em 0.22em;
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200 math-grid-bg flex flex-col min-h-screen md:h-screen md:max-h-screen">
 
   <!-- ==================== HEADER ==================== -->
   <header class="w-full border-b border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-3 sm:px-4 py-1.5 shrink-0 z-30">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
       <!-- Left: Portal + Title -->
       <div class="flex items-center gap-2 shrink-0">
         <a href="index.html" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0" title="ポータルへ戻る">
@@ -181,13 +238,19 @@
         <div class="leading-tight whitespace-nowrap">
           <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
             <span>たすき掛け 因数分解</span>
-            <span class="hidden xl:inline text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">中3数学</span>
+            <span id="courseHeaderBadge" class="hidden 2xl:inline text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">中3数学</span>
           </h1>
         </div>
       </div>
 
-      <!-- Center: Filter Menu + Problem Select + Custom Problem -->
-      <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-center min-w-0">
+      <!-- Center: Course Toggle + Filter Menu -->
+      <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-center shrink-0">
+        <!-- Course Toggle (Junior / High School) -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold shrink-0" role="group" aria-label="学習分野">
+          <button type="button" data-course="junior" class="course-btn px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap">中3</button>
+          <button type="button" data-course="high" class="course-btn px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap">高校数I</button>
+        </div>
+
         <!-- Combined Filter Menu (Level + Sign Pattern) -->
         <div class="relative shrink-0" id="filterMenuContainer">
           <button id="filterMenuBtn" type="button" aria-expanded="false" aria-haspopup="true" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
@@ -198,7 +261,7 @@
           </button>
 
           <!-- Dropdown Menu Panel -->
-          <div id="filterMenuPanel" class="hidden absolute left-0 top-full mt-1.5 w-72 sm:w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-3.5 z-50 space-y-3">
+          <div id="filterMenuPanel" class="hidden absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-72 sm:w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-3.5 z-50 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
               <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <i class="fa-solid fa-sliders text-indigo-500"></i>
@@ -218,7 +281,7 @@
             </div>
 
             <!-- Sign Pattern Selection -->
-            <div class="space-y-1.5">
+            <div id="signFilterSection" class="space-y-1.5">
               <div class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">問題の符号パターン</div>
               <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold" role="group" aria-label="符号パターン">
                 <button data-filter="all" class="filter-btn px-2 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap text-center">すべて</button>
@@ -258,12 +321,12 @@
 
         <button id="themeToggleBtn" type="button" class="px-2 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors cursor-pointer flex items-center gap-1 text-xs font-bold whitespace-nowrap shrink-0" title="ダークモード切り替え (T)">
           <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
-          <span class="hidden lg:inline" id="themeLabel">ダーク</span>
+          <span class="hidden xl:inline" id="themeLabel">ダーク</span>
         </button>
 
         <button id="fullscreenToggleBtn" type="button" class="px-2 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors cursor-pointer flex items-center gap-1 text-xs font-bold whitespace-nowrap shrink-0" title="全画面表示 (F)">
           <i id="fullscreenIcon" class="fa-solid fa-expand text-sm"></i>
-          <span class="hidden lg:inline" id="fullscreenLabel">全画面</span>
+          <span class="hidden xl:inline" id="fullscreenLabel">全画面</span>
         </button>
       </div>
     </div>
@@ -280,15 +343,27 @@
         <span id="problemTypeBadge" class="font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">すべて＋</span>
         <span id="signRuleHint" class="text-slate-600 dark:text-slate-300 font-medium hidden sm:inline">係数がすべて＋なので、式はどちらも＋からスタートします。</span>
       </div>
-      <div class="hidden xl:flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+      <div id="juniorGuideStrip" class="hidden xl:flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
         <span>① 上の積の候補を選ぶ</span>
         <span>② 縦の数字をクリックで上下入れ替え</span>
         <span>③ 式の符号をクリックで＋/−切替</span>
       </div>
+      <!-- High School 5-Step Progress Indicator (Step 0〜4) -->
+      <div id="highStepStepper" class="hidden items-center gap-1 text-[11px] font-bold whitespace-nowrap overflow-x-auto">
+        <span data-hstep="0" class="hstep-pill px-2 py-0.5 rounded-md border">0. 文字を選ぶ</span>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+        <span data-hstep="1" class="hstep-pill px-2 py-0.5 rounded-md border">1. 降べきに整理</span>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+        <span data-hstep="2" class="hstep-pill px-2 py-0.5 rounded-md border">2. 定数項を因数分解</span>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+        <span data-hstep="3" class="hstep-pill px-2 py-0.5 rounded-md border">3. たすき掛け</span>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+        <span data-hstep="4" class="hstep-pill px-2 py-0.5 rounded-md border">4. カッコを外す</span>
+      </div>
     </div>
 
-    <!-- Center 2-Column Board (Left: Equation / Right: Tasuki-gake) -->
-    <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-2.5 min-h-0">
+    <!-- Center 2-Column Board (Junior High: Equation / Tasuki-gake) -->
+    <div id="juniorWorkspace" class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-2.5 min-h-0">
 
       <!-- LEFT COLUMN: 因数分解の等式エリア -->
       <section class="md:col-span-6 bg-white/95 dark:bg-slate-900/95 rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-sm p-3 sm:p-4 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-2 min-h-0 overflow-hidden">
@@ -472,6 +547,279 @@
 
     </div>
 
+    <!-- ==================== HIGH SCHOOL 2-COLUMN WORKSPACE ==================== -->
+    <div id="highWorkspace" class="hidden flex-1 grid-cols-1 md:grid-cols-12 gap-2.5 min-h-0">
+
+      <!-- LEFT COLUMN: 因数分解の変形の等式（4段階） -->
+      <section class="md:col-span-6 bg-white/95 dark:bg-slate-900/95 rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-sm p-3 sm:p-4 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-2 min-h-0 overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 whitespace-nowrap">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-700 dark:text-slate-200">因数分解の変形の等式</h2>
+          </div>
+          <span id="highLeftBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+            Step 1〜4 で式を完成させよう
+          </span>
+        </div>
+
+        <!-- Equation Display Area (5 Lines: Problem + 4 Steps) -->
+        <div class="min-h-0 flex items-center justify-center overflow-hidden">
+          <div class="w-full h-full max-h-full rounded-2xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5 sm:py-3 shadow-inner flex flex-col justify-evenly gap-1.5 overflow-hidden">
+
+            <!-- Line 0: Original Problem Polynomial -->
+            <div class="flex items-center min-w-0">
+              <div class="w-6 sm:w-8 shrink-0 text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500">問題</div>
+              <div id="highProblemExpr" class="high-katex high-eq-line font-normal text-slate-900 dark:text-white min-w-0">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Line 1: Step 1 (xについて整理) -->
+            <div id="highEqRow1" class="flex items-center min-w-0 rounded-lg px-1.5 py-0.5 transition-colors">
+              <div class="high-eq-eq high-katex w-6 sm:w-8 shrink-0 high-eq-line font-normal text-slate-500 dark:text-slate-400 text-center">=</div>
+              <div id="highEqLine1" class="high-katex high-eq-line font-normal min-w-0">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Line 2: Step 2 (定数項を因数分解) -->
+            <div id="highEqRow2" class="flex items-center min-w-0 rounded-lg px-1.5 py-0.5 transition-colors">
+              <div class="high-eq-eq high-katex w-6 sm:w-8 shrink-0 high-eq-line font-normal text-slate-500 dark:text-slate-400 text-center">=</div>
+              <div id="highEqLine2" class="high-katex high-eq-line font-normal min-w-0">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Line 3: Step 3 (たすき掛けと連動する中カッコの式) -->
+            <div id="highEqRow3" class="flex items-center min-w-0 rounded-lg px-1.5 py-0.5 transition-colors">
+              <div class="high-eq-eq high-katex w-6 sm:w-8 shrink-0 high-eq-line font-normal text-slate-500 dark:text-slate-400 text-center">=</div>
+              <div id="highEqLine3Placeholder" class="text-xs sm:text-sm font-bold text-slate-400 dark:text-slate-500 italic">
+                ③ たすき掛けで { 　 }{ 　 } を作る
+              </div>
+              <div id="highEqLine3Active" class="hidden items-center flex-wrap gap-1 high-eq-line math-face font-normal">
+                <span id="hEqOverallMinus" class="hidden high-katex text-rose-600 dark:text-rose-400 mr-0.5">−</span>
+                <!-- First Factor (Top row) -->
+                <div class="inline-flex items-center rounded-xl px-1.5 py-0.5 bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/70 shrink-0" title="たすき掛けの上段に対応">
+                  <span class="text-slate-700 dark:text-slate-200">{</span>
+                  <span id="hEqTopLeft" class="high-katex inline-flex items-baseline text-indigo-700 dark:text-indigo-300"></span>
+                  <button id="hSignBtn1" type="button" class="sign-toggle-btn high-sign-btn mx-0.5 rounded-lg math-face font-bold inline-flex items-center justify-center cursor-pointer shrink-0" title="クリックで符号を切り替え (+ / −)">
+                    +
+                  </button>
+                  <span class="text-slate-600 dark:text-slate-300">(</span>
+                  <span id="hEqTopRight" class="high-katex inline-flex items-baseline text-emerald-700 dark:text-emerald-300"></span>
+                  <span class="text-slate-600 dark:text-slate-300">)</span>
+                  <span class="text-slate-700 dark:text-slate-200">}</span>
+                </div>
+
+                <!-- Second Factor (Bottom row) -->
+                <div class="inline-flex items-center rounded-xl px-1.5 py-0.5 bg-violet-50/70 dark:bg-violet-950/35 border border-violet-200/80 dark:border-violet-800/70 shrink-0" title="たすき掛けの下段に対応">
+                  <span class="text-slate-700 dark:text-slate-200">{</span>
+                  <span id="hEqBottomLeft" class="high-katex inline-flex items-baseline text-indigo-700 dark:text-indigo-300"></span>
+                  <button id="hSignBtn2" type="button" class="sign-toggle-btn high-sign-btn mx-0.5 rounded-lg math-face font-bold inline-flex items-center justify-center cursor-pointer shrink-0" title="クリックで符号を切り替え (+ / −)">
+                    +
+                  </button>
+                  <span class="text-slate-600 dark:text-slate-300">(</span>
+                  <span id="hEqBottomRight" class="high-katex inline-flex items-baseline text-emerald-700 dark:text-emerald-300"></span>
+                  <span class="text-slate-600 dark:text-slate-300">)</span>
+                  <span class="text-slate-700 dark:text-slate-200">}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Line 4: Step 4 (最終式) -->
+            <div id="highEqRow4" class="flex items-center min-w-0 rounded-lg px-1.5 py-0.5 transition-colors">
+              <div class="high-eq-eq high-katex w-6 sm:w-8 shrink-0 high-eq-line font-normal text-slate-500 dark:text-slate-400 text-center">=</div>
+              <div id="highEqLine4" class="high-katex high-eq-line font-normal min-w-0">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Bottom Legend & Live Note -->
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1 whitespace-nowrap">
+              <span class="w-2.5 h-2.5 rounded bg-indigo-200 dark:bg-indigo-800 border border-indigo-400 shrink-0"></span>
+              <span>上段＝1つ目</span>
+            </span>
+            <span class="inline-flex items-center gap-1 whitespace-nowrap">
+              <span class="w-2.5 h-2.5 rounded bg-violet-200 dark:bg-violet-800 border border-violet-400 shrink-0"></span>
+              <span>下段＝2つ目</span>
+            </span>
+          </div>
+          <div id="highLiveNote" class="text-[11px] font-bold text-slate-400 dark:text-slate-500 truncate">
+            まずは x について整理しよう
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: ステップ別操作エリア（4択 or たすき掛け） -->
+      <section class="md:col-span-6 bg-white/95 dark:bg-slate-900/95 rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-sm p-3 sm:p-4 grid grid-rows-[auto_minmax(0,1fr)] gap-2 min-h-0 overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 whitespace-nowrap min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <h2 id="highRightTitle" class="text-sm sm:text-base font-extrabold text-slate-700 dark:text-slate-200 truncate">Step 1：x について整理しよう</h2>
+          </div>
+          <span id="highRightBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 whitespace-nowrap shrink-0">
+            4択から選択
+          </span>
+        </div>
+
+        <!-- Panel 0: 整理する文字の選択 (Step 0) -->
+        <div id="highVarSelectPanel" class="hidden min-h-0 flex-col justify-between gap-2.5 overflow-hidden">
+          <div class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 shrink-0">
+            <div><span class="math-var font-bold">x</span> と <span class="math-var font-bold">y</span> のどちらについて降べきの順に整理するか選ぼう！</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">※ 2乗の係数が 1 の文字を選ぶと、たすき掛けが簡単になります。</div>
+          </div>
+
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-0 items-stretch">
+            <!-- Choose x -->
+            <button id="chooseVarXBtn" type="button" class="high-choice-btn rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 p-3.5 sm:p-4 flex flex-col justify-between text-left shadow-xs cursor-pointer">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="inline-flex items-center gap-2 font-extrabold text-sm sm:text-base text-indigo-700 dark:text-indigo-300">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-200 font-mono font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                  <span><span class="math-var">x</span> について整理</span>
+                </span>
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">X</span>
+              </div>
+
+              <div class="my-2 flex flex-col items-center justify-center gap-1.5 w-full">
+                <div id="varXTermPreview" class="high-katex text-xl sm:text-2xl font-normal text-slate-900 dark:text-white"></div>
+                <div id="varXHintBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full"></div>
+              </div>
+
+              <div id="varXFormGuide" class="high-katex text-xs text-slate-500 dark:text-slate-400 text-center w-full border-t border-slate-100 dark:border-slate-700/70 pt-2"></div>
+            </button>
+
+            <!-- Choose y -->
+            <button id="chooseVarYBtn" type="button" class="high-choice-btn rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-emerald-500 dark:hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30 p-3.5 sm:p-4 flex flex-col justify-between text-left shadow-xs cursor-pointer">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="inline-flex items-center gap-2 font-extrabold text-sm sm:text-base text-emerald-700 dark:text-emerald-300">
+                  <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/70 text-emerald-700 dark:text-emerald-200 font-mono font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                  <span><span class="math-var">y</span> について整理</span>
+                </span>
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">Y</span>
+              </div>
+
+              <div class="my-2 flex flex-col items-center justify-center gap-1.5 w-full">
+                <div id="varYTermPreview" class="high-katex text-xl sm:text-2xl font-normal text-slate-900 dark:text-white"></div>
+                <div id="varYHintBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full"></div>
+              </div>
+
+              <div id="varYFormGuide" class="high-katex text-xs text-slate-500 dark:text-slate-400 text-center w-full border-t border-slate-100 dark:border-slate-700/70 pt-2"></div>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-500 font-bold shrink-0">
+            <span>どちらを選んでも因数分解できます</span>
+            <span class="hidden sm:inline">キーボード <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">1</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">X</kbd> または <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">2</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">Y</kbd> でも選択できます</span>
+          </div>
+        </div>
+
+        <!-- Panel 1: 4択クイズ (Step 1, Step 2, Step 4) -->
+        <div id="highChoicePanel" class="min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+          <div id="highChoicePrompt" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 shrink-0">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div id="highChoiceList" class="flex-1 flex flex-col justify-center gap-2 min-h-0 overflow-y-auto py-0.5">
+            <!-- 4 choice buttons rendered by JS -->
+          </div>
+
+          <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-500 font-bold shrink-0">
+            <span>正しい式をクリックして次へ進もう</span>
+            <span class="hidden sm:inline">キーボード <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">1</kbd>〜<kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">4</kbd> でも選択できます</span>
+          </div>
+        </div>
+
+        <!-- Panel 2: 高校たすき掛け (Step 3) -->
+        <div id="highTasukiPanel" class="hidden min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-2 overflow-hidden">
+          <!-- Candidate Selection Row -->
+          <div class="w-full grid grid-cols-2 gap-2.5">
+            <!-- Left Factor Candidates (A) -->
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 flex flex-col items-center gap-1">
+              <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 whitespace-nowrap">
+                <span>左の積（</span>
+                <span id="hLabelA" class="math-face font-extrabold text-xs">3</span>
+                <span>の候補）</span>
+              </div>
+              <div id="hLeftCandidates" class="flex flex-wrap justify-center gap-1">
+                <!-- Chips rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Right Factor Info (Constant Term Factors) -->
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 flex flex-col items-center justify-center gap-1">
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                右の積（定数項の因数）
+              </div>
+              <div id="hRightFactorInfo" class="high-katex text-xs sm:text-sm font-normal text-slate-700 dark:text-slate-200 text-center whitespace-nowrap">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Cross Diagram (Tasuki) -->
+          <div class="min-h-0 flex items-center justify-center overflow-hidden">
+            <div class="flex items-center justify-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 rounded-2xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 shadow-inner max-h-full">
+
+              <!-- Left Vertical Pair (Click to swap p <-> q) -->
+              <button id="hLeftColBtn" type="button" class="high-tasuki-col-left group relative flex flex-col items-center justify-between py-1.5 rounded-2xl border-2 border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 hover:border-indigo-500 dark:hover:border-indigo-400 shadow-xs cursor-pointer shrink-0" title="クリックで上下の数字を入れ替え">
+                <span id="hValTopLeft" class="math-face tasuki-num font-bold text-indigo-700 dark:text-indigo-300">1</span>
+                <span class="flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 group-hover:bg-indigo-600 group-hover:text-white transition-colors whitespace-nowrap">
+                  <i class="fa-solid fa-arrows-up-down"></i>
+                  <span>入替</span>
+                </span>
+                <span id="hValBottomLeft" class="math-face tasuki-num font-bold text-indigo-700 dark:text-indigo-300">3</span>
+              </button>
+
+              <!-- Cross X SVG -->
+              <div class="w-10 sm:w-14 h-28 sm:h-36 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 120 120" class="w-full h-full overflow-visible" aria-hidden="true">
+                  <line x1="8" y1="14" x2="112" y2="106" stroke="currentColor" stroke-width="5" stroke-linecap="round" class="text-slate-700 dark:text-slate-300" />
+                  <line x1="8" y1="106" x2="112" y2="14" stroke="currentColor" stroke-width="5" stroke-linecap="round" class="text-slate-700 dark:text-slate-300" />
+                </svg>
+              </div>
+
+              <!-- Right Vertical Pair (Click to swap fTop <-> fBot) -->
+              <button id="hRightColBtn" type="button" class="high-tasuki-col-right group relative flex flex-col items-center justify-between py-1.5 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-400 shadow-xs cursor-pointer shrink-0" title="クリックで上下の式を入れ替え">
+                <span id="hValTopRight" class="high-katex high-tasuki-expr font-normal text-emerald-700 dark:text-emerald-300 whitespace-nowrap">y + 4</span>
+                <span class="flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 group-hover:bg-emerald-600 group-hover:text-white transition-colors whitespace-nowrap">
+                  <i class="fa-solid fa-arrows-up-down"></i>
+                  <span>入替</span>
+                </span>
+                <span id="hValBottomRight" class="high-katex high-tasuki-expr font-normal text-emerald-700 dark:text-emerald-300 whitespace-nowrap">y − 1</span>
+              </button>
+
+              <!-- Arrows and Cross Products (unsigned magnitude expressions) -->
+              <div class="tasuki-prod-col flex flex-col justify-between py-1.5 pl-1 shrink-0">
+                <div class="flex items-center gap-1 sm:gap-1.5">
+                  <span class="text-lg sm:text-xl font-bold text-slate-400 dark:text-slate-500">→</span>
+                  <span id="hProdTop" class="high-katex high-tasuki-expr font-normal text-slate-800 dark:text-slate-100 whitespace-nowrap">3y + 12</span>
+                </div>
+                <div class="text-[10px] text-slate-400 dark:text-slate-500 text-center font-bold whitespace-nowrap">
+                  斜めの積（符号なし）
+                </div>
+                <div class="flex items-center gap-1 sm:gap-1.5">
+                  <span class="text-lg sm:text-xl font-bold text-slate-400 dark:text-slate-500">→</span>
+                  <span id="hProdBottom" class="high-katex high-tasuki-expr font-normal text-slate-800 dark:text-slate-100 whitespace-nowrap">y − 1</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bottom Target Hint -->
+          <div id="hTargetHint" class="flex flex-wrap items-center justify-center gap-3 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
     <!-- ==================== BOTTOM BAR: FEEDBACK + ACTIONS ==================== -->
     <div class="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2 shadow-sm">
 
@@ -633,6 +981,67 @@
     ];
 
     // ====================================================
+    // 1B. High School Problem Bank (2-Variable Tasuki)
+    // ====================================================
+    function createHighProblem(p, s1, f1, q, s2, f2, level = 'basic', note = '', opts = {}) {
+      const [k1, m1] = f1;
+      const [k2, m2] = f2;
+      const A = p * q;
+      const by = p * s2 * k2 + q * s1 * k1;
+      const b0 = p * s2 * m2 + q * s1 * m1;
+      const sigma = s1 * s2; // +1 or -1
+      const c2 = k1 * k2;
+      const c1 = k1 * m2 + k2 * m1;
+      const c0 = m1 * m2;
+
+      return {
+        A,
+        by,
+        b0,
+        sigma,
+        c2,
+        c1,
+        c0,
+        Bxy: by,
+        Cyy: sigma * c2,
+        Dx: b0,
+        Ey: sigma * c1,
+        F: sigma * c0,
+        p,
+        q,
+        s1,
+        s2,
+        f1: [k1, m1],
+        f2: [k2, m2],
+        level,
+        note,
+        termOrder: opts.termOrder || 'standard'
+      };
+    }
+
+    const HIGH_PROBLEMS = [
+      // 第1問（添付画像の例題・標準）: 3x^2 + y^2 - 4xy - x + 3y - 4
+      createHighProblem(3, -1, [1, 4], 1, -1, [1, -1], 'standard', '例題1（2文字のたすき掛け）', { termOrder: 'x2_y2_xy' }),
+
+      // 基本7問
+      createHighProblem(2, 1, [1, 1], 1, 1, [1, 2], 'basic', '基本・すべて＋'),
+      createHighProblem(2, 1, [1, 3], 1, 1, [1, 2], 'basic'),
+      createHighProblem(3, 1, [1, 2], 1, 1, [1, 1], 'basic'),
+      createHighProblem(2, -1, [1, 1], 1, -1, [1, 2], 'basic'),
+      createHighProblem(3, -1, [1, 1], 1, -1, [1, -3], 'basic'),
+      createHighProblem(2, -1, [1, -1], 1, 1, [1, 2], 'basic', '基本・y²がマイナス'),
+      createHighProblem(2, 1, [1, 1], 1, -1, [1, -2], 'basic'),
+
+      // 標準6問（例題1と合わせて標準7問）
+      createHighProblem(2, 1, [1, 1], 1, 1, [2, 3], 'standard'),
+      createHighProblem(3, -1, [2, -1], 1, 1, [1, 2], 'standard'),
+      createHighProblem(2, -1, [1, 3], 3, -1, [1, -1], 'standard'),
+      createHighProblem(2, 1, [1, -3], 3, -1, [1, -1], 'standard'),
+      createHighProblem(3, -1, [1, 2], 2, 1, [1, -3], 'standard'),
+      createHighProblem(4, -1, [1, 3], 1, 1, [1, -2], 'standard')
+    ];
+
+    // ====================================================
     // 2. Factor Pair & Solver Helpers
     // ====================================================
     function getFactorPairs(n) {
@@ -679,6 +1088,7 @@
     // 3. Application State
     // ====================================================
     const state = {
+      course: 'junior', // 'junior' | 'high'
       filter: 'all',
       levelFilter: 'all',
       filteredIndices: [],
@@ -693,17 +1103,44 @@
       sign2: '+',
       gradedCorrectForCurrent: false,
       autoAdvanceTimer: null,
+      stepTransitionTimer: null,
       correctCount: 0,
       streak: 0,
       soundEnabled: true,
       history: [],
-      historyFilter: 'all'
+      historyFilter: 'all',
+      high: {
+        step: 0,
+        sortVar: null,
+        view: null,
+        step1Choices: [],
+        step2Choices: [],
+        step4Choices: [],
+        wrongSet1: new Set(),
+        wrongSet2: new Set(),
+        wrongSet4: new Set(),
+        correctPickedStep: 0,
+        leftPairIdx: 0,
+        p: 1,
+        q: 1,
+        fTop: [1, 1],
+        fBot: [1, 1],
+        sign1: '+',
+        sign2: '+',
+        solvedStep3: null,
+        gradedCorrect: false,
+        isTransitioning: false
+      }
     };
 
     function clearAutoAdvanceTimer() {
       if (state.autoAdvanceTimer !== null) {
         clearTimeout(state.autoAdvanceTimer);
         state.autoAdvanceTimer = null;
+      }
+      if (state.stepTransitionTimer !== null) {
+        clearTimeout(state.stepTransitionTimer);
+        state.stepTransitionTimer = null;
       }
     }
 
@@ -808,27 +1245,582 @@
       return str;
     }
 
-    function formatLinearCoeffXHTML(coef) {
+    function formatLinearCoeffVarHTML(coef, varName = 'x') {
       if (coef === 1) {
-        return `<span class="math-var">x</span>`;
+        return `<span class="math-var">${varName}</span>`;
       }
-      return `<span>${coef}</span><span class="math-var">x</span>`;
+      return `<span>${coef}</span><span class="math-var">${varName}</span>`;
+    }
+
+    function formatLinearCoeffXHTML(coef) {
+      return formatLinearCoeffVarHTML(coef, 'x');
+    }
+
+    // ====================================================
+    // 5B. High School Formatting Helpers & 4-Choice Builders
+    // ====================================================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTermHTML(coef, varHtml, isFirst) {
+      if (coef === 0) return '';
+      const absC = Math.abs(coef);
+      const signStr = isFirst ? (coef < 0 ? '−' : '') : (coef > 0 ? ' + ' : ' − ');
+      const coefStr = varHtml ? (absC === 1 ? '' : String(absC)) : String(absC);
+      return `${signStr}${coefStr}${varHtml}`;
+    }
+
+    function formatTermText(coef, varText, isFirst) {
+      if (coef === 0) return '';
+      const absC = Math.abs(coef);
+      const signStr = isFirst ? (coef < 0 ? '−' : '') : (coef > 0 ? ' + ' : ' − ');
+      const coefStr = varText ? (absC === 1 ? '' : String(absC)) : String(absC);
+      return `${signStr}${coefStr}${varText}`;
+    }
+
+    function formatLinearVarHTML(k, m, varName = 'y') {
+      let html = '';
+      let first = true;
+      if (k !== 0) {
+        html += formatTermHTML(k, `<span class="math-var">${varName}</span>`, first);
+        first = false;
+      }
+      if (m !== 0) {
+        html += formatTermHTML(m, '', first);
+      }
+      return html || '0';
+    }
+
+    function formatLinearVarText(k, m, varName = 'y') {
+      let str = '';
+      let first = true;
+      if (k !== 0) {
+        str += formatTermText(k, varName, first);
+        first = false;
+      }
+      if (m !== 0) {
+        str += formatTermText(m, '', first);
+      }
+      return str || '0';
+    }
+
+    function formatQuadVarHTML(c2, c1, c0, varName = 'y') {
+      let html = '';
+      let first = true;
+      const v2Html = `<span class="math-var">${varName}</span><sup class="text-[0.6em] ml-0.5 font-bold">2</sup>`;
+      const vHtml = `<span class="math-var">${varName}</span>`;
+      if (c2 !== 0) { html += formatTermHTML(c2, v2Html, first); first = false; }
+      if (c1 !== 0) { html += formatTermHTML(c1, vHtml, first); first = false; }
+      if (c0 !== 0) { html += formatTermHTML(c0, '', first); }
+      return html || '0';
+    }
+
+    function formatQuadVarText(c2, c1, c0, varName = 'y') {
+      let str = '';
+      let first = true;
+      if (c2 !== 0) { str += formatTermText(c2, `${varName}²`, first); first = false; }
+      if (c1 !== 0) { str += formatTermText(c1, varName, first); first = false; }
+      if (c0 !== 0) { str += formatTermText(c0, '', first); }
+      return str || '0';
+    }
+
+    function formatLinearYHTML(k, m) { return formatLinearVarHTML(k, m, 'y'); }
+    function formatLinearYText(k, m) { return formatLinearVarText(k, m, 'y'); }
+    function formatQuadYHTML(c2, c1, c0) { return formatQuadVarHTML(c2, c1, c0, 'y'); }
+    function formatQuadYText(c2, c1, c0) { return formatQuadVarText(c2, c1, c0, 'y'); }
+
+    function formatTwoVarPolyHTML(prob) {
+      const x2 = '<span class="math-var">x</span><sup class="text-[0.6em] ml-0.5 font-bold">2</sup>';
+      const y2 = '<span class="math-var">y</span><sup class="text-[0.6em] ml-0.5 font-bold">2</sup>';
+      const xy = '<span class="math-var">x</span><span class="math-var">y</span>';
+      const x = '<span class="math-var">x</span>';
+      const y = '<span class="math-var">y</span>';
+      const terms = prob.termOrder === 'x2_y2_xy'
+        ? [[prob.A, x2], [prob.Cyy, y2], [prob.Bxy, xy], [prob.Dx, x], [prob.Ey, y], [prob.F, '']]
+        : [[prob.A, x2], [prob.Bxy, xy], [prob.Cyy, y2], [prob.Dx, x], [prob.Ey, y], [prob.F, '']];
+      let html = '';
+      let first = true;
+      for (const [c, v] of terms) {
+        if (c !== 0) {
+          html += formatTermHTML(c, v, first);
+          first = false;
+        }
+      }
+      return html;
+    }
+
+    function formatTwoVarPolyText(prob) {
+      const terms = prob.termOrder === 'x2_y2_xy'
+        ? [[prob.A, 'x²'], [prob.Cyy, 'y²'], [prob.Bxy, 'xy'], [prob.Dx, 'x'], [prob.Ey, 'y'], [prob.F, '']]
+        : [[prob.A, 'x²'], [prob.Bxy, 'xy'], [prob.Cyy, 'y²'], [prob.Dx, 'x'], [prob.Ey, 'y'], [prob.F, '']];
+      let str = '';
+      let first = true;
+      for (const [c, v] of terms) {
+        if (c !== 0) {
+          str += formatTermText(c, v, first);
+          first = false;
+        }
+      }
+      return str;
+    }
+
+    function formatStep1HTML(A, by, b0, sigma, c2, c1, c0) {
+      const x2 = '<span class="math-var">x</span><sup class="text-[0.6em] ml-0.5 font-bold">2</sup>';
+      const x = '<span class="math-var">x</span>';
+      const ax2 = formatTermHTML(A, x2, true);
+      const mid = ` + (${formatLinearYHTML(by, b0)})${x}`;
+      const tailSign = sigma > 0 ? ' + ' : ' − ';
+      const tail = `${tailSign}(${formatQuadYHTML(c2, c1, c0)})`;
+      return `${ax2}${mid}${tail}`;
+    }
+
+    function formatStep1Text(A, by, b0, sigma, c2, c1, c0) {
+      const ax2 = formatTermText(A, 'x²', true);
+      const mid = ` + (${formatLinearYText(by, b0)})x`;
+      const tailSign = sigma > 0 ? ' + ' : ' − ';
+      const tail = `${tailSign}(${formatQuadYText(c2, c1, c0)})`;
+      return `${ax2}${mid}${tail}`;
+    }
+
+    function formatStep2HTML(A, by, b0, sigma, f1, f2) {
+      const x2 = '<span class="math-var">x</span><sup class="text-[0.6em] ml-0.5 font-bold">2</sup>';
+      const x = '<span class="math-var">x</span>';
+      const ax2 = formatTermHTML(A, x2, true);
+      const mid = ` + (${formatLinearYHTML(by, b0)})${x}`;
+      const tailSign = sigma > 0 ? ' + ' : ' − ';
+      const tail = `${tailSign}(${formatLinearYHTML(f1[0], f1[1])})(${formatLinearYHTML(f2[0], f2[1])})`;
+      return `${ax2}${mid}${tail}`;
+    }
+
+    function formatStep2Text(A, by, b0, sigma, f1, f2) {
+      const ax2 = formatTermText(A, 'x²', true);
+      const mid = ` + (${formatLinearYText(by, b0)})x`;
+      const tailSign = sigma > 0 ? ' + ' : ' − ';
+      const tail = `${tailSign}(${formatLinearYText(f1[0], f1[1])})(${formatLinearYText(f2[0], f2[1])})`;
+      return `${ax2}${mid}${tail}`;
+    }
+
+    function formatLinearVWHTML(pv, kw, c, v, w) {
+      const vHtml = `<span class="math-var">${v}</span>`;
+      const wHtml = `<span class="math-var">${w}</span>`;
+      let html = '';
+      let first = true;
+      if (pv !== 0) { html += formatTermHTML(pv, vHtml, first); first = false; }
+      if (kw !== 0) { html += formatTermHTML(kw, wHtml, first); first = false; }
+      if (c !== 0) { html += formatTermHTML(c, '', first); }
+      return html;
+    }
+
+    function formatLinearVWText(pv, kw, c, v, w) {
+      let str = '';
+      let first = true;
+      if (pv !== 0) { str += formatTermText(pv, v, first); first = false; }
+      if (kw !== 0) { str += formatTermText(kw, w, first); first = false; }
+      if (c !== 0) { str += formatTermText(c, '', first); }
+      return str;
+    }
+
+    function formatLinearXYHTML(px, ky, c) { return formatLinearVWHTML(px, ky, c, 'x', 'y'); }
+    function formatLinearXYText(px, ky, c) { return formatLinearVWText(px, ky, c, 'x', 'y'); }
+
+    function formatStep4HTML(fac1, fac2) {
+      return `(${formatLinearXYHTML(fac1[0], fac1[1], fac1[2])})(${formatLinearXYHTML(fac2[0], fac2[1], fac2[2])})`;
+    }
+
+    function formatStep4Text(fac1, fac2) {
+      return `(${formatLinearXYText(fac1[0], fac1[1], fac1[2])})(${formatLinearXYText(fac2[0], fac2[1], fac2[2])})`;
+    }
+
+    // ---- KaTeX (LaTeX) Formatters for High School Mode ----
+    function renderKaTeX(tex, fallbackHtml = '') {
+      if (typeof window !== 'undefined' && window.katex && typeof window.katex.renderToString === 'function') {
+        try {
+          return window.katex.renderToString(tex, { throwOnError: false, displayMode: false });
+        } catch (e) {}
+      }
+      return fallbackHtml || tex;
+    }
+
+    function formatTermTeX(coef, varTeX, isFirst) {
+      if (coef === 0) return '';
+      const absC = Math.abs(coef);
+      const signStr = isFirst ? (coef < 0 ? '-' : '') : (coef > 0 ? ' + ' : ' - ');
+      const coefStr = varTeX ? (absC === 1 ? '' : String(absC)) : String(absC);
+      return `${signStr}${coefStr}${varTeX}`;
+    }
+
+    function formatLinearVarTeX(k, m, varName = 'y') {
+      let str = '';
+      let first = true;
+      if (k !== 0) {
+        str += formatTermTeX(k, varName, first);
+        first = false;
+      }
+      if (m !== 0) {
+        str += formatTermTeX(m, '', first);
+      }
+      return str || '0';
+    }
+
+    function formatQuadVarTeX(c2, c1, c0, varName = 'y') {
+      let str = '';
+      let first = true;
+      if (c2 !== 0) { str += formatTermTeX(c2, `${varName}^2`, first); first = false; }
+      if (c1 !== 0) { str += formatTermTeX(c1, varName, first); first = false; }
+      if (c0 !== 0) { str += formatTermTeX(c0, '', first); }
+      return str || '0';
+    }
+
+    function formatLinearYTeX(k, m) { return formatLinearVarTeX(k, m, 'y'); }
+    function formatQuadYTeX(c2, c1, c0) { return formatQuadVarTeX(c2, c1, c0, 'y'); }
+
+    function formatTwoVarPolyTeX(prob) {
+      const terms = prob.termOrder === 'x2_y2_xy'
+        ? [[prob.A, 'x^2'], [prob.Cyy, 'y^2'], [prob.Bxy, 'xy'], [prob.Dx, 'x'], [prob.Ey, 'y'], [prob.F, '']]
+        : [[prob.A, 'x^2'], [prob.Bxy, 'xy'], [prob.Cyy, 'y^2'], [prob.Dx, 'x'], [prob.Ey, 'y'], [prob.F, '']];
+      let str = '';
+      let first = true;
+      for (const [c, v] of terms) {
+        if (c !== 0) {
+          str += formatTermTeX(c, v, first);
+          first = false;
+        }
+      }
+      return str;
+    }
+
+    function formatStep1TeX(A, by, b0, sigma, c2, c1, c0) {
+      const ax2 = formatTermTeX(A, 'x^2', true);
+      const mid = ` + (${formatLinearYTeX(by, b0)})x`;
+      const tailSign = sigma > 0 ? ' + ' : ' - ';
+      const tail = `${tailSign}(${formatQuadYTeX(c2, c1, c0)})`;
+      return `${ax2}${mid}${tail}`;
+    }
+
+    function formatStep2TeX(A, by, b0, sigma, f1, f2) {
+      const ax2 = formatTermTeX(A, 'x^2', true);
+      const mid = ` + (${formatLinearYTeX(by, b0)})x`;
+      const tailSign = sigma > 0 ? ' + ' : ' - ';
+      const tail = `${tailSign}(${formatLinearYTeX(f1[0], f1[1])})(${formatLinearYTeX(f2[0], f2[1])})`;
+      return `${ax2}${mid}${tail}`;
+    }
+
+    function formatLinearVWTeX(pv, kw, c, v, w) {
+      let str = '';
+      let first = true;
+      if (pv !== 0) { str += formatTermTeX(pv, v, first); first = false; }
+      if (kw !== 0) { str += formatTermTeX(kw, w, first); first = false; }
+      if (c !== 0) { str += formatTermTeX(c, '', first); }
+      return str;
+    }
+
+    function formatLinearXYTeX(px, ky, c) { return formatLinearVWTeX(px, ky, c, 'x', 'y'); }
+
+    function formatStep4TeX(fac1, fac2) {
+      return `(${formatLinearXYTeX(fac1[0], fac1[1], fac1[2])})(${formatLinearXYTeX(fac2[0], fac2[1], fac2[2])})`;
+    }
+
+    // ---- Generalized View (x-sorted or y-sorted) & View Formatters ----
+    function getHighView(prob, sortVar) {
+      if (sortVar === 'y') {
+        const tau = prob.sigma;
+        return {
+          v: 'y',
+          w: 'x',
+          overallSign: tau,
+          A: prob.c2,
+          bw: tau * prob.Bxy,
+          b0: tau * prob.Ey,
+          sigma: prob.sigma,
+          c2: prob.A,
+          c1: prob.Dx,
+          c0: prob.F,
+          f1: [prob.p, prob.s1 * prob.f1[1]],
+          f2: [prob.q, prob.s2 * prob.f2[1]],
+          solP: prob.f1[0],
+          solQ: prob.f2[0],
+          solS1: prob.s1,
+          solS2: prob.s2
+        };
+      }
+      return {
+        v: 'x',
+        w: 'y',
+        overallSign: 1,
+        A: prob.A,
+        bw: prob.by,
+        b0: prob.b0,
+        sigma: prob.sigma,
+        c2: prob.c2,
+        c1: prob.c1,
+        c0: prob.c0,
+        f1: prob.f1.slice(),
+        f2: prob.f2.slice(),
+        solP: prob.p,
+        solQ: prob.q,
+        solS1: prob.s1,
+        solS2: prob.s2
+      };
+    }
+
+    function formatStep1ForView(view, ov = {}) {
+      const v = view.v;
+      const w = view.w;
+      const overallSign = ov.overallSign !== undefined ? ov.overallSign : view.overallSign;
+      const A = ov.A !== undefined ? ov.A : view.A;
+      const bw = ov.bw !== undefined ? ov.bw : view.bw;
+      const b0 = ov.b0 !== undefined ? ov.b0 : view.b0;
+      const sigma = ov.sigma !== undefined ? ov.sigma : view.sigma;
+      const c2 = ov.c2 !== undefined ? ov.c2 : view.c2;
+      const c1 = ov.c1 !== undefined ? ov.c1 : view.c1;
+      const c0 = ov.c0 !== undefined ? ov.c0 : view.c0;
+
+      const v2Html = `<span class="math-var">${v}</span><sup class="text-[0.6em] ml-0.5 font-bold">2</sup>`;
+      const vHtml = `<span class="math-var">${v}</span>`;
+      const tailSignTeX = sigma > 0 ? ' + ' : ' - ';
+      const tailSignChar = sigma > 0 ? ' + ' : ' − ';
+
+      const coreTeX = `${formatTermTeX(A, `${v}^2`, true)} + (${formatLinearVarTeX(bw, b0, w)})${v}${tailSignTeX}(${formatQuadVarTeX(c2, c1, c0, w)})`;
+      const coreHTML = `${formatTermHTML(A, v2Html, true)} + (${formatLinearVarHTML(bw, b0, w)})${vHtml}${tailSignChar}(${formatQuadVarHTML(c2, c1, c0, w)})`;
+      const coreText = `${formatTermText(A, `${v}²`, true)} + (${formatLinearVarText(bw, b0, w)})${v}${tailSignChar}(${formatQuadVarText(c2, c1, c0, w)})`;
+
+      return {
+        tex: overallSign < 0 ? `-\\{${coreTeX}\\}` : coreTeX,
+        html: overallSign < 0 ? `−{${coreHTML}}` : coreHTML,
+        text: overallSign < 0 ? `−{${coreText}}` : coreText
+      };
+    }
+
+    function formatStep2ForView(view, ov = {}) {
+      const v = view.v;
+      const w = view.w;
+      const overallSign = ov.overallSign !== undefined ? ov.overallSign : view.overallSign;
+      const A = ov.A !== undefined ? ov.A : view.A;
+      const bw = ov.bw !== undefined ? ov.bw : view.bw;
+      const b0 = ov.b0 !== undefined ? ov.b0 : view.b0;
+      const sigma = ov.sigma !== undefined ? ov.sigma : view.sigma;
+      const f1 = ov.f1 || view.f1;
+      const f2 = ov.f2 || view.f2;
+
+      const v2Html = `<span class="math-var">${v}</span><sup class="text-[0.6em] ml-0.5 font-bold">2</sup>`;
+      const vHtml = `<span class="math-var">${v}</span>`;
+      const tailSignTeX = sigma > 0 ? ' + ' : ' - ';
+      const tailSignChar = sigma > 0 ? ' + ' : ' − ';
+
+      const coreTeX = `${formatTermTeX(A, `${v}^2`, true)} + (${formatLinearVarTeX(bw, b0, w)})${v}${tailSignTeX}(${formatLinearVarTeX(f1[0], f1[1], w)})(${formatLinearVarTeX(f2[0], f2[1], w)})`;
+      const coreHTML = `${formatTermHTML(A, v2Html, true)} + (${formatLinearVarHTML(bw, b0, w)})${vHtml}${tailSignChar}(${formatLinearVarHTML(f1[0], f1[1], w)})(${formatLinearVarHTML(f2[0], f2[1], w)})`;
+      const coreText = `${formatTermText(A, `${v}²`, true)} + (${formatLinearVarText(bw, b0, w)})${v}${tailSignChar}(${formatLinearVarText(f1[0], f1[1], w)})(${formatLinearVarText(f2[0], f2[1], w)})`;
+
+      return {
+        tex: overallSign < 0 ? `-\\{${coreTeX}\\}` : coreTeX,
+        html: overallSign < 0 ? `−{${coreHTML}}` : coreHTML,
+        text: overallSign < 0 ? `−{${coreText}}` : coreText
+      };
+    }
+
+    function formatStep3TeX(view, solved) {
+      const v = view.v;
+      const w = view.w;
+      const v1 = solved.p === 1 ? v : `${solved.p}${v}`;
+      const v2 = solved.q === 1 ? v : `${solved.q}${v}`;
+      const s1 = solved.sign1 === '+' ? '+' : '-';
+      const s2 = solved.sign2 === '+' ? '+' : '-';
+      const f1 = formatLinearVarTeX(solved.fTop[0], solved.fTop[1], w);
+      const f2 = formatLinearVarTeX(solved.fBot[0], solved.fBot[1], w);
+      const prefix = view.overallSign < 0 ? '-' : '';
+      return `${prefix}\\{${v1} ${s1} (${f1})\\}\\{${v2} ${s2} (${f2})\\}`;
+    }
+
+    function formatStep4ForView(view, fac1, fac2, overallSignOverride) {
+      const v = view.v;
+      const w = view.w;
+      const os = overallSignOverride !== undefined ? overallSignOverride : view.overallSign;
+      const prefixTeX = os < 0 ? '-' : '';
+      const prefixChar = os < 0 ? '−' : '';
+      return {
+        tex: `${prefixTeX}(${formatLinearVWTeX(fac1[0], fac1[1], fac1[2], v, w)})(${formatLinearVWTeX(fac2[0], fac2[1], fac2[2], v, w)})`,
+        html: `${prefixChar}(${formatLinearVWHTML(fac1[0], fac1[1], fac1[2], v, w)})(${formatLinearVWHTML(fac2[0], fac2[1], fac2[2], v, w)})`,
+        text: `${prefixChar}(${formatLinearVWText(fac1[0], fac1[1], fac1[2], v, w)})(${formatLinearVWText(fac2[0], fac2[1], fac2[2], v, w)})`
+      };
+    }
+
+    function samePolyCoeffs(coeffs, prob) {
+      return (
+        coeffs[0] === prob.A &&
+        coeffs[1] === prob.Bxy &&
+        coeffs[2] === prob.Cyy &&
+        coeffs[3] === prob.Dx &&
+        coeffs[4] === prob.Ey &&
+        coeffs[5] === prob.F
+      );
+    }
+
+    function expandStep1ForView(v, overallSign, A, bw, b0, sigma, c2, c1, c0) {
+      const v2 = overallSign * A;
+      const vw = overallSign * bw;
+      const w2 = overallSign * sigma * c2;
+      const vc = overallSign * b0;
+      const wc = overallSign * sigma * c1;
+      const cc = overallSign * sigma * c0;
+      return v === 'x'
+        ? [v2, vw, w2, vc, wc, cc]
+        : [w2, vw, v2, wc, vc, cc];
+    }
+
+    function expandStep4ForView(fac1, fac2, v, overallSign) {
+      const [p1, k1, c1] = fac1;
+      const [p2, k2, c2] = fac2;
+      const v2 = overallSign * p1 * p2;
+      const vw = overallSign * (p1 * k2 + p2 * k1);
+      const w2 = overallSign * k1 * k2;
+      const vc = overallSign * (p1 * c2 + p2 * c1);
+      const wc = overallSign * (k1 * c2 + k2 * c1);
+      const cc = overallSign * c1 * c2;
+      return v === 'x'
+        ? [v2, vw, w2, vc, wc, cc]
+        : [w2, vw, v2, wc, vc, cc];
+    }
+
+    function expandTwoLinearXY(fac1, fac2) {
+      return expandStep4ForView(fac1, fac2, 'x', 1);
+    }
+
+    function buildStep1Choices(prob, view) {
+      const { v, overallSign, A, bw, b0, sigma, c2, c1, c0 } = view;
+      const corr = formatStep1ForView(view);
+      const correct = { ...corr, isCorrect: true };
+
+      const rawOverrides = [];
+      if (overallSign < 0) {
+        // 先頭マイナス忘れ・マイナスくくり時の符号反転漏れを優先
+        rawOverrides.push({ overallSign: 1, A, bw, b0, sigma, c2, c1, c0 });
+        rawOverrides.push({ overallSign: -1, A, bw: -bw, b0: -b0, sigma: -sigma, c2, c1, c0 });
+      }
+      rawOverrides.push(
+        { overallSign, A, bw, b0: -b0, sigma, c2, c1, c0 },
+        { overallSign, A, bw, b0, sigma, c2, c1: sigma < 0 ? -c1 : -c1, c0: sigma < 0 ? -c0 : c0 },
+        { overallSign, A, bw: -bw, b0, sigma, c2, c1, c0 },
+        { overallSign, A, bw, b0, sigma: -sigma, c2, c1, c0 },
+        { overallSign, A, bw, b0, sigma, c2, c1, c0: -c0 },
+        { overallSign, A, bw, b0: -b0, sigma, c2, c1: -c1, c0 }
+      );
+
+      const choices = [correct];
+      const seen = new Set([corr.text]);
+      for (const ov of rawOverrides) {
+        if (choices.length >= 4) break;
+        const exp = expandStep1ForView(v, ov.overallSign, ov.A, ov.bw, ov.b0, ov.sigma, ov.c2, ov.c1, ov.c0);
+        if (samePolyCoeffs(exp, prob)) continue;
+        const fmt = formatStep1ForView(view, ov);
+        if (seen.has(fmt.text)) continue;
+        seen.add(fmt.text);
+        choices.push({ ...fmt, isCorrect: false });
+      }
+      return shuffleArray(choices);
+    }
+
+    function buildStep2Choices(prob, view) {
+      const { v, overallSign, A, bw, b0, sigma, f1, f2 } = view;
+      const [k1, m1] = f1;
+      const [k2, m2] = f2;
+      const corr = formatStep2ForView(view);
+      const correct = { ...corr, isCorrect: true };
+
+      const rawOverrides = [];
+      if (overallSign < 0) {
+        rawOverrides.push({ overallSign: 1, sigma, f1, f2 });
+      }
+      rawOverrides.push(
+        { overallSign, sigma, f1: [k1, -m1], f2: [k2, -m2] },
+        { overallSign, sigma, f1: [k1, m1], f2: [k2, -m2] },
+        { overallSign, sigma, f1: [k1, -m1], f2: [k2, m2] },
+        { overallSign, sigma, f1: [k1, m2], f2: [k2, m1] },
+        { overallSign, sigma: -sigma, f1, f2 },
+        { overallSign, sigma, f1: [k1, m1 + 1 === 0 ? 2 : m1 + 1], f2: [k2, m2 - 1 === 0 ? -2 : m2 - 1] },
+        { overallSign, sigma, f1: [k1, m1 - 1 === 0 ? -2 : m1 - 1], f2: [k2, m2 + 1 === 0 ? 2 : m2 + 1] }
+      );
+
+      const choices = [correct];
+      const seen = new Set([corr.text]);
+      for (const ov of rawOverrides) {
+        if (choices.length >= 4) break;
+        const dc2 = ov.f1[0] * ov.f2[0];
+        const dc1 = ov.f1[0] * ov.f2[1] + ov.f2[0] * ov.f1[1];
+        const dc0 = ov.f1[1] * ov.f2[1];
+        const exp = expandStep1ForView(v, ov.overallSign, A, bw, b0, ov.sigma, dc2, dc1, dc0);
+        if (samePolyCoeffs(exp, prob)) continue;
+        const fmt = formatStep2ForView(view, ov);
+        if (seen.has(fmt.text)) continue;
+        seen.add(fmt.text);
+        choices.push({ ...fmt, isCorrect: false });
+      }
+      return shuffleArray(choices);
+    }
+
+    function buildStep4Choices(prob, view, solved) {
+      const { v, overallSign } = view;
+      const { p, q, fTop, fBot, s1, s2 } = solved;
+      const fac1 = [p, s1 * fTop[0], s1 * fTop[1]];
+      const fac2 = [q, s2 * fBot[0], s2 * fBot[1]];
+      const corr = formatStep4ForView(view, fac1, fac2, overallSign);
+      const correct = { ...corr, isCorrect: true };
+
+      const rawDummies = [];
+      if (overallSign < 0) {
+        // 先頭マイナス付け忘れ
+        rawDummies.push([fac1, fac2, 1]);
+      }
+      // 中カッコ外し時の符号分配ミスを優先的に混ぜる
+      if (s1 === -1) rawDummies.push([[p, -fTop[0], fTop[1]], fac2, overallSign]);
+      if (s2 === -1) rawDummies.push([fac1, [q, -fBot[0], fBot[1]], overallSign]);
+      if (s1 === -1 && s2 === -1) rawDummies.push([[p, -fTop[0], fTop[1]], [q, -fBot[0], fBot[1]], overallSign]);
+      // その他の符号ミス候補
+      rawDummies.push([[p, fac1[1], -fac1[2]], fac2, overallSign]);
+      rawDummies.push([fac1, [q, fac2[1], -fac2[2]], overallSign]);
+      rawDummies.push([[p, -fac1[1], fac1[2]], [q, -fac2[1], fac2[2]], overallSign]);
+      rawDummies.push([[p, fac1[1], -fac1[2]], [q, fac2[1], -fac2[2]], overallSign]);
+      rawDummies.push([[p, fac2[1], fac2[2]], [q, fac1[1], fac1[2]], overallSign]);
+
+      const choices = [correct];
+      const seen = new Set([corr.text]);
+      for (const [df1, df2, dos] of rawDummies) {
+        if (choices.length >= 4) break;
+        const exp = expandStep4ForView(df1, df2, v, dos);
+        if (samePolyCoeffs(exp, prob)) continue;
+        const fmt = formatStep4ForView(view, df1, df2, dos);
+        if (seen.has(fmt.text)) continue;
+        seen.add(fmt.text);
+        choices.push({ ...fmt, isCorrect: false });
+      }
+      return shuffleArray(choices);
+    }
+
+    function getActiveProblemBank() {
+      return state.course === 'high' ? HIGH_PROBLEMS : RAW_PROBLEMS;
     }
 
     function getCurrentProblem() {
+      const bank = getActiveProblemBank();
       const idx = state.filteredIndices[state.currentPos] ?? 0;
-      return RAW_PROBLEMS[idx];
+      return bank[idx] ?? bank[0];
     }
 
     // ====================================================
     // 6. Problem Loading & Filtering
     // ====================================================
     function rebuildFilterList(keepCurrentProblem = false) {
+      const bank = getActiveProblemBank();
       const prevProb = keepCurrentProblem ? getCurrentProblem() : null;
-      state.filteredIndices = RAW_PROBLEMS
+      state.filteredIndices = bank
         .map((prob, idx) => ({ prob, idx }))
         .filter(({ prob }) =>
-          (state.filter === 'all' || prob.type === state.filter) &&
+          (state.course === 'high' || state.filter === 'all' || prob.type === state.filter) &&
           (state.levelFilter === 'all' || prob.level === state.levelFilter)
         )
         .map(({ idx }) => idx);
@@ -838,33 +1830,89 @@
       }
 
       if (prevProb) {
-        const foundPos = state.filteredIndices.findIndex((i) => RAW_PROBLEMS[i] === prevProb);
+        const foundPos = state.filteredIndices.findIndex((i) => bank[i] === prevProb);
         state.currentPos = foundPos >= 0 ? foundPos : 0;
       } else {
         state.currentPos = 0;
       }
 
       renderProblemDropdown();
+      updateCourseButtons();
       updateFilterButtons();
       updateLevelButtons();
     }
 
     function renderProblemDropdown() {
+      const bank = getActiveProblemBank();
       const select = document.getElementById('problemSelect');
       select.innerHTML = '';
 
       state.filteredIndices.forEach((rawIdx, pos) => {
-        const prob = RAW_PROBLEMS[rawIdx];
+        const prob = bank[rawIdx];
         const opt = document.createElement('option');
         opt.value = String(pos);
         const lvTag = prob.level === 'basic' ? '基本' : '標準';
         const prefix = prob.note ? `[${lvTag}・${prob.note}] ` : `[${lvTag}] Q${pos + 1}. `;
-        opt.textContent = `${prefix}${formatPolynomialText(prob.a, prob.b, prob.c)}`;
+        const polyText = state.course === 'high'
+          ? formatTwoVarPolyText(prob)
+          : formatPolynomialText(prob.a, prob.b, prob.c);
+        opt.textContent = `${prefix}${polyText}`;
         if (pos === state.currentPos) {
           opt.selected = true;
         }
         select.appendChild(opt);
       });
+    }
+
+    function updateCourseButtons() {
+      document.querySelectorAll('.course-btn').forEach((btn) => {
+        const active = btn.dataset.course === state.course;
+        btn.className = active
+          ? 'course-btn px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-xs font-extrabold'
+          : 'course-btn px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60';
+      });
+
+      const headerBadge = document.getElementById('courseHeaderBadge');
+      if (headerBadge) {
+        if (state.course === 'high') {
+          headerBadge.textContent = '高校数I';
+          headerBadge.className = 'hidden 2xl:inline text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+        } else {
+          headerBadge.textContent = '中3数学';
+          headerBadge.className = 'hidden 2xl:inline text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800';
+        }
+      }
+
+      const signSection = document.getElementById('signFilterSection');
+      if (signSection) {
+        signSection.classList.toggle('hidden', state.course === 'high');
+      }
+
+      const juniorWs = document.getElementById('juniorWorkspace');
+      const highWs = document.getElementById('highWorkspace');
+      const juniorGuide = document.getElementById('juniorGuideStrip');
+      const highStepper = document.getElementById('highStepStepper');
+
+      if (state.course === 'high') {
+        juniorWs.classList.add('hidden');
+        juniorWs.classList.remove('grid');
+        highWs.classList.remove('hidden');
+        highWs.classList.add('grid');
+        juniorGuide.classList.add('hidden');
+        juniorGuide.classList.remove('xl:flex');
+        highStepper.classList.remove('hidden');
+        highStepper.classList.add('flex');
+      } else {
+        highWs.classList.add('hidden');
+        highWs.classList.remove('grid');
+        juniorWs.classList.remove('hidden');
+        juniorWs.classList.add('grid');
+        highStepper.classList.add('hidden');
+        highStepper.classList.remove('flex');
+        juniorGuide.classList.add('hidden', 'xl:flex');
+      }
+
+      updateFilterMenuSummary();
     }
 
     function updateFilterButtons() {
@@ -895,11 +1943,17 @@
       const lvLabel = state.levelFilter === 'basic' ? '基本' : state.levelFilter === 'standard' ? '標準' : '全レベル';
       const sgLabel = state.filter === 'all_pos' ? 'すべて＋' : state.filter === 'mid_neg' ? '中央－・定数＋' : state.filter === 'const_neg' ? '定数－' : 'すべて';
       const el = document.getElementById('filterMenuSummary');
-      if (el) el.textContent = `${lvLabel}・${sgLabel}`;
+      if (el) {
+        el.textContent = state.course === 'high' ? `高校数I・${lvLabel}` : `${lvLabel}・${sgLabel}`;
+      }
     }
 
     function initProblemState() {
       clearAutoAdvanceTimer();
+      if (state.course === 'high') {
+        initHighProblemState();
+        return;
+      }
       const prob = getCurrentProblem();
       const leftPairs = getFactorPairs(prob.a);
       const rightPairs = getFactorPairs(prob.c);
@@ -924,10 +1978,93 @@
       renderAll();
     }
 
+    function initHighProblemState() {
+      state.high = {
+        step: 0,
+        sortVar: null,
+        view: null,
+        step1Choices: [],
+        step2Choices: [],
+        step4Choices: [],
+        wrongSet1: new Set(),
+        wrongSet2: new Set(),
+        wrongSet4: new Set(),
+        correctPickedStep: 0,
+        leftPairIdx: 0,
+        p: 1,
+        q: 1,
+        fTop: [1, 1],
+        fBot: [1, 1],
+        sign1: '+',
+        sign2: '+',
+        solvedStep3: null,
+        gradedCorrect: false,
+        isTransitioning: false
+      };
+      state.gradedCorrectForCurrent = false;
+      resetFeedbackBanner();
+      renderAll();
+    }
+
+    function selectHighSortVar(varName) {
+      const hs = state.high;
+      if (state.course !== 'high' || hs.step !== 0 || hs.isTransitioning) return;
+      const prob = getCurrentProblem();
+      const view = getHighView(prob, varName);
+      const leftPairs = getFactorPairs(view.A);
+      const allPositive = view.sigma > 0 && view.bw > 0 && view.b0 > 0;
+
+      hs.sortVar = varName;
+      hs.view = view;
+      hs.step = 1;
+      hs.step1Choices = buildStep1Choices(prob, view);
+      hs.step2Choices = buildStep2Choices(prob, view);
+      hs.step4Choices = [];
+      hs.wrongSet1 = new Set();
+      hs.wrongSet2 = new Set();
+      hs.wrongSet4 = new Set();
+      hs.correctPickedStep = 0;
+      hs.leftPairIdx = 0;
+      hs.p = leftPairs[0][0];
+      hs.q = leftPairs[0][1];
+      hs.fTop = view.f1.slice();
+      hs.fBot = view.f2.slice();
+      hs.sign1 = allPositive ? '+' : '-';
+      hs.sign2 = allPositive ? '+' : '-';
+      hs.solvedStep3 = null;
+      hs.gradedCorrect = false;
+      hs.isTransitioning = false;
+
+      playTone('click');
+      resetFeedbackBanner();
+      renderAll();
+    }
+
     // ====================================================
     // 7. Rendering UI
     // ====================================================
+    function updateGradeButtonUI() {
+      const btn = document.getElementById('gradeBtn');
+      if (!btn) return;
+      const isNonGradeHighStep = state.course === 'high' && state.high.step !== 3;
+      btn.disabled = isNonGradeHighStep;
+      if (isNonGradeHighStep) {
+        btn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-not-allowed opacity-70';
+        const label = state.high.step === 0 ? '右から文字を選択' : '右の4択から選択';
+        btn.innerHTML = `<i class="fa-solid fa-hand-pointer"></i><span>${label}</span>`;
+      } else {
+        btn.className = 'w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-sm sm:text-base shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer';
+        btn.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>採点する</span><kbd class="hidden md:inline text-[10px] px-1.5 py-0.5 rounded bg-white/20 font-mono">Enter</kbd>`;
+      }
+    }
+
     function renderAll() {
+      updateGradeButtonUI();
+      if (state.course === 'high') {
+        renderHighAll();
+        return;
+      }
+
       const prob = getCurrentProblem();
       const leftPairs = getFactorPairs(prob.a);
       const rightPairs = getFactorPairs(prob.c);
@@ -1031,6 +2168,429 @@
       document.getElementById('streakCount').textContent = String(state.streak);
     }
 
+    function renderHighAll() {
+      const prob = getCurrentProblem();
+      const hs = state.high;
+      const step = hs.step;
+      const view = hs.view;
+
+      // Top Info Strip
+      const indexBadge = document.getElementById('problemIndexBadge');
+      const levelBadge = document.getElementById('problemLevelBadge');
+      const typeBadge = document.getElementById('problemTypeBadge');
+      const signRuleHint = document.getElementById('signRuleHint');
+
+      indexBadge.textContent = `第 ${state.currentPos + 1} / ${state.filteredIndices.length} 問`;
+      if (prob.level === 'basic') {
+        levelBadge.textContent = '基本';
+        levelBadge.className = 'font-bold px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 whitespace-nowrap';
+      } else {
+        levelBadge.textContent = '標準';
+        levelBadge.className = 'font-bold px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 whitespace-nowrap';
+      }
+
+      typeBadge.textContent = '2文字の2次式';
+      typeBadge.className = 'font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 whitespace-nowrap';
+      signRuleHint.textContent = '';
+
+      // 5-Step Progress Stepper (Step 0〜4)
+      const labels = [
+        '0. 文字を選ぶ',
+        hs.sortVar ? `1. ${hs.sortVar}で整理` : '1. 降べきに整理',
+        '2. 定数項を因数分解',
+        '3. たすき掛け',
+        '4. カッコを外す'
+      ];
+      document.querySelectorAll('#highStepStepper .hstep-pill').forEach((pill) => {
+        const s = Number(pill.dataset.hstep);
+        const done = hs.gradedCorrect || s < step;
+        const current = !hs.gradedCorrect && s === step;
+        if (done) {
+          pill.className = 'hstep-pill px-2 py-0.5 rounded-md border bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700';
+          pill.textContent = `✓ ${labels[s]}`;
+        } else if (current) {
+          pill.className = 'hstep-pill px-2 py-0.5 rounded-md border bg-indigo-600 text-white border-indigo-600 shadow-xs font-extrabold';
+          pill.textContent = labels[s];
+        } else {
+          pill.className = 'hstep-pill px-2 py-0.5 rounded-md border bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700';
+          pill.textContent = labels[s];
+        }
+      });
+
+      // Left column `=` signs rendered with KaTeX for visual consistency
+      document.querySelectorAll('#highWorkspace .high-eq-eq').forEach((el) => {
+        el.innerHTML = renderKaTeX('=', '=');
+      });
+
+      // Left Column: Problem & 4 Transformation Lines
+      document.getElementById('highProblemExpr').innerHTML = renderKaTeX(
+        formatTwoVarPolyTeX(prob),
+        formatTwoVarPolyHTML(prob)
+      );
+
+      const row1 = document.getElementById('highEqRow1');
+      const line1 = document.getElementById('highEqLine1');
+      const row2 = document.getElementById('highEqRow2');
+      const line2 = document.getElementById('highEqLine2');
+      const row3 = document.getElementById('highEqRow3');
+      const line3Ph = document.getElementById('highEqLine3Placeholder');
+      const line3Act = document.getElementById('highEqLine3Active');
+      const row4 = document.getElementById('highEqRow4');
+      const line4 = document.getElementById('highEqLine4');
+
+      const activeRowCls = 'flex items-center min-w-0 rounded-lg px-1.5 py-1 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 transition-colors';
+      const normalRowCls = 'flex items-center min-w-0 rounded-lg px-1.5 py-0.5 border border-transparent transition-colors';
+
+      // Line 1
+      row1.className = step <= 1 ? activeRowCls : normalRowCls;
+      if (step >= 2 && view) {
+        const s1 = formatStep1ForView(view);
+        line1.innerHTML = renderKaTeX(s1.tex, s1.html);
+        line1.className = 'high-katex high-eq-line font-normal text-slate-800 dark:text-slate-100 min-w-0';
+      } else if (step === 1 && view) {
+        line1.innerHTML = `<span class="font-sans text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400">① <span class="math-var">${view.v}</span> について降べきの順に整理しよう</span>`;
+        line1.className = 'flex items-baseline flex-wrap min-w-0';
+      } else {
+        line1.innerHTML = `<span class="font-sans text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400">⓪ まず、どの文字について整理するか右から選ぼう</span>`;
+        line1.className = 'flex items-baseline flex-wrap min-w-0';
+      }
+
+      // Line 2
+      row2.className = step === 2 ? activeRowCls : normalRowCls;
+      if (step >= 3 && view) {
+        const s2 = formatStep2ForView(view);
+        line2.innerHTML = renderKaTeX(s2.tex, s2.html);
+        line2.className = 'high-katex high-eq-line font-normal text-slate-800 dark:text-slate-100 min-w-0';
+      } else if (step === 2 && view) {
+        line2.innerHTML = `<span class="font-sans text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400">② 定数項（<span class="math-var">${view.w}</span> の式）を因数分解しよう</span>`;
+        line2.className = 'flex items-baseline flex-wrap min-w-0';
+      } else {
+        line2.innerHTML = `<span class="font-sans text-xs font-bold text-slate-300 dark:text-slate-600">・・・</span>`;
+        line2.className = 'flex items-baseline flex-wrap min-w-0';
+      }
+
+      // Line 3 (Tasuki interactive)
+      row3.className = step === 3 ? activeRowCls : normalRowCls;
+      if (step >= 3 && view) {
+        line3Ph.classList.add('hidden');
+        line3Act.classList.remove('hidden');
+        line3Act.classList.add('flex');
+
+        const overallMinusEl = document.getElementById('hEqOverallMinus');
+        overallMinusEl.classList.toggle('hidden', view.overallSign >= 0);
+        overallMinusEl.innerHTML = view.overallSign < 0 ? renderKaTeX('-', '−') : '';
+
+        const disp = step === 3 ? hs : hs.solvedStep3;
+        document.getElementById('hEqTopLeft').innerHTML = renderKaTeX(
+          disp.p === 1 ? view.v : `${disp.p}${view.v}`,
+          formatLinearCoeffVarHTML(disp.p, view.v)
+        );
+        document.getElementById('hEqTopRight').innerHTML = renderKaTeX(
+          formatLinearVarTeX(disp.fTop[0], disp.fTop[1], view.w),
+          formatLinearVarHTML(disp.fTop[0], disp.fTop[1], view.w)
+        );
+        document.getElementById('hEqBottomLeft').innerHTML = renderKaTeX(
+          disp.q === 1 ? view.v : `${disp.q}${view.v}`,
+          formatLinearCoeffVarHTML(disp.q, view.v)
+        );
+        document.getElementById('hEqBottomRight').innerHTML = renderKaTeX(
+          formatLinearVarTeX(disp.fBot[0], disp.fBot[1], view.w),
+          formatLinearVarHTML(disp.fBot[0], disp.fBot[1], view.w)
+        );
+        updateHighSignButtonUI('hSignBtn1', disp.sign1, step !== 3);
+        updateHighSignButtonUI('hSignBtn2', disp.sign2, step !== 3);
+      } else {
+        line3Act.classList.add('hidden');
+        line3Act.classList.remove('flex');
+        line3Ph.classList.remove('hidden');
+        line3Ph.textContent = step < 3 ? '・・・' : '';
+      }
+
+      // Line 4 (Final expanded factors)
+      row4.className = step === 4 && !hs.gradedCorrect ? activeRowCls : normalRowCls;
+      if (hs.gradedCorrect && hs.solvedStep3 && view) {
+        const s3 = hs.solvedStep3;
+        const fac1 = [s3.p, s3.s1 * s3.fTop[0], s3.s1 * s3.fTop[1]];
+        const fac2 = [s3.q, s3.s2 * s3.fBot[0], s3.s2 * s3.fBot[1]];
+        const s4 = formatStep4ForView(view, fac1, fac2);
+        line4.innerHTML = renderKaTeX(s4.tex, s4.html);
+        line4.className = 'high-katex high-eq-line font-normal text-emerald-700 dark:text-emerald-300 min-w-0';
+      } else if (step === 4) {
+        line4.innerHTML = `<span class="font-sans text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400">④ 中カッコ { } を外して整理しよう</span>`;
+        line4.className = 'flex items-baseline flex-wrap min-w-0';
+      } else {
+        line4.innerHTML = `<span class="font-sans text-xs font-bold text-slate-300 dark:text-slate-600">・・・</span>`;
+        line4.className = 'flex items-baseline flex-wrap min-w-0';
+      }
+
+      const leftBadge = document.getElementById('highLeftBadge');
+      const liveNote = document.getElementById('highLiveNote');
+      if (step === 0) {
+        leftBadge.textContent = 'Step 0 / 4 準備中';
+        liveNote.textContent = 'まず x と y のどちらで整理するか選ぼう';
+        liveNote.className = 'text-[11px] font-bold text-slate-400 dark:text-slate-500 truncate';
+      } else if (step === 3) {
+        leftBadge.textContent = '符号クリックで ＋ / − を変更';
+        if (document.getElementById('feedbackBox').dataset.state !== 'wrong') {
+          liveNote.textContent = 'たすき掛けと符号を揃えて「採点する」を押そう';
+          liveNote.className = 'text-[11px] font-bold text-slate-400 dark:text-slate-500 truncate';
+        }
+      } else if (hs.gradedCorrect) {
+        leftBadge.textContent = '因数分解 完了！';
+        liveNote.textContent = 'すべてのステップが完了！（一致！）';
+        liveNote.className = 'text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 truncate';
+      } else {
+        leftBadge.textContent = `Step ${step} / 4 進行中`;
+        const notes = [
+          '',
+          `まずは ${view.v} について降べきの順に整理しよう`,
+          `定数項（${view.w} の2次式）を因数分解しよう`,
+          '',
+          '中カッコを外して符号に気をつけよう'
+        ];
+        liveNote.textContent = notes[step] || '';
+        liveNote.className = 'text-[11px] font-bold text-slate-400 dark:text-slate-500 truncate';
+      }
+
+      // Right Column: Switch between Var Select (Step 0) / 4-Choice (Step 1,2,4) / Tasuki (Step 3)
+      const rightTitle = document.getElementById('highRightTitle');
+      const rightBadge = document.getElementById('highRightBadge');
+      const varPanel = document.getElementById('highVarSelectPanel');
+      const choicePanel = document.getElementById('highChoicePanel');
+      const tasukiPanel = document.getElementById('highTasukiPanel');
+
+      if (step === 0) {
+        choicePanel.classList.add('hidden');
+        choicePanel.classList.remove('flex');
+        tasukiPanel.classList.add('hidden');
+        tasukiPanel.classList.remove('grid');
+        varPanel.classList.remove('hidden');
+        varPanel.classList.add('flex');
+
+        rightTitle.textContent = 'Step 0：どの文字について整理する？';
+        rightBadge.textContent = '文字を選択';
+        rightBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 whitespace-nowrap shrink-0';
+
+        renderHighVarSelectPanel(prob);
+      } else if (step === 3 && view) {
+        varPanel.classList.add('hidden');
+        varPanel.classList.remove('flex');
+        choicePanel.classList.add('hidden');
+        choicePanel.classList.remove('flex');
+        tasukiPanel.classList.remove('hidden');
+        tasukiPanel.classList.add('grid');
+
+        rightTitle.textContent = `Step 3：${view.v} についてたすき掛けしよう`;
+        rightBadge.textContent = '縦クリックで上下入替';
+        rightBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap shrink-0';
+
+        renderHighTasukiPanel(prob, view);
+      } else if (view) {
+        varPanel.classList.add('hidden');
+        varPanel.classList.remove('flex');
+        tasukiPanel.classList.add('hidden');
+        tasukiPanel.classList.remove('grid');
+        choicePanel.classList.remove('hidden');
+        choicePanel.classList.add('flex');
+
+        rightBadge.textContent = '4択から選択';
+        rightBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 whitespace-nowrap shrink-0';
+
+        renderHighChoicePanel(step, view);
+      }
+
+      document.getElementById('correctCount').textContent = String(state.correctCount);
+      document.getElementById('streakCount').textContent = String(state.streak);
+    }
+
+    function renderHighVarSelectPanel(prob) {
+      // x^2 preview
+      document.getElementById('varXTermPreview').innerHTML = renderKaTeX(formatTermTeX(prob.A, 'x^2', true));
+      const xBadge = document.getElementById('varXHintBadge');
+      if (prob.A === 1) {
+        xBadge.textContent = '★ 係数が 1 でラク！';
+        xBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700';
+      } else {
+        xBadge.textContent = `係数 ${prob.A} でたすき掛け`;
+        xBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800';
+      }
+      document.getElementById('varXFormGuide').innerHTML = renderKaTeX(`${formatTermTeX(prob.A, 'x^2', true)} + (\\dots)x + (\\dots)`);
+
+      // y^2 preview
+      document.getElementById('varYTermPreview').innerHTML = renderKaTeX(formatTermTeX(prob.Cyy, 'y^2', true));
+      const yBadge = document.getElementById('varYHintBadge');
+      if (prob.Cyy === 1) {
+        yBadge.textContent = '★ 係数が 1 でラク！';
+        yBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700';
+      } else if (prob.Cyy === -1) {
+        yBadge.textContent = '先頭 − でくくると係数 1';
+        yBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+      } else if (prob.Cyy < 0) {
+        yBadge.textContent = '先頭 − でくくる';
+        yBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+      } else {
+        yBadge.textContent = `係数 ${prob.Cyy} でたすき掛け`;
+        yBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+      }
+      const yGuideTeX = prob.Cyy < 0
+        ? `-\\{${formatTermTeX(Math.abs(prob.Cyy), 'y^2', true)} + (\\dots)y + (\\dots)\\}`
+        : `${formatTermTeX(prob.Cyy, 'y^2', true)} + (\\dots)y + (\\dots)`;
+      document.getElementById('varYFormGuide').innerHTML = renderKaTeX(yGuideTeX);
+    }
+
+    function updateHighSignButtonUI(btnId, sign, disabled) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = disabled;
+      const base = 'sign-toggle-btn high-sign-btn mx-0.5 rounded-lg math-face font-bold inline-flex items-center justify-center shrink-0';
+      const cursorCls = disabled ? 'cursor-default opacity-80' : 'cursor-pointer';
+      if (sign === '+') {
+        btn.textContent = '+';
+        btn.className = `${base} ${cursorCls} text-sky-600 dark:text-sky-400 ${disabled ? '' : 'hover:bg-sky-100/70 dark:hover:bg-sky-900/40'}`;
+      } else {
+        btn.textContent = '−';
+        btn.className = `${base} ${cursorCls} text-rose-600 dark:text-rose-400 ${disabled ? '' : 'hover:bg-rose-100/70 dark:hover:bg-rose-900/40'}`;
+      }
+    }
+
+    function renderHighChoicePanel(step, view) {
+      const prob = getCurrentProblem();
+      const hs = state.high;
+      const rightTitle = document.getElementById('highRightTitle');
+      const promptEl = document.getElementById('highChoicePrompt');
+      const listEl = document.getElementById('highChoiceList');
+
+      let choices = [];
+      let wrongSet = new Set();
+      let prevTeX = '';
+      let prevHtml = '';
+
+      if (step === 1) {
+        rightTitle.textContent = `Step 1：${view.v} について整理しよう`;
+        promptEl.innerHTML = `問題の式を <span class="math-var font-bold">${view.v}</span> について降べきの順に整理した式（1行目）はどれ？`;
+        choices = hs.step1Choices;
+        wrongSet = hs.wrongSet1;
+        prevTeX = formatTwoVarPolyTeX(prob);
+        prevHtml = formatTwoVarPolyHTML(prob);
+      } else if (step === 2) {
+        rightTitle.textContent = 'Step 2：定数項を因数分解しよう';
+        promptEl.innerHTML = `後ろの定数項（<span class="math-var font-bold">${view.w}</span> の2次式）を因数分解した式（2行目）はどれ？`;
+        choices = hs.step2Choices;
+        wrongSet = hs.wrongSet2;
+        const s1 = formatStep1ForView(view);
+        prevTeX = s1.tex;
+        prevHtml = s1.html;
+      } else {
+        rightTitle.textContent = 'Step 4：中カッコを外して整理しよう';
+        promptEl.innerHTML = '符号の分配に気をつけて、<span class="font-bold">{ 　 }</span> の中カッコを外した最終の式はどれ？';
+        choices = hs.step4Choices;
+        wrongSet = hs.wrongSet4;
+        prevTeX = hs.solvedStep3 ? formatStep3TeX(view, hs.solvedStep3) : '';
+        prevHtml = prevTeX;
+      }
+
+      const labels = ['A', 'B', 'C', 'D'];
+      listEl.innerHTML = '';
+
+      choices.forEach((choice, idx) => {
+        const isWrong = wrongSet.has(idx);
+        const isCorrectPicked = (hs.correctPickedStep === step || (step === 4 && hs.gradedCorrect)) && choice.isCorrect;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isWrong || hs.isTransitioning || hs.gradedCorrect;
+
+        let cls = 'high-choice-btn w-full text-left px-3 py-1.5 sm:py-2 rounded-xl border-2 flex items-center gap-3 ';
+        if (isCorrectPicked) {
+          cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-100 shadow-sm cursor-default';
+        } else if (isWrong) {
+          cls += 'border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/35 text-rose-500 dark:text-rose-400 opacity-65 cursor-not-allowed';
+        } else {
+          cls += 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 text-slate-800 dark:text-slate-100 shadow-xs cursor-pointer';
+        }
+        btn.className = cls;
+
+        const badge = document.createElement('span');
+        badge.className = isCorrectPicked
+          ? 'w-7 h-7 rounded-lg bg-emerald-600 text-white font-mono font-extrabold text-xs flex items-center justify-center shrink-0'
+          : isWrong
+            ? 'w-7 h-7 rounded-lg bg-rose-500 text-white font-mono font-extrabold text-xs flex items-center justify-center shrink-0'
+            : 'w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono font-extrabold text-xs flex items-center justify-center shrink-0';
+        badge.textContent = isCorrectPicked ? '⭕' : isWrong ? '✕' : `${idx + 1}`;
+
+        const expr = document.createElement('div');
+        expr.className = 'high-choice-katex flex-1 font-normal text-slate-900 dark:text-slate-100 min-w-0';
+        const alignedTeX = `\\begin{aligned} &${prevTeX} \\\\ =&${choice.tex} \\end{aligned}`;
+        expr.innerHTML = renderKaTeX(alignedTeX, `<div>${prevHtml}</div><div>= ${choice.html}</div>`);
+
+        const keyTag = document.createElement('span');
+        keyTag.className = 'ml-auto text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 shrink-0';
+        keyTag.textContent = labels[idx];
+
+        btn.appendChild(badge);
+        btn.appendChild(expr);
+        btn.appendChild(keyTag);
+
+        btn.addEventListener('click', () => selectHighChoice(step, idx));
+        listEl.appendChild(btn);
+      });
+    }
+
+    function renderHighTasukiPanel(prob, view) {
+      const hs = state.high;
+      const leftPairs = getFactorPairs(view.A);
+
+      document.getElementById('hLabelA').textContent = String(view.A);
+
+      const leftCandBox = document.getElementById('hLeftCandidates');
+      leftCandBox.innerHTML = '';
+      leftPairs.forEach(([u, v], idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cand-chip px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-mono font-bold text-slate-700 dark:text-slate-200 cursor-pointer ${idx === hs.leftPairIdx ? 'active' : ''}`;
+        btn.textContent = `${u}×${v}`;
+        btn.addEventListener('click', () => {
+          hs.leftPairIdx = idx;
+          hs.p = u;
+          hs.q = v;
+          playTone('click');
+          clearGradedHint();
+          renderAll();
+        });
+        leftCandBox.appendChild(btn);
+      });
+
+      const sigmaLabel = view.sigma > 0 ? '＋' : '−';
+      document.getElementById('hRightFactorInfo').innerHTML = renderKaTeX(
+        `(${formatLinearVarTeX(view.f1[0], view.f1[1], view.w)})(${formatLinearVarTeX(view.f2[0], view.f2[1], view.w)})`,
+        `(${formatLinearVarHTML(view.f1[0], view.f1[1], view.w)}) × (${formatLinearVarHTML(view.f2[0], view.f2[1], view.w)})`
+      );
+
+      document.getElementById('hValTopLeft').textContent = String(hs.p);
+      document.getElementById('hValBottomLeft').textContent = String(hs.q);
+      document.getElementById('hValTopRight').innerHTML = renderKaTeX(
+        formatLinearVarTeX(hs.fTop[0], hs.fTop[1], view.w),
+        formatLinearVarHTML(hs.fTop[0], hs.fTop[1], view.w)
+      );
+      document.getElementById('hValBottomRight').innerHTML = renderKaTeX(
+        formatLinearVarTeX(hs.fBot[0], hs.fBot[1], view.w),
+        formatLinearVarHTML(hs.fBot[0], hs.fBot[1], view.w)
+      );
+
+      // Diagonal products (unsigned): q * fTop and p * fBot
+      document.getElementById('hProdTop').innerHTML = renderKaTeX(
+        formatLinearVarTeX(hs.q * hs.fTop[0], hs.q * hs.fTop[1], view.w),
+        formatLinearVarHTML(hs.q * hs.fTop[0], hs.q * hs.fTop[1], view.w)
+      );
+      document.getElementById('hProdBottom').innerHTML = renderKaTeX(
+        formatLinearVarTeX(hs.p * hs.fBot[0], hs.p * hs.fBot[1], view.w),
+        formatLinearVarHTML(hs.p * hs.fBot[0], hs.p * hs.fBot[1], view.w)
+      );
+
+      document.getElementById('hTargetHint').innerHTML =
+        `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 inline-flex items-center gap-1">目標の <span class="math-var">${view.v}</span> の係数：<span class="high-katex font-normal">${renderKaTeX(formatLinearVarTeX(view.bw, view.b0, view.w), formatLinearVarHTML(view.bw, view.b0, view.w))}</span></span>` +
+        `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">定数項の符号：<span class="font-extrabold">${sigmaLabel}</span></span>`;
+    }
+
     function updateSignButtonUI(btnId, sign) {
       const btn = document.getElementById(btnId);
       if (sign === '+') {
@@ -1045,9 +2605,23 @@
     function resetFeedbackBanner() {
       const box = document.getElementById('feedbackBox');
       box.className = 'flex-1 flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 text-center';
-      box.textContent = 'たすき掛けの候補と上下・式の符号を決めて「採点する」を押してください';
-      document.getElementById('liveExpandNote').textContent = '準備完了：採点ボタンで確かめよう';
-      document.getElementById('liveExpandNote').className = 'text-[11px] font-bold text-slate-400 dark:text-slate-500';
+      delete box.dataset.state;
+      if (state.course === 'high') {
+        const v = state.high.sortVar || 'x';
+        const w = v === 'x' ? 'y' : 'x';
+        const msgs = {
+          0: 'Step 0：x と y のどちらについて整理するか右から選んでください',
+          1: `Step 1：${v} について整理した式を右の4択から選んでください`,
+          2: `Step 2：定数項（${w} の2次式）を因数分解した式を4択から選んでください`,
+          3: 'Step 3：たすき掛けの候補・上下入替・式の符号を決めて「採点する」を押してください',
+          4: 'Step 4：中カッコを外して整理した最終の式を4択から選んでください'
+        };
+        box.textContent = msgs[state.high.step] ?? msgs[0];
+      } else {
+        box.textContent = 'たすき掛けの候補と上下・式の符号を決めて「採点する」を押してください';
+        document.getElementById('liveExpandNote').textContent = '準備完了：採点ボタンで確かめよう';
+        document.getElementById('liveExpandNote').className = 'text-[11px] font-bold text-slate-400 dark:text-slate-500';
+      }
     }
 
     function clearGradedHint() {
@@ -1129,6 +2703,193 @@
     }
 
     // ====================================================
+    // 8B. High School Grading & Choice Handlers
+    // ====================================================
+    function selectHighChoice(step, choiceIdx) {
+      const hs = state.high;
+      if (hs.isTransitioning || hs.gradedCorrect || hs.step !== step) return;
+      const prob = getCurrentProblem();
+
+      const choices = step === 1 ? hs.step1Choices : step === 2 ? hs.step2Choices : hs.step4Choices;
+      const wrongSet = step === 1 ? hs.wrongSet1 : step === 2 ? hs.wrongSet2 : hs.wrongSet4;
+      const choice = choices[choiceIdx];
+      if (!choice) return;
+
+      const box = document.getElementById('feedbackBox');
+
+      if (choice.isCorrect) {
+        hs.correctPickedStep = step;
+        if (step < 4) {
+          playTone('click');
+          hs.isTransitioning = true;
+          box.dataset.state = 'correct';
+          box.className = 'pop-anim flex-1 flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-extrabold text-center';
+          box.innerHTML = `<span class="mr-2 text-base">⭕</span> 正解！ 次のステップへ進みます…`;
+          renderAll();
+
+          clearAutoAdvanceTimer();
+          state.stepTransitionTimer = setTimeout(() => {
+            state.stepTransitionTimer = null;
+            hs.isTransitioning = false;
+            hs.correctPickedStep = 0;
+            hs.step = step + 1;
+            resetFeedbackBanner();
+            renderAll();
+          }, 480);
+        } else {
+          // Step 4 完了！
+          playTone('correct');
+          if (!hs.gradedCorrect) {
+            state.correctCount += 1;
+            state.streak += 1;
+            hs.gradedCorrect = true;
+            state.gradedCorrectForCurrent = true;
+          }
+          addHistoryEntry({
+            course: 'high',
+            problemText: formatTwoVarPolyText(prob),
+            level: prob.level,
+            userFactorText: choice.text,
+            expandedText: formatTwoVarPolyText(prob),
+            isCorrect: true
+          });
+
+          box.dataset.state = 'correct';
+          box.className = 'pop-anim flex-1 flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-extrabold text-center';
+          box.innerHTML = `<span class="mr-2 text-base">⭕</span> 正解！ 因数分解が完了しました！（次の問題へ進みます…）`;
+          renderAll();
+
+          clearAutoAdvanceTimer();
+          state.autoAdvanceTimer = setTimeout(() => {
+            state.autoAdvanceTimer = null;
+            moveProblem(1);
+          }, 1200);
+        }
+      } else {
+        playTone('wrong');
+        state.streak = 0;
+        wrongSet.add(choiceIdx);
+
+        const view = hs.view;
+        const stepHint = step === 1
+          ? (view && view.overallSign < 0
+            ? '全体の −（マイナス）くくりと、各カッコ内の符号変化に気をつけよう。'
+            : `${view ? view.v : 'x'}² の項、${view ? view.v : 'x'} でくくった項、残りの定数項（マイナスくくりに注意）を確かめよう。`)
+          : step === 2
+            ? `定数項（${view ? view.w : 'y'} の2次式）の展開結果が元の定数項と一致するか確認しよう。`
+            : 'カッコや先頭のマイナス記号を分配するときの符号変化に注意しよう。';
+
+        addHistoryEntry({
+          course: 'high',
+          problemText: formatTwoVarPolyText(prob),
+          level: prob.level,
+          userFactorText: `Step${step}: ${choice.text}`,
+          expandedText: `Step${step}の選択ミス`,
+          isCorrect: false
+        });
+
+        box.dataset.state = 'wrong';
+        box.className = 'pop-anim flex-1 flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-400 dark:border-rose-500 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-bold text-center';
+        box.innerHTML = `<span class="mr-1.5 text-base">✕</span> 惜しい！ ${stepHint}`;
+        renderAll();
+      }
+    }
+
+    function gradeHighStep3() {
+      const hs = state.high;
+      const view = hs.view;
+      if (hs.step !== 3 || hs.isTransitioning || !view) return;
+      const prob = getCurrentProblem();
+
+      const s1 = hs.sign1 === '+' ? 1 : -1;
+      const s2 = hs.sign2 === '+' ? 1 : -1;
+      const userA = hs.p * hs.q;
+      const userBw = hs.p * s2 * hs.fBot[0] + hs.q * s1 * hs.fTop[0];
+      const userB0 = hs.p * s2 * hs.fBot[1] + hs.q * s1 * hs.fTop[1];
+      const userSigma = s1 * s2;
+
+      const isCorrect =
+        userA === view.A &&
+        userBw === view.bw &&
+        userB0 === view.b0 &&
+        userSigma === view.sigma;
+
+      const box = document.getElementById('feedbackBox');
+      const liveNote = document.getElementById('highLiveNote');
+
+      const s1Char = hs.sign1 === '+' ? '+' : '−';
+      const s2Char = hs.sign2 === '+' ? '+' : '−';
+      const f1Text = formatLinearVarText(hs.fTop[0], hs.fTop[1], view.w);
+      const f2Text = formatLinearVarText(hs.fBot[0], hs.fBot[1], view.w);
+      const osPrefix = view.overallSign < 0 ? '−' : '';
+      const step3ExprText = `${osPrefix}{${hs.p === 1 ? '' : hs.p}${view.v} ${s1Char} (${f1Text})}{${hs.q === 1 ? '' : hs.q}${view.v} ${s2Char} (${f2Text})}`;
+      const userVCoeffText = formatLinearVarText(userBw, userB0, view.w);
+
+      if (isCorrect) {
+        playTone('correct');
+        hs.solvedStep3 = {
+          p: hs.p,
+          q: hs.q,
+          fTop: hs.fTop.slice(),
+          fBot: hs.fBot.slice(),
+          sign1: hs.sign1,
+          sign2: hs.sign2,
+          s1,
+          s2
+        };
+        hs.step4Choices = buildStep4Choices(prob, view, hs.solvedStep3);
+        hs.wrongSet4 = new Set();
+        hs.isTransitioning = true;
+
+        box.dataset.state = 'correct';
+        box.className = 'pop-anim flex-1 flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-extrabold text-center';
+        box.innerHTML = `<span class="mr-2 text-base">⭕</span> たすき掛け正解！ ${view.v} の係数が (${userVCoeffText}) になりました。Step 4 へ進みます…`;
+        liveNote.textContent = `斜めの和：${userVCoeffText}（一致！）`;
+        liveNote.className = 'text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 truncate';
+
+        clearAutoAdvanceTimer();
+        state.stepTransitionTimer = setTimeout(() => {
+          state.stepTransitionTimer = null;
+          hs.isTransitioning = false;
+          hs.step = 4;
+          resetFeedbackBanner();
+          renderAll();
+        }, 620);
+      } else {
+        playTone('wrong');
+        state.streak = 0;
+
+        // 符号を変えれば一致するか判定
+        const signPairs = [[1, 1], [-1, -1], [1, -1], [-1, 1]];
+        const canMatchWithSigns = signPairs.some(([ts1, ts2]) =>
+          hs.p * ts2 * hs.fBot[0] + hs.q * ts1 * hs.fTop[0] === view.bw &&
+          hs.p * ts2 * hs.fBot[1] + hs.q * ts1 * hs.fTop[1] === view.b0 &&
+          ts1 * ts2 === view.sigma
+        );
+
+        const hint = canMatchWithSigns
+          ? 'たすき掛けの組合せはOK！式の「＋ / −」を見直そう。'
+          : '左の積の候補や、縦の「入替」を試してみよう。';
+
+        addHistoryEntry({
+          course: 'high',
+          problemText: formatTwoVarPolyText(prob),
+          level: prob.level,
+          userFactorText: `Step3: ${step3ExprText}`,
+          expandedText: `${view.v}の係数=${userVCoeffText}, 定数符号=${userSigma > 0 ? '+' : '−'}`,
+          isCorrect: false
+        });
+
+        box.dataset.state = 'wrong';
+        box.className = 'pop-anim flex-1 flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-400 dark:border-rose-500 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-bold text-center';
+        box.innerHTML = `<span class="mr-1.5 text-base">✕</span> 斜めの和は <span class="mx-1 underline">${userVCoeffText}</span>（定数符号 ${userSigma > 0 ? '＋' : '−'}）です。${hint}`;
+        liveNote.textContent = `斜めの和：${userVCoeffText} / 定数符号：${userSigma > 0 ? '＋' : '−'}`;
+        liveNote.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400 truncate';
+        document.getElementById('streakCount').textContent = String(state.streak);
+      }
+    }
+
+    // ====================================================
     // 9. Interactions (Swap, Signs, Navigation, Custom Modal)
     // ====================================================
     function swapLeftColumn() {
@@ -1148,6 +2909,30 @@
       playTone('click');
       clearGradedHint();
       triggerSwapAnim('rightColBtn');
+      renderAll();
+    }
+
+    function swapHighLeftColumn() {
+      const hs = state.high;
+      if (hs.step !== 3 || hs.isTransitioning) return;
+      const tmp = hs.p;
+      hs.p = hs.q;
+      hs.q = tmp;
+      playTone('click');
+      clearGradedHint();
+      triggerSwapAnim('hLeftColBtn');
+      renderAll();
+    }
+
+    function swapHighRightColumn() {
+      const hs = state.high;
+      if (hs.step !== 3 || hs.isTransitioning) return;
+      const tmp = hs.fTop;
+      hs.fTop = hs.fBot;
+      hs.fBot = tmp;
+      playTone('click');
+      clearGradedHint();
+      triggerSwapAnim('hRightColBtn');
       renderAll();
     }
 
@@ -1253,10 +3038,17 @@
         mark.textContent = item.isCorrect ? '⭕' : '✕';
 
         const lv = document.createElement('span');
-        lv.className = item.level === 'basic'
-          ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300'
-          : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300';
-        lv.textContent = item.level === 'basic' ? '基本' : '標準';
+        if (item.course === 'high') {
+          lv.className = item.level === 'basic'
+            ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300'
+            : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300';
+          lv.textContent = item.level === 'basic' ? '高・基本' : '高・標準';
+        } else {
+          lv.className = item.level === 'basic'
+            ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300'
+            : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300';
+          lv.textContent = item.level === 'basic' ? '基本' : '標準';
+        }
 
         const expr = document.createElement('div');
         expr.className = 'text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100';
@@ -1367,6 +3159,18 @@
         }
       });
 
+      // Course toggle buttons
+      document.querySelectorAll('.course-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextCourse = btn.dataset.course;
+          if (state.course === nextCourse) return;
+          state.course = nextCourse;
+          rebuildFilterList(false);
+          initProblemState();
+          playTone('click');
+        });
+      });
+
       // Filter buttons
       document.querySelectorAll('.filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1413,6 +3217,28 @@
         renderAll();
       });
 
+      // High School Step 0 (Sort Variable Select) & Step 3 Column swap / Sign toggles
+      document.getElementById('chooseVarXBtn').addEventListener('click', () => selectHighSortVar('x'));
+      document.getElementById('chooseVarYBtn').addEventListener('click', () => selectHighSortVar('y'));
+      document.getElementById('hLeftColBtn').addEventListener('click', swapHighLeftColumn);
+      document.getElementById('hRightColBtn').addEventListener('click', swapHighRightColumn);
+
+      document.getElementById('hSignBtn1').addEventListener('click', () => {
+        if (state.high.step !== 3 || state.high.isTransitioning) return;
+        state.high.sign1 = state.high.sign1 === '+' ? '-' : '+';
+        playTone('click');
+        clearGradedHint();
+        renderAll();
+      });
+
+      document.getElementById('hSignBtn2').addEventListener('click', () => {
+        if (state.high.step !== 3 || state.high.isTransitioning) return;
+        state.high.sign2 = state.high.sign2 === '+' ? '-' : '+';
+        playTone('click');
+        clearGradedHint();
+        renderAll();
+      });
+
       // Bottom action buttons
       document.getElementById('prevBtn').addEventListener('click', () => {
         playTone('click');
@@ -1426,7 +3252,13 @@
         playTone('click');
         initProblemState();
       });
-      document.getElementById('gradeBtn').addEventListener('click', gradeCurrent);
+      document.getElementById('gradeBtn').addEventListener('click', () => {
+        if (state.course === 'high') {
+          gradeHighStep3();
+        } else {
+          gradeCurrent();
+        }
+      });
 
       // Header utility buttons
       document.getElementById('soundToggleBtn').addEventListener('click', () => {
@@ -1503,10 +3335,39 @@
         } else if (e.key === 'r' || e.key === 'R') {
           e.preventDefault();
           initProblemState();
+        } else if (e.key === 'x' || e.key === 'X') {
+          if (state.course === 'high' && state.high.step === 0) {
+            e.preventDefault();
+            selectHighSortVar('x');
+          }
+        } else if (e.key === 'y' || e.key === 'Y') {
+          if (state.course === 'high' && state.high.step === 0) {
+            e.preventDefault();
+            selectHighSortVar('y');
+          }
+        } else if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+          if (state.course === 'high') {
+            if (state.high.step === 0) {
+              if (e.key === '1') {
+                e.preventDefault();
+                selectHighSortVar('x');
+              } else if (e.key === '2') {
+                e.preventDefault();
+                selectHighSortVar('y');
+              }
+            } else if (state.high.step !== 3) {
+              e.preventDefault();
+              selectHighChoice(state.high.step, Number(e.key) - 1);
+            }
+          }
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           if (state.gradedCorrectForCurrent) {
             moveProblem(1);
+          } else if (state.course === 'high') {
+            if (state.high.step === 3) {
+              gradeHighStep3();
+            }
           } else {
             gradeCurrent();
           }
