@@ -1592,12 +1592,13 @@
               </div>
             </div>
             <div class="pdf-chip-row">
-              <button type="button" data-pdf-perpage="5" class="pdf-chip-btn pdf-perpage-btn">5問</button>
-              <button type="button" data-pdf-perpage="8" class="pdf-chip-btn pdf-perpage-btn">8問</button>
-              <button type="button" data-pdf-perpage="10" class="pdf-chip-btn pdf-perpage-btn">10問</button>
-              <button type="button" data-pdf-perpage="12" class="pdf-chip-btn pdf-perpage-btn">12問(2列)</button>
-              <button type="button" data-pdf-perpage="16" class="pdf-chip-btn pdf-perpage-btn">16問(2列)</button>
-              <button type="button" data-pdf-perpage="20" class="pdf-chip-btn pdf-perpage-btn active">20問(2列)</button>
+              <button type="button" data-pdf-perpage="5" data-pdf-cols="1" class="pdf-chip-btn pdf-perpage-btn">5問</button>
+              <button type="button" data-pdf-perpage="6" data-pdf-cols="2" class="pdf-chip-btn pdf-perpage-btn">6問(2列)</button>
+              <button type="button" data-pdf-perpage="8" data-pdf-cols="1" class="pdf-chip-btn pdf-perpage-btn">8問</button>
+              <button type="button" data-pdf-perpage="10" data-pdf-cols="1" class="pdf-chip-btn pdf-perpage-btn">10問</button>
+              <button type="button" data-pdf-perpage="12" data-pdf-cols="2" class="pdf-chip-btn pdf-perpage-btn">12問(2列)</button>
+              <button type="button" data-pdf-perpage="16" data-pdf-cols="2" class="pdf-chip-btn pdf-perpage-btn">16問(2列)</button>
+              <button type="button" data-pdf-perpage="20" data-pdf-cols="2" class="pdf-chip-btn pdf-perpage-btn active">20問(2列)</button>
             </div>
             <div id="pdfPageCountSummary" style="font-size:11px;font-weight:700;color:#94a3b8;"></div>
           </div>
@@ -1614,7 +1615,7 @@
               <span>解答ページに途中式も載せる</span>
             </label>
             <label class="pdf-check-label">
-              <input type="checkbox" id="pdfShowBlankCheck" checked />
+              <input type="checkbox" id="pdfShowBlankCheck" />
               <span>問題用紙に「＝」と解答欄を表示する</span>
             </label>
           </div>
@@ -2653,9 +2654,10 @@
       courses: new Set(PDF_COURSE_ORDER),
       totalCount: 20,
       perPage: 20,
+      columns: 2,
       answerMode: 'both',
       showSteps: true,
-      showBlank: true,
+      showBlank: false,
       problems: [],
       pagesMeta: [],
       previewPageIndex: 0
@@ -2890,7 +2892,7 @@
       const marginX = 104;
       const isAns = pageMeta.isAnswerPage;
       const perPage = Math.max(1, Math.min(30, pdfState.perPage));
-      const isTwoCol = perPage > 10;
+      const isTwoCol = pdfState.columns === 2;
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
@@ -3077,7 +3079,9 @@
       if (totalInp && document.activeElement !== totalInp) totalInp.value = pdfState.totalCount;
 
       document.querySelectorAll('.pdf-perpage-btn').forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.pdfPerpage, 10) === pdfState.perPage);
+        const val = parseInt(b.dataset.pdfPerpage, 10);
+        const cols = parseInt(b.dataset.pdfCols, 10) || (val > 10 ? 2 : 1);
+        b.classList.toggle('active', val === pdfState.perPage && cols === pdfState.columns);
       });
       const perInp = document.getElementById('pdfPerPageInput');
       if (perInp && document.activeElement !== perInp) perInp.value = pdfState.perPage;
@@ -3095,7 +3099,7 @@
         } else {
           const perPage = Math.max(1, Math.min(30, pdfState.perPage));
           const probPages = Math.max(1, Math.ceil(pdfState.problems.length / perPage));
-          const layoutText = perPage > 10 ? '2列レイアウト' : '1列レイアウト';
+          const layoutText = pdfState.columns === 2 ? '2列レイアウト' : '1列レイアウト';
           let breakdown = `問題 ${probPages}ページ`;
           if (pdfState.answerMode === 'both') breakdown = `問題 ${probPages}頁 ＋ 答え ${probPages}頁 ＝ 計 ${probPages * 2}ページ`;
           else if (pdfState.answerMode === 'only') breakdown = `答え書き込み ${probPages}ページ`;
@@ -3296,7 +3300,7 @@
       if (!printContainer) return;
 
       const perPage = Math.max(1, Math.min(30, pdfState.perPage));
-      const isTwoCol = perPage > 10;
+      const isTwoCol = pdfState.columns === 2;
       const rowsPerCol = isTwoCol ? Math.ceil(perPage / 2) : perPage;
       const fontPt = isTwoCol
         ? (rowsPerCol >= 12 ? 10 : (rowsPerCol >= 8 ? 11.5 : 13))
@@ -3417,7 +3421,10 @@
       }
       document.querySelectorAll('.pdf-perpage-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          pdfState.perPage = parseInt(btn.dataset.pdfPerpage, 10) || 20;
+          const val = parseInt(btn.dataset.pdfPerpage, 10) || 20;
+          const cols = parseInt(btn.dataset.pdfCols, 10) || (val > 10 ? 2 : 1);
+          pdfState.perPage = val;
+          pdfState.columns = cols;
           const inp = document.getElementById('pdfPerPageInput');
           if (inp) inp.value = pdfState.perPage;
           computePdfPagesMeta();
@@ -3432,6 +3439,8 @@
           const val = Math.max(1, Math.min(30, parsed));
           if (clamp) perInp.value = val;
           pdfState.perPage = val;
+          if (val > 10) pdfState.columns = 2;
+          else if (val !== 6) pdfState.columns = 1;
           computePdfPagesMeta();
           renderPdfPreview();
         };

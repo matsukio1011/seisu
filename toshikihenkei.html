@@ -1,0 +1,4565 @@
+<!DOCTYPE html>
+<html lang="ja" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>等式変形ステップ | 式の計算 4択トレーニング</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"M PLUS Rounded 1c"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Subtle notebook dot grid matching the handwritten sheet vibe */
+    .notebook-bg {
+      background-color: #ffffff;
+      background-image: radial-gradient(rgba(100, 116, 139, 0.16) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+    }
+    .dark .notebook-bg {
+      background-color: #0f172a;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1.2px, transparent 1.2px);
+    }
+
+    /* Aligned multi-line equation grid (matches Image 2 strictly) */
+    .eq-grid {
+      display: grid;
+      grid-template-columns: auto auto auto;
+      align-items: center;
+      row-gap: 1.05rem;
+      column-gap: 0.7rem;
+      transform-origin: center center;
+    }
+    .eq-col-left {
+      text-align: right;
+      justify-self: end;
+      white-space: nowrap;
+    }
+    .eq-col-eq {
+      text-align: center;
+      justify-self: center;
+      font-weight: 700;
+      padding: 0 0.15rem;
+    }
+    .eq-col-right {
+      text-align: left;
+      justify-self: start;
+      white-space: nowrap;
+    }
+
+    .eq-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 11.5rem;
+      height: 3.1rem;
+      padding: 0 1rem;
+      border-radius: 0.75rem;
+      border: 2px dashed #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+      color: #4f46e5;
+      font-size: 0.9rem;
+      font-weight: 700;
+      animation: slotPulse 1.6s ease-in-out infinite;
+    }
+    .dark .eq-slot {
+      border-color: #818cf8;
+      background: rgba(129, 140, 248, 0.12);
+      color: #a5b4fc;
+    }
+
+    @keyframes slotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.25); }
+      50% { box-shadow: 0 0 0 5px rgba(99, 102, 241, 0); }
+    }
+
+    @keyframes writeIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-write {
+      animation: writeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.34s ease-in-out;
+    }
+
+    @keyframes countdownBar {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    .auto-progress-bar {
+      animation: countdownBar 1.8s linear forwards;
+    }
+
+    .katex-display {
+      margin: 0 !important;
+    }
+
+    .choice-math-inner {
+      display: inline-block;
+      transform-origin: center center;
+      white-space: nowrap;
+    }
+
+    .pdf-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .pdf-scroll::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 9999px;
+    }
+    .pdf-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+
+    #printContainer {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body > *:not(#printContainer) {
+        display: none !important;
+      }
+      #printContainer {
+        display: block !important;
+        width: 100%;
+        color: #111827;
+        background: #ffffff;
+        font-family: "BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      }
+      .print-page {
+        width: 100%;
+        min-height: 268mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        page-break-after: always;
+        break-after: page;
+        padding: 2mm 0;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 3.5mm;
+        border-bottom: 3px double #111827;
+        margin-bottom: 4mm;
+      }
+      .print-head-title {
+        font-size: 15pt;
+        font-weight: 800;
+        color: #111827;
+      }
+      .print-head-title.is-ans {
+        color: #dc2626;
+      }
+      .print-head-meta {
+        font-size: 9pt;
+        font-weight: 700;
+        color: #374151;
+        margin-top: 1.5mm;
+      }
+      .print-head-right {
+        font-size: 10pt;
+        font-weight: 700;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .print-head-right.is-ans {
+        color: #dc2626;
+        font-weight: 800;
+      }
+      .print-grid {
+        flex: 1;
+        display: grid;
+        gap: 2mm 8mm;
+        align-content: stretch;
+      }
+      .print-grid-1col {
+        grid-template-columns: 1fr;
+      }
+      .print-grid-2col {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: column;
+        column-gap: 10mm;
+      }
+      .print-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 2mm 0;
+        border-bottom: 0.6px dashed #e5e7eb;
+        overflow: hidden;
+      }
+      .print-q-row {
+        display: flex;
+        align-items: center;
+        gap: 2.5mm;
+      }
+      .print-num {
+        min-width: 8mm;
+        font-family: "KaTeX_Main", "Century", "Times New Roman", "BIZ UDPMincho", "Yu Mincho", serif;
+        font-weight: 800;
+        color: #111827;
+        flex-shrink: 0;
+      }
+      .print-expr {
+        font-weight: 700;
+        color: #111827;
+      }
+      .print-steps-wrap {
+        padding-left: 10mm;
+        margin-top: 1.5mm;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2mm;
+      }
+      .print-step-line {
+        font-weight: 600;
+        color: #374151;
+      }
+      .print-ans-text {
+        color: #dc2626;
+        font-weight: 800;
+      }
+      .print-foot {
+        text-align: center;
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #6b7280;
+        padding-top: 3mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200">
+  <div class="h-screen w-screen flex flex-col p-3 gap-2.5 overflow-hidden max-w-[1680px] mx-auto">
+
+    <!-- ==================== HEADER (Compact) ==================== -->
+    <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 px-3.5 py-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm shrink-0">
+          =
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm lg:text-base tracking-tight leading-tight text-slate-900 dark:text-white whitespace-nowrap">
+            等式変形ステップ
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap hidden 2xl:block">
+            通分・展開・同類項・約分を1行ずつ完成させよう
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Selector (multi-select supported) -->
+      <div id="modeSelector" class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 text-xs font-bold shrink-0" title="クリックで複数選択できます">
+        <button data-mode="all" onclick="toggleMode('all')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">ランダム</button>
+        <button data-mode="add" onclick="toggleMode('add')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">たし算</button>
+        <button data-mode="sub" onclick="toggleMode('sub')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">ひき算</button>
+        <button data-mode="reduce" onclick="toggleMode('reduce')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">約分あり</button>
+        <button data-mode="int_frac" onclick="toggleMode('int_frac')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">整数と分数</button>
+        <button data-mode="frac_paren" onclick="toggleMode('frac_paren')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">分数×カッコ</button>
+        <button data-mode="root_frac" onclick="toggleMode('root_frac')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">ルート</button>
+      </div>
+
+      <!-- Right Stats & Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Stats Pill -->
+        <div class="flex items-center gap-2 text-xs bg-slate-50 dark:bg-slate-800/70 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 whitespace-nowrap">
+          <div class="flex items-center gap-0.5">
+            <span>連続正解:</span>
+            <span id="streakCount" class="font-mono font-bold text-amber-500 text-sm">0</span>
+            <span class="text-slate-400 text-[11px] font-normal">/</span>
+            <select id="targetStreakSelect" onchange="setTargetStreak(this.value)" aria-label="合格に必要な連続正解数" title="合格に必要な連続正解数を選択" class="bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-200 border border-slate-300 dark:border-slate-600 rounded-md px-1 py-0.2 font-mono font-bold text-[11px] cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              <option value="3">3問</option>
+              <option value="4">4問</option>
+              <option value="5">5問</option>
+              <option value="6">6問</option>
+              <option value="8" selected>8問</option>
+              <option value="10">10問</option>
+              <option value="12">12問</option>
+              <option value="16">16問</option>
+              <option value="20">20問</option>
+            </select>
+          </div>
+          <div class="w-px h-3.5 bg-slate-300 dark:bg-slate-600"></div>
+          <div>正解数: <span id="clearedCount" class="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-sm">0</span></div>
+        </div>
+
+        <!-- Auto-advance Toggle -->
+        <button id="autoNextBtn" onclick="toggleAutoNext()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex items-center gap-1.5" title="完成後の自動送り切替">
+          <i class="fa-solid fa-forward-step text-[11px]"></i>
+          <span id="autoNextLabel">自動送り: ON</span>
+        </button>
+
+        <!-- PDF Creator Button -->
+        <button id="pdfBtn" type="button" onclick="openPdfModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-amber-500/70 text-amber-700 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer whitespace-nowrap shrink-0" title="練習プリントPDFを作成 (P)">📄 PDF作成</button>
+
+        <!-- Portal Link -->
+        <a href="index.html" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors flex items-center gap-1.5 whitespace-nowrap" title="ポータルへ戻る">
+          <i class="fa-solid fa-house text-indigo-600 dark:text-indigo-400"></i>
+          <span class="hidden 2xl:inline">ポータル</span>
+        </a>
+
+        <!-- Sound Toggle -->
+        <button id="soundBtn" onclick="toggleSound()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="効果音 ON/OFF">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-sm"></i>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button id="themeBtn" onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="ダークモード切替 [D]">
+          <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button id="fullscreenBtn" onclick="toggleFullscreen()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="全画面表示 [F]">
+          <i id="fullscreenIcon" class="fa-solid fa-expand text-sm"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN SPLIT SHEET (Image 1 Layout) ==================== -->
+    <main class="flex-1 min-h-0 flex rounded-2xl border-2 border-slate-300 dark:border-slate-700 shadow-sm overflow-hidden bg-white dark:bg-slate-900">
+
+      <!-- LEFT PANE: Handwritten-style Equation Notebook -->
+      <section class="flex-[1.15] min-w-0 flex flex-col p-4 lg:p-6 notebook-bg border-r-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+        <!-- Top Status Strip -->
+        <div class="shrink-0 flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="problemNumBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold">
+              第 1 問
+            </span>
+            <span id="categoryBadge" class="text-xs font-bold text-slate-500 dark:text-slate-400">
+              分数の加法（約分あり）
+            </span>
+          </div>
+
+          <!-- Step Progress Pills -->
+          <div id="stepPills" class="flex items-center gap-1.5 text-[11px] font-bold">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Center Equation Canvas (strictly no scroll, auto-scaled) -->
+        <div id="eqViewport" class="flex-1 min-h-0 flex items-center justify-center overflow-hidden relative px-2">
+          <div id="eqScaleWrap" class="eq-grid text-2xl lg:text-3xl text-slate-900 dark:text-slate-100">
+            <!-- Rows injected here -->
+          </div>
+        </div>
+
+        <!-- Fixed-Height Bottom Feedback Strip (never shifts layout) -->
+        <div id="feedbackStrip" class="h-14 shrink-0 mt-2 px-4 rounded-xl border flex items-center justify-between gap-3 relative overflow-hidden transition-colors duration-150">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="feedbackBadge" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0">
+              <i class="fa-solid fa-pen"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="feedbackTitle" class="text-xs lg:text-sm font-extrabold truncate"></div>
+              <div id="feedbackSub" class="text-[11px] opacity-85 truncate"></div>
+            </div>
+          </div>
+
+          <button id="nextBtn" onclick="nextProblem()" class="hidden shrink-0 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 items-center gap-1.5 cursor-pointer">
+            <span>次の問題へ</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-black/20 text-[10px] font-mono">Enter</kbd>
+          </button>
+
+          <!-- Thin countdown bar during auto-advance -->
+          <div id="autoProgressWrap" class="hidden absolute bottom-0 left-0 right-0 h-1 bg-emerald-200 dark:bg-emerald-900/60">
+            <div id="autoProgressBar" class="h-full bg-emerald-500"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: 4-Choice Column (①〜④) -->
+      <aside class="flex-1 min-w-[380px] max-w-[50%] flex flex-col p-3.5 lg:p-4 gap-2 bg-slate-50/85 dark:bg-slate-950/60 overflow-hidden">
+        <div class="shrink-0 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-indigo-500"></span>
+            <h2 class="text-xs lg:text-sm font-extrabold text-slate-700 dark:text-slate-200">
+              次の式を4択から選択
+            </h2>
+          </div>
+          <span id="rightStepLabel" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">
+            Step 1 / 4
+          </span>
+        </div>
+
+        <!-- 4 Choice Cards stacked vertically (share exact height, zero scroll) -->
+        <div id="choicesContainer" class="flex-1 min-h-0 flex flex-col gap-2">
+          <button id="choice-0" onclick="handleChoice(0)" class="choice-btn group flex-1 min-h-0 w-full rounded-2xl border-2 px-3 py-1.5 flex items-center gap-2.5 transition-all duration-150 cursor-pointer relative overflow-hidden">
+            <span class="choice-num w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shrink-0 transition-colors">1</span>
+            <div class="flex-1 min-w-0 h-full flex items-center justify-center overflow-hidden">
+              <div class="choice-math-inner text-base lg:text-lg text-slate-900 dark:text-slate-100"></div>
+            </div>
+            <span class="choice-mark w-5 text-center text-sm font-black shrink-0"></span>
+          </button>
+
+          <button id="choice-1" onclick="handleChoice(1)" class="choice-btn group flex-1 min-h-0 w-full rounded-2xl border-2 px-3 py-1.5 flex items-center gap-2.5 transition-all duration-150 cursor-pointer relative overflow-hidden">
+            <span class="choice-num w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shrink-0 transition-colors">2</span>
+            <div class="flex-1 min-w-0 h-full flex items-center justify-center overflow-hidden">
+              <div class="choice-math-inner text-base lg:text-lg text-slate-900 dark:text-slate-100"></div>
+            </div>
+            <span class="choice-mark w-5 text-center text-sm font-black shrink-0"></span>
+          </button>
+
+          <button id="choice-2" onclick="handleChoice(2)" class="choice-btn group flex-1 min-h-0 w-full rounded-2xl border-2 px-3 py-1.5 flex items-center gap-2.5 transition-all duration-150 cursor-pointer relative overflow-hidden">
+            <span class="choice-num w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shrink-0 transition-colors">3</span>
+            <div class="flex-1 min-w-0 h-full flex items-center justify-center overflow-hidden">
+              <div class="choice-math-inner text-base lg:text-lg text-slate-900 dark:text-slate-100"></div>
+            </div>
+            <span class="choice-mark w-5 text-center text-sm font-black shrink-0"></span>
+          </button>
+
+          <button id="choice-3" onclick="handleChoice(3)" class="choice-btn group flex-1 min-h-0 w-full rounded-2xl border-2 px-3 py-1.5 flex items-center gap-2.5 transition-all duration-150 cursor-pointer relative overflow-hidden">
+            <span class="choice-num w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shrink-0 transition-colors">4</span>
+            <div class="flex-1 min-w-0 h-full flex items-center justify-center overflow-hidden">
+              <div class="choice-math-inner text-base lg:text-lg text-slate-900 dark:text-slate-100"></div>
+            </div>
+            <span class="choice-mark w-5 text-center text-sm font-black shrink-0"></span>
+          </button>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- ==================== FOOTER (Compact) ==================== -->
+    <footer class="shrink-0 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1.5">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">1〜4</kbd> 選択</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">Enter / Space</kbd> 次の問題</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">D</kbd> ダークモード</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">F</kbd> 全画面</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="testPassBtn" onclick="triggerTestPass()" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-bold transition-colors cursor-pointer flex items-center gap-1" title="テスト用に設定問題数を連続正解した状態にして合格画面を開きます">
+          <i class="fa-solid fa-flask text-[10px]"></i>
+          <span id="testPassBtnLabel">テスト合格(8問)</span>
+        </button>
+        <button onclick="resetStats()" class="hover:text-slate-700 dark:hover:text-slate-200 underline underline-offset-2 cursor-pointer">
+          成績リセット
+        </button>
+        <span class="hidden sm:inline font-bold text-slate-400 dark:text-slate-500">等式変形 4択トレーナー</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== PASS MODAL (Configurable Streak Clear) ==================== -->
+  <div id="passModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-300 dark:border-amber-700 shadow-2xl p-6 lg:p-7 flex flex-col items-center text-center gap-4">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-amber-500/30">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <div>
+        <div id="passStreakBadge" class="inline-block px-3 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-extrabold mb-1.5 border border-amber-200 dark:border-amber-800">
+          8問連続正解達成
+        </div>
+        <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          合格おめでとう！
+        </h2>
+        <p id="passModalDesc" class="text-xs lg:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          今の8問をシャッフルして、書き込み用プリント（2ページ）と途中式解説（2ページ）のPDFを作れます。
+        </p>
+      </div>
+
+      <div id="passSummaryList" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-center gap-3 flex-wrap">
+        <!-- Populated dynamically -->
+      </div>
+
+      <button id="practicePdfBtn" onclick="openPaperPracticePdf()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-sm lg:text-base shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer">
+        <i class="fa-solid fa-file-pdf text-lg"></i>
+        <span id="practicePdfBtnText">今の問題を紙で練習する</span>
+      </button>
+
+      <div id="pdfStatusMsg" class="hidden w-full rounded-xl px-3.5 py-2 text-xs font-bold border text-left"></div>
+
+      <div class="w-full flex items-center gap-2.5 pt-1">
+        <button id="passNextSetBtn" onclick="startNextEightSet()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs lg:text-sm transition-colors cursor-pointer">
+          次の8問に挑戦する
+        </button>
+        <button onclick="closePassModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs lg:text-sm transition-colors cursor-pointer">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PDF WORKSHEET CREATOR MODAL (A4) ==================== -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-2 sm:p-4" onclick="if(event.target===this) closePdfModal()">
+    <div class="w-full max-w-6xl max-h-[94vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-800 dark:text-slate-100" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+      <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-50 dark:bg-slate-950/60">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-base font-bold shadow">📄</span>
+          <div>
+            <h3 id="pdfModalTitle" class="text-sm sm:text-base font-extrabold">等式変形ステップ 練習プリント PDF作成（A4縦）</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">出題モード・問題数・1ページの問題数・途中式と答えの表示を選んでPDFを作成できます</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePdfModal()" class="px-3 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">✕ 閉じる</button>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto pdf-scroll p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Live A4 Preview -->
+        <div class="lg:col-span-6 bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-between">
+          <div class="w-full flex items-center justify-between gap-2 flex-wrap mb-2">
+            <div class="flex items-center gap-1.5">
+              <button id="btnPdfPrevPage" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold border border-slate-300 dark:border-slate-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">◀ 前</button>
+              <span id="pdfPageIndicator" class="text-xs font-mono font-bold px-2 min-w-[54px] text-center">1 / 2</span>
+              <button id="btnPdfNextPage" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold border border-slate-300 dark:border-slate-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">次 ▶</button>
+              <button id="btnPdfJumpAnswer" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800 cursor-pointer">答えページを見る</button>
+            </div>
+            <span id="pdfPageTypeBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">問題用紙</span>
+          </div>
+
+          <div class="w-full flex-1 flex items-center justify-center bg-slate-200/70 dark:bg-slate-950 rounded-xl p-2 border border-slate-300 dark:border-slate-800 overflow-hidden">
+            <canvas id="pdfPreviewCanvas" class="max-h-[62vh] w-auto max-w-full rounded-md shadow-xl bg-white"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: Settings & Actions -->
+        <div class="lg:col-span-6 flex flex-col gap-3">
+          <!-- ① 出題モード（複数選択可） -->
+          <div class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">① 出題モード（複数選択可）</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="btnPdfSyncCurrent" type="button" class="px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold border border-indigo-500/30 cursor-pointer">今の設定を反映</button>
+                <button id="btnPdfSelectAll" type="button" class="px-2 py-0.5 rounded-md bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-[10px] font-bold cursor-pointer">全選択</button>
+                <button id="btnPdfUsePassed" type="button" class="px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-500/30 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>直近の合格問題</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
+                <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="add" checked>
+                <span>たし算</span>
+              </label>
+              <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
+                <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="sub" checked>
+                <span>ひき算</span>
+              </label>
+              <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
+                <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="reduce" checked>
+                <span>約分あり</span>
+              </label>
+              <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
+                <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="int_frac" checked>
+                <span>整数と分数</span>
+              </label>
+              <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
+                <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="frac_paren" checked>
+                <span>分数×カッコ</span>
+              </label>
+              <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
+                <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="root_frac" checked>
+                <span>ルート</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- ② 全体の問題数 & ③ 1ページの問題数 -->
+          <div class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">② 全体の問題数</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">問題数:</span>
+                  <input type="number" id="pdfTotalCountInput" min="1" max="40" value="8" class="w-16 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-center">
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">問</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-pdf-total="4" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">4問</button>
+                <button type="button" data-pdf-total="6" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">6問</button>
+                <button type="button" data-pdf-total="8" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">8問</button>
+                <button type="button" data-pdf-total="10" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">10問</button>
+                <button type="button" data-pdf-total="12" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">12問</button>
+                <button type="button" data-pdf-total="16" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">16問</button>
+                <button type="button" data-pdf-total="20" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">20問</button>
+                <button type="button" data-pdf-total="24" class="pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">24問</button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">③ 1ページあたりの問題数</span>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="pdfPerPageInput" min="1" max="12" value="4" class="w-16 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-center">
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">問 / ページ</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-pdf-perpage="4" data-pdf-cols="1" class="pdf-perpage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">4問 (1列)</button>
+                <button type="button" data-pdf-perpage="6" data-pdf-cols="1" class="pdf-perpage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">6問 (1列)</button>
+                <button type="button" data-pdf-perpage="6" data-pdf-cols="2" class="pdf-perpage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">6問 (2列)</button>
+                <button type="button" data-pdf-perpage="8" data-pdf-cols="2" class="pdf-perpage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">8問 (2列)</button>
+                <button type="button" data-pdf-perpage="10" data-pdf-cols="2" class="pdf-perpage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">10問 (2列)</button>
+                <button type="button" data-pdf-perpage="12" data-pdf-cols="2" class="pdf-perpage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">12問 (2列)</button>
+              </div>
+              <p id="pdfPageCountSummary" class="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-1.5"></p>
+            </div>
+          </div>
+
+          <!-- ④ 解答ページ・表示オプション -->
+          <div class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
+            <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 block">④ 解答ページ・表示オプション</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-pdf-answer-mode="both" class="pdf-ansmode-btn py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer text-center leading-tight">
+                あり<br><span class="text-[9px] opacity-85">問題＋答え用紙</span>
+              </button>
+              <button type="button" data-pdf-answer-mode="none" class="pdf-ansmode-btn py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer text-center leading-tight">
+                なし<br><span class="text-[9px] opacity-80">問題用紙のみ</span>
+              </button>
+              <button type="button" data-pdf-answer-mode="only" class="pdf-ansmode-btn py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer text-center leading-tight">
+                答えのみ<br><span class="text-[9px] opacity-80">答え書き込み版</span>
+              </button>
+            </div>
+
+            <div class="space-y-1 pt-1">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="pdfShowStepCheck" checked class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
+                <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">解答ページに途中式も載せる</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="pdfShowEqCheck" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
+                <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">問題用紙に「＝」を表示する</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- アクションボタン -->
+          <div class="flex flex-col gap-2">
+            <button id="btnPdfRegenerate" type="button" class="w-full py-2 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span>🔄</span>
+              <span>問題をシャッフル（作り直す）</span>
+            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="btnPdfDownload" type="button" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-extrabold text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <span>📥</span>
+                <span>PDFをダウンロード</span>
+              </button>
+              <button id="btnPdfPrint" type="button" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <span>🖨️</span>
+                <span>印刷 / ブラウザPDF保存</span>
+              </button>
+            </div>
+            <div id="pdfDownloadToast" class="hidden text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-xl py-1.5 px-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT CONTAINER (Vector A4) -->
+  <div id="printContainer" aria-hidden="true"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Math & LaTeX Formatting Helpers
+    // =========================================================================
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = a % b;
+        a = b;
+        b = t;
+      }
+      return a || 1;
+    }
+
+    function lcm(a, b) {
+      return Math.abs(a * b) / gcd(a, b);
+    }
+
+    function fmtFirstTerm(c, v) {
+      if (c === 0) return '';
+      if (!v) return `${c}`;
+      if (c === 1) return v;
+      if (c === -1) return `-${v}`;
+      return `${c}${v}`;
+    }
+
+    function fmtNextTerm(c, v) {
+      if (c === 0) return '';
+      if (!v) return c > 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+      if (c === 1) return `+ ${v}`;
+      if (c === -1) return `- ${v}`;
+      return c > 0 ? `+ ${c}${v}` : `- ${Math.abs(c)}${v}`;
+    }
+
+    function fmtTerms(terms) {
+      const parts = [];
+      for (const [c, v] of terms) {
+        if (c === 0) continue;
+        parts.push(parts.length === 0 ? fmtFirstTerm(c, v) : fmtNextTerm(c, v));
+      }
+      return parts.length > 0 ? parts.join(' ') : '0';
+    }
+
+    function fmtLin(p, q, v1, v2) {
+      return fmtTerms([[p, v1], [q, v2]]);
+    }
+
+    function fmtFracOrExpr(numLatex, denom) {
+      if (denom === 1) return numLatex;
+      return `\\frac{${numLatex}}{${denom}}`;
+    }
+
+    function fmtScaledParen(m, p, q, v1, v2, isLeading, signStr) {
+      const inner = fmtLin(p, q, v1, v2);
+      if (isLeading) {
+        if (m === 1) return inner;
+        return `${m}(${inner})`;
+      }
+      if (m === 1) return `${signStr} (${inner})`;
+      return `${signStr} ${m}(${inner})`;
+    }
+
+    function fmtNumOverDen(n, p, q, v1, v2, d) {
+      const inner = fmtLin(p, q, v1, v2);
+      if (n === 1) return `\\frac{${inner}}{${d}}`;
+      return `\\frac{${n}(${inner})}{${d}}`;
+    }
+
+    function fmtFactorParen(m, n, p, q, v1, v2, isLeading, signStr) {
+      const inner = fmtLin(p, q, v1, v2);
+      const k = m * n;
+      const core = k === 1
+        ? (isLeading ? inner : `(${inner})`)
+        : `${k}(${inner})`;
+      return isLeading ? core : `${signStr} ${core}`;
+    }
+
+    function fmtRawRadicalLin(p, q, r) {
+      const sign = p < 0 ? '-' : '';
+      return `${sign}\\sqrt{${p * p * r}} ${fmtNextTerm(q, '')}`;
+    }
+
+    // Evaluate (aCoef*x + bCoef*y + abCoef*x*y) / denom at two independent test points
+    function evalExpr(expr, x, y) {
+      return (expr.aCoef * x + expr.bCoef * y + (expr.abCoef || 0) * x * y) / expr.denom;
+    }
+
+    function isEquivalent(e1, e2) {
+      if (typeof e1.realVal === 'number' && typeof e2.realVal === 'number') {
+        return Math.abs(e1.realVal - e2.realVal) < 1e-7;
+      }
+      const d1 = Math.abs(evalExpr(e1, 7, 13) - evalExpr(e2, 7, 13));
+      const d2 = Math.abs(evalExpr(e1, 11, 5) - evalExpr(e2, 11, 5));
+      return d1 < 1e-9 && d2 < 1e-9;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildVerifiedChoices(correctExpr, candidates, fallbackCandidates) {
+      const usedLatex = new Set([correctExpr.latex]);
+      const distractors = [];
+
+      const tryAdd = (cand) => {
+        if (distractors.length >= 3) return;
+        if (!cand || !cand.latex) return;
+        if (usedLatex.has(cand.latex)) return;
+        if (cand.denom === 0) return;
+        // Must strictly differ mathematically from the correct expression
+        if (isEquivalent(correctExpr, cand)) return;
+        usedLatex.add(cand.latex);
+        distractors.push({
+          latex: cand.latex,
+          isCorrect: false,
+          reason: cand.reason || '計算のやり方をもう一度見直してみよう。'
+        });
+      };
+
+      for (const c of candidates) tryAdd(c);
+      for (const f of fallbackCandidates) tryAdd(f);
+
+      const allFour = [
+        { latex: correctExpr.latex, isCorrect: true, reason: '' },
+        ...distractors.slice(0, 3)
+      ];
+      return shuffleArray(allFour);
+    }
+
+    // =========================================================================
+    // 2. Problem & Step Generator (Matches Images 1 & 2 + Procedural Pool)
+    // =========================================================================
+    const VAR_PAIRS = [
+      ['a', 'b'],
+      ['x', 'y']
+    ];
+
+    function buildCombineAndReduceSteps({ A, B, L, c1, c2, c3, c4, v1, v2 }) {
+
+      // -----------------------------------------------------------------------
+      // STEP 3: 同類項 (Combine like terms)
+      // -----------------------------------------------------------------------
+      const s3Num = fmtLin(A, B, v1, v2);
+      const s3Correct = {
+        latex: `\\frac{${s3Num}}{${L}}`,
+        aCoef: A,
+        bCoef: B,
+        abCoef: 0,
+        denom: L
+      };
+
+      const s3Candidates = [
+        // Subtracted instead of added for v2
+        {
+          latex: `\\frac{${fmtLin(A, c2 - c4, v1, v2)}}{${L}}`,
+          aCoef: A,
+          bCoef: c2 - c4,
+          abCoef: 0,
+          denom: L,
+          reason: `${v2} の同類項（${fmtFirstTerm(c2, v2)} ${fmtNextTerm(c4, v2)}）の符号と計算を見直そう。`
+        },
+        // Subtracted instead of added for v1
+        {
+          latex: `\\frac{${fmtLin(c1 - c3, B, v1, v2)}}{${L}}`,
+          aCoef: c1 - c3,
+          bCoef: B,
+          abCoef: 0,
+          denom: L,
+          reason: `${v1} の同類項（${fmtFirstTerm(c1, v1)} ${fmtNextTerm(c3, v1)}）の計算を見直そう。`
+        },
+        // Sign flip on A
+        {
+          latex: `\\frac{${fmtLin(-A, B, v1, v2)}}{${L}}`,
+          aCoef: -A,
+          bCoef: B,
+          abCoef: 0,
+          denom: L,
+          reason: `${v1} の係数の符号（プラス・マイナス）が逆になっています。`
+        },
+        // Sign flip on B
+        {
+          latex: `\\frac{${fmtLin(A, -B, v1, v2)}}{${L}}`,
+          aCoef: A,
+          bCoef: -B,
+          abCoef: 0,
+          denom: L,
+          reason: `${v2} の係数の符号（プラス・マイナス）が逆になっています。`
+        },
+        // Dropped denominator
+        {
+          latex: s3Num,
+          aCoef: A,
+          bCoef: B,
+          abCoef: 0,
+          denom: 1,
+          reason: '分母が抜けています！式の計算では分母は残ります。'
+        },
+        // Combined unlike terms into v1*v2
+        {
+          latex: `\\frac{${fmtFirstTerm(A + B, v1 + v2)}}{${L}}`,
+          aCoef: 0,
+          bCoef: 0,
+          abCoef: A + B,
+          denom: L,
+          reason: `${v1} の項と ${v2} の項は文字が違うので、1つにまとめることはできません！`
+        }
+      ];
+
+      const s3Fallbacks = [
+        {
+          latex: `\\frac{${fmtLin(A + 1, B, v1, v2)}}{${L}}`,
+          aCoef: A + 1,
+          bCoef: B,
+          abCoef: 0,
+          denom: L,
+          reason: `${v1} の係数のたし算・ひき算を確認しよう。`
+        },
+        {
+          latex: `\\frac{${fmtLin(A, B + 1, v1, v2)}}{${L}}`,
+          aCoef: A,
+          bCoef: B + 1,
+          abCoef: 0,
+          denom: L,
+          reason: `${v2} の係数のたし算・ひき算を確認しよう。`
+        },
+        {
+          latex: `\\frac{${fmtLin(A - 1, B, v1, v2)}}{${L}}`,
+          aCoef: A - 1,
+          bCoef: B,
+          abCoef: 0,
+          denom: L,
+          reason: `${v1} の係数のたし算・ひき算を確認しよう。`
+        }
+      ];
+
+      const step3 = {
+        name: '同類項',
+        hint: `分子の ${v1} どうし、${v2} どうしの同類項をまとめよう`,
+        correct: s3Correct,
+        choices: buildVerifiedChoices(s3Correct, s3Candidates, s3Fallbacks)
+      };
+
+      const tailSteps = [step3];
+
+      // -----------------------------------------------------------------------
+      // STEP: 約分 (Only when gcd(|A|, |B|, L) > 1)
+      // -----------------------------------------------------------------------
+      const g = gcd(gcd(Math.abs(A), Math.abs(B)), L);
+      if (g > 1) {
+        const A2 = A / g;
+        const B2 = B / g;
+        const L2 = L / g;
+
+        const s4Correct = {
+          latex: fmtFracOrExpr(fmtLin(A2, B2, v1, v2), L2),
+          aCoef: A2,
+          bCoef: B2,
+          abCoef: 0,
+          denom: L2
+        };
+
+        const s4Candidates = [
+          // Partial reduction: reduced A only (classic mistake!)
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, B, v1, v2), L2),
+            aCoef: A2,
+            bCoef: B,
+            abCoef: 0,
+            denom: L2,
+            reason: `分子の片方（${v1} の項）だけ約分して、${v2} の項を約分し忘れています！`
+          },
+          // Partial reduction: reduced B only (classic mistake!)
+          {
+            latex: fmtFracOrExpr(fmtLin(A, B2, v1, v2), L2),
+            aCoef: A,
+            bCoef: B2,
+            abCoef: 0,
+            denom: L2,
+            reason: `分子の片方（${v2} の項）だけ約分して、${v1} の項を約分し忘れています！`
+          },
+          // Divided numerator only, kept L
+          {
+            latex: `\\frac{${fmtLin(A2, B2, v1, v2)}}{${L}}`,
+            aCoef: A2,
+            bCoef: B2,
+            abCoef: 0,
+            denom: L,
+            reason: '分子だけ割って、分母を約分し忘れています。'
+          },
+          // Divided denominator only, kept A & B
+          {
+            latex: fmtFracOrExpr(fmtLin(A, B, v1, v2), L2),
+            aCoef: A,
+            bCoef: B,
+            abCoef: 0,
+            denom: L2,
+            reason: '分母だけ割って、分子を約分し忘れています。'
+          },
+          // Sign error during reduction
+          {
+            latex: fmtFracOrExpr(fmtLin(-A2, B2, v1, v2), L2),
+            aCoef: -A2,
+            bCoef: B2,
+            abCoef: 0,
+            denom: L2,
+            reason: `約分の前後で ${v1} の符号は変わりません。`
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, -B2, v1, v2), L2),
+            aCoef: A2,
+            bCoef: -B2,
+            abCoef: 0,
+            denom: L2,
+            reason: `約分の前後で ${v2} の符号は変わりません。`
+          }
+        ];
+
+        const s4Fallbacks = [
+          {
+            latex: fmtFracOrExpr(fmtLin(A2 + 1, B2, v1, v2), L2),
+            aCoef: A2 + 1,
+            bCoef: B2,
+            abCoef: 0,
+            denom: L2,
+            reason: `分子と分母をすべて ${g} で割って約分しよう。`
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, B2 + 1, v1, v2), L2),
+            aCoef: A2,
+            bCoef: B2 + 1,
+            abCoef: 0,
+            denom: L2,
+            reason: `分子と分母をすべて ${g} で割って約分しよう。`
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, B2, v1, v2), L2 + 1),
+            aCoef: A2,
+            bCoef: B2,
+            abCoef: 0,
+            denom: L2 + 1,
+            reason: `分母を ${g} で割ると ${L2} になります。`
+          }
+        ];
+
+        tailSteps.push({
+          name: '約分',
+          hint: `分子のすべての項と分母を ${g} で約分して仕上げよう`,
+          correct: s4Correct,
+          choices: buildVerifiedChoices(s4Correct, s4Candidates, s4Fallbacks)
+        });
+      }
+
+      return { g, tailSteps };
+    }
+
+    function buildProblemFromParams(params) {
+      const { v1, v2, p1, q1, d1, p2, q2, d2, op, label, customStep1Distractors } = params;
+      const opStr = op === 1 ? '+' : '-';
+
+      const L = lcm(d1, d2);
+      const m1 = L / d1;
+      const m2 = L / d2;
+
+      const c1 = m1 * p1;
+      const c2 = m1 * q1;
+      const c3 = op * m2 * p2;
+      const c4 = op * m2 * q2;
+
+      const A = c1 + c3;
+      const B = c2 + c4;
+
+      const leftPart = fmtFracOrExpr(fmtLin(p1, q1, v1, v2), d1);
+      const origLatex = d2 === 1
+        ? `${leftPart} ${fmtNextTerm(op * p2, v1)} ${fmtNextTerm(op * q2, v2)}`
+        : `${leftPart} ${opStr} \\frac{${fmtLin(p2, q2, v1, v2)}}{${d2}}`;
+      const exactTarget = { aCoef: A, bCoef: B, abCoef: 0, denom: L };
+
+      const s1Num = `${fmtScaledParen(m1, p1, q1, v1, v2, true, '+')} ${fmtScaledParen(m2, p2, q2, v1, v2, false, opStr)}`;
+      const s1Correct = {
+        latex: `\\frac{${s1Num}}{${L}}`,
+        aCoef: A,
+        bCoef: B,
+        abCoef: 0,
+        denom: L
+      };
+
+      const s1Candidates = customStep1Distractors ? [...customStep1Distractors] : [];
+
+      s1Candidates.push(
+        {
+          latex: `\\frac{${fmtLin(p1, q1, v1, v2)} ${fmtNextTerm(op * p2, v1)} ${fmtNextTerm(op * q2, v2)}}{${L}}`,
+          aCoef: p1 + op * p2,
+          bCoef: q1 + op * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `分母を ${L} に通分したとき、分子にもそれぞれ同じ数を掛ける必要があります。`
+        },
+        {
+          latex: s1Num,
+          aCoef: A,
+          bCoef: B,
+          abCoef: 0,
+          denom: 1,
+          reason: 'これは「方程式」ではなく「式の計算」なので、分母を消すことはできません！'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [c3, v1], [op * q2, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: c2 + op * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `後ろのカッコの ${v2} の項にも ${m2} を掛け忘れています。カッコの全体に掛けましょう。`
+        },
+        {
+          latex: `\\frac{${s1Num}}{${d1 + d2}}`,
+          aCoef: A,
+          bCoef: B,
+          abCoef: 0,
+          denom: d1 + d2,
+          reason: `分母どうしを足す（${d1} + ${d2} = ${d1 + d2}）のではなく、最小公倍数の ${L} に通分します。`
+        },
+        {
+          latex: `\\frac{${fmtScaledParen(m2, p1, q1, v1, v2, true, '+')} ${fmtScaledParen(m1, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: m2 * p1 + op * m1 * p2,
+          bCoef: m2 * q1 + op * m1 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `掛ける数が逆です。分母が ${L} になるように正しい数を分子に掛けましょう。`
+        }
+      );
+
+      if (op === -1) {
+        s1Candidates.push({
+          latex: `\\frac{${fmtScaledParen(m1, p1, q1, v1, v2, true, '+')} ${fmtNextTerm(-m2 * p2, v1)} ${fmtNextTerm(q2, v2)}}{${L}}`,
+          aCoef: c1 - m2 * p2,
+          bCoef: c2 + q2,
+          abCoef: 0,
+          denom: L,
+          reason: 'ひき算の分子は全体にマイナスが掛かるため、必ずカッコをつけてまとめます。'
+        });
+      }
+
+      const s1Fallbacks = [
+        {
+          latex: `\\frac{${fmtScaledParen(d1, p1, q1, v1, v2, true, '+')} ${fmtScaledParen(d2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: d1 * p1 + op * d2 * p2,
+          bCoef: d1 * q1 + op * d2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `元の分母ではなく、${L} ÷ 分母 の数を分子に掛けます。`
+        },
+        {
+          latex: `\\frac{${fmtScaledParen(m1 + 1, p1, q1, v1, v2, true, '+')} ${fmtScaledParen(m2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: (m1 + 1) * p1 + op * m2 * p2,
+          bCoef: (m1 + 1) * q1 + op * m2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: '通分するときに分子へ掛ける数がずれています。'
+        },
+        {
+          latex: `\\frac{${fmtScaledParen(m1, p1, q1, v1, v2, true, '+')} ${fmtScaledParen(m2 + 1, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: m1 * p1 + op * (m2 + 1) * p2,
+          bCoef: m1 * q1 + op * (m2 + 1) * q2,
+          abCoef: 0,
+          denom: L,
+          reason: '通分するときに分子へ掛ける数がずれています。'
+        }
+      ];
+
+      const step1 = {
+        name: '通分',
+        hint: `分母を ${L} に通分して、1つの分数にまとめよう`,
+        correct: s1Correct,
+        choices: buildVerifiedChoices(s1Correct, s1Candidates, s1Fallbacks)
+      };
+
+      const s2Num = fmtTerms([[c1, v1], [c2, v2], [c3, v1], [c4, v2]]);
+      const s2Correct = {
+        latex: `\\frac{${s2Num}}{${L}}`,
+        aCoef: A,
+        bCoef: B,
+        abCoef: 0,
+        denom: L
+      };
+
+      const s2Candidates = [
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [c3, v1], [-c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: c2 - c4,
+          abCoef: 0,
+          denom: L,
+          reason: op === -1
+            ? 'カッコの前のマイナスを後ろの項にも掛け忘れています（符号ミス）！'
+            : `後ろの ${v2} の項の符号が逆になっています。`
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [c3, v1], [op * q2, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: c2 + op * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `カッコの後ろの ${v2} の項にも ${m2} を分配法則で掛けましょう。`
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [q1, v2], [c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: q1 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: `前のカッコの ${v2} の項にも ${m1} を掛け忘れています。`
+        },
+        {
+          latex: s2Num,
+          aCoef: A,
+          bCoef: B,
+          abCoef: 0,
+          denom: 1,
+          reason: '式の変形なので、分母の ' + L + ' を勝手に消してはいけません！'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [-c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 - c3,
+          bCoef: c2 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: `後ろの ${v1} の項の符号に注意しましょう。`
+        }
+      ];
+
+      const s2Fallbacks = [
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [-c2, v2], [c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: -c2 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: `前のカッコの ${v2} の項の符号が逆です。`
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2 + (c2 > 0 ? 1 : -1), v2], [c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: c2 + c4 + (c2 > 0 ? 1 : -1),
+          abCoef: 0,
+          denom: L,
+          reason: '分配法則のかけ算をもう一度確認しよう。'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [c3 + (c3 > 0 ? 1 : -1), v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3 + (c3 > 0 ? 1 : -1),
+          bCoef: c2 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: '分配法則のかけ算をもう一度確認しよう。'
+        }
+      ];
+
+      const step2 = {
+        name: '展開',
+        hint: '分子のカッコを分配法則ではずそう（符号に注意！）',
+        correct: s2Correct,
+        choices: buildVerifiedChoices(s2Correct, s2Candidates, s2Fallbacks)
+      };
+
+      const { g, tailSteps } = buildCombineAndReduceSteps({ A, B, L, c1, c2, c3, c4, v1, v2 });
+
+      return {
+        origLatex,
+        exactTarget,
+        category: label || (op === 1 ? '分数の加法' : '分数の減法') + (g > 1 ? '（約分あり）' : ''),
+        steps: [step1, step2, ...tailSteps]
+      };
+    }
+
+    function buildFracParenProblem(params) {
+      const { v1, v2, n1, d1, p1, q1, n2, d2, p2, q2, op, label } = params;
+      const opStr = op === 1 ? '+' : '-';
+
+      const L = lcm(d1, d2);
+      const m1 = L / d1;
+      const m2 = L / d2;
+
+      const k1 = m1 * n1;
+      const k2 = m2 * n2;
+
+      const c1 = k1 * p1;
+      const c2 = k1 * q1;
+      const c3 = op * k2 * p2;
+      const c4 = op * k2 * q2;
+
+      const A = c1 + c3;
+      const B = c2 + c4;
+
+      const origLatex = `\\frac{${n1}}{${d1}}(${fmtLin(p1, q1, v1, v2)}) ${opStr} \\frac{${n2}}{${d2}}(${fmtLin(p2, q2, v1, v2)})`;
+      const exactTarget = { aCoef: A, bCoef: B, abCoef: 0, denom: L };
+
+      // -----------------------------------------------------------------------
+      // STEP 1: 分数化 (Put each parentheses expression onto numerator)
+      // -----------------------------------------------------------------------
+      const s1Correct = {
+        latex: `${fmtNumOverDen(n1, p1, q1, v1, v2, d1)} ${opStr} ${fmtNumOverDen(n2, p2, q2, v1, v2, d2)}`,
+        aCoef: A,
+        bCoef: B,
+        abCoef: 0,
+        denom: L
+      };
+
+      const t2Sign = (op * p2) >= 0 ? '+' : '-';
+      const s1Candidates = [
+        // Forgot to apply fractions to second terms inside parens
+        {
+          latex: `\\frac{${fmtFirstTerm(n1 * p1, v1)}}{${d1}} ${fmtNextTerm(q1, v2)} ${t2Sign} \\frac{${fmtFirstTerm(Math.abs(n2 * p2), v1)}}{${d2}} ${fmtNextTerm(op * q2, v2)}`,
+          aCoef: A,
+          bCoef: L * (q1 + op * q2),
+          abCoef: 0,
+          denom: L,
+          reason: `分数はカッコの後ろの ${v2} の項にも掛かります！カッコごと分子にのせましょう。`
+        }
+      ];
+
+      if (n2 > 1) {
+        s1Candidates.push(
+          {
+            latex: `${fmtNumOverDen(n1, p1, q1, v1, v2, d1)} ${opStr} \\frac{${fmtLin(n2 * p2, q2, v1, v2)}}{${d2}}`,
+            aCoef: A,
+            bCoef: m1 * n1 * q1 + op * m2 * q2,
+            abCoef: 0,
+            denom: L,
+            reason: `分子の ${n2} を後ろの ${v2} の項に掛け忘れています。まず ${n2}(${fmtLin(p2, q2, v1, v2)}) の形にしよう。`
+          },
+          {
+            latex: `${fmtNumOverDen(n1, p1, q1, v1, v2, d1)} ${opStr} \\frac{${fmtLin(p2, q2, v1, v2)}}{${d2}}`,
+            aCoef: m1 * n1 * p1 + op * m2 * p2,
+            bCoef: m1 * n1 * q1 + op * m2 * q2,
+            abCoef: 0,
+            denom: L,
+            reason: `後ろの分数の分子 ${n2} が抜けています！`
+          }
+        );
+      }
+
+      if (n1 > 1) {
+        s1Candidates.push(
+          {
+            latex: `\\frac{${fmtLin(n1 * p1, q1, v1, v2)}}{${d1}} ${opStr} ${fmtNumOverDen(n2, p2, q2, v1, v2, d2)}`,
+            aCoef: A,
+            bCoef: m1 * q1 + op * m2 * n2 * q2,
+            abCoef: 0,
+            denom: L,
+            reason: `分子の ${n1} を前の ${v2} の項に掛け忘れています。まず ${n1}(${fmtLin(p1, q1, v1, v2)}) の形にしよう。`
+          },
+          {
+            latex: `\\frac{${fmtLin(p1, q1, v1, v2)}}{${d1}} ${opStr} ${fmtNumOverDen(n2, p2, q2, v1, v2, d2)}`,
+            aCoef: m1 * p1 + op * m2 * n2 * p2,
+            bCoef: m1 * q1 + op * m2 * n2 * q2,
+            abCoef: 0,
+            denom: L,
+            reason: `前の分数の分子 ${n1} が抜けています！`
+          }
+        );
+      }
+
+      s1Candidates.push(
+        // Dropped denominators
+        {
+          latex: `${fmtFactorParen(1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(1, n2, p2, q2, v1, v2, false, opStr)}`,
+          aCoef: n1 * p1 + op * n2 * p2,
+          bCoef: n1 * q1 + op * n2 * q2,
+          abCoef: 0,
+          denom: 1,
+          reason: '式の計算なので、分母を勝手に消すことはできません！'
+        },
+        // Added denominators directly
+        {
+          latex: `\\frac{${fmtFactorParen(1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(1, n2, p2, q2, v1, v2, false, opStr)}}{${d1 + d2}}`,
+          aCoef: n1 * p1 + op * n2 * p2,
+          bCoef: n1 * q1 + op * n2 * q2,
+          abCoef: 0,
+          denom: d1 + d2,
+          reason: 'まだ通分する前であり、分母どうしを足すこともできません。'
+        },
+        // Sign flip on q2
+        {
+          latex: `${fmtNumOverDen(n1, p1, q1, v1, v2, d1)} ${opStr} ${fmtNumOverDen(n2, p2, -q2, v1, v2, d2)}`,
+          aCoef: A,
+          bCoef: m1 * n1 * q1 - op * m2 * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `後ろのカッコ内の ${v2} の符号が変わっています。`
+        }
+      );
+
+      const s1Fallbacks = [
+        {
+          latex: `${fmtNumOverDen(n1, p1, -q1, v1, v2, d1)} ${opStr} ${fmtNumOverDen(n2, p2, q2, v1, v2, d2)}`,
+          aCoef: A,
+          bCoef: -m1 * n1 * q1 + op * m2 * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `前のカッコ内の ${v2} の符号が変わっています。`
+        },
+        {
+          latex: `${fmtNumOverDen(n1, p1, q1, v1, v2, d2)} ${opStr} ${fmtNumOverDen(n2, p2, q2, v1, v2, d1)}`,
+          aCoef: m2 * n1 * p1 + op * m1 * n2 * p2,
+          bCoef: m2 * n1 * q1 + op * m1 * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: '前と後ろの分母が入れ替わっています。'
+        },
+        {
+          latex: `${fmtNumOverDen(n1, p1, q1, v1, v2, d1 + 1)} ${opStr} ${fmtNumOverDen(n2, p2, q2, v1, v2, d2)}`,
+          aCoef: n1 * p1 * d2 + op * n2 * p2 * (d1 + 1),
+          bCoef: n1 * q1 * d2 + op * n2 * q2 * (d1 + 1),
+          abCoef: 0,
+          denom: (d1 + 1) * d2,
+          reason: '元の分母の数字を確認しよう。'
+        }
+      ];
+
+      const step1 = {
+        name: '分数化',
+        hint: 'カッコごと分子にのせて、分数の形にしよう',
+        correct: s1Correct,
+        choices: buildVerifiedChoices(s1Correct, s1Candidates, s1Fallbacks)
+      };
+
+      // -----------------------------------------------------------------------
+      // STEP 2: 通分 (Common denominator L)
+      // -----------------------------------------------------------------------
+      const s2Num = `${fmtFactorParen(m1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(m2, n2, p2, q2, v1, v2, false, opStr)}`;
+      const s2Correct = {
+        latex: `\\frac{${s2Num}}{${L}}`,
+        aCoef: A,
+        bCoef: B,
+        abCoef: 0,
+        denom: L
+      };
+
+      const s2Candidates = [];
+      if (n2 > 1) {
+        s2Candidates.push({
+          latex: `\\frac{${fmtFactorParen(m1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(m2, 1, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: m1 * n1 * p1 + op * m2 * p2,
+          bCoef: m1 * n1 * q1 + op * m2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `後ろの分子にもともとあった ${n2} を掛け忘れています！${m2} × ${n2} = ${m2 * n2} になります。`
+        });
+        if (m2 > 1) {
+          s2Candidates.push({
+            latex: `\\frac{${fmtFactorParen(m1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(m2 + n2, 1, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+            aCoef: m1 * n1 * p1 + op * (m2 + n2) * p2,
+            bCoef: m1 * n1 * q1 + op * (m2 + n2) * q2,
+            abCoef: 0,
+            denom: L,
+            reason: `${m2} と ${n2} は足すのではなく掛け算（${m2} × ${n2} = ${m2 * n2}）します。`
+          });
+        }
+      }
+      if (n1 > 1) {
+        s2Candidates.push({
+          latex: `\\frac{${fmtFactorParen(m1, 1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(m2, n2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: m1 * p1 + op * m2 * n2 * p2,
+          bCoef: m1 * q1 + op * m2 * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `前の分子にもともとあった ${n1} を掛け忘れています！`
+        });
+      }
+
+      s2Candidates.push(
+        // Forgot to multiply by m1, m2
+        {
+          latex: `\\frac{${fmtFactorParen(1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(1, n2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: n1 * p1 + op * n2 * p2,
+          bCoef: n1 * q1 + op * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `分母を ${L} に通分したとき、分子にもそれぞれ同じ数を掛ける必要があります。`
+        },
+        // Dropped denominator
+        {
+          latex: s2Num,
+          aCoef: A,
+          bCoef: B,
+          abCoef: 0,
+          denom: 1,
+          reason: 'これは「方程式」ではなく「式の計算」なので、分母を消すことはできません！'
+        },
+        // Added denominators
+        {
+          latex: `\\frac{${s2Num}}{${d1 + d2}}`,
+          aCoef: A,
+          bCoef: B,
+          abCoef: 0,
+          denom: d1 + d2,
+          reason: `分母どうしを足す（${d1} + ${d2} = ${d1 + d2}）のではなく、最小公倍数の ${L} に通分します。`
+        },
+        // Swapped multipliers m1 <-> m2
+        {
+          latex: `\\frac{${fmtFactorParen(m2, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(m1, n2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: m2 * n1 * p1 + op * m1 * n2 * p2,
+          bCoef: m2 * n1 * q1 + op * m1 * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `通分で掛ける数が逆です。分母が ${L} になるように正しい数を掛けましょう。`
+        }
+      );
+
+      if (op === -1) {
+        s2Candidates.push({
+          latex: `\\frac{${fmtFactorParen(m1, n1, p1, q1, v1, v2, true, '+')} ${fmtNextTerm(-k2 * p2, v1)} ${fmtNextTerm(q2, v2)}}{${L}}`,
+          aCoef: c1 - k2 * p2,
+          bCoef: c2 + q2,
+          abCoef: 0,
+          denom: L,
+          reason: 'ひき算の分子は全体にマイナスが掛かるため、必ずカッコをつけてまとめます。'
+        });
+      }
+
+      const s2Fallbacks = [
+        {
+          latex: `\\frac{${fmtFactorParen(m1 + 1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(m2, n2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: (m1 + 1) * n1 * p1 + op * m2 * n2 * p2,
+          bCoef: (m1 + 1) * n1 * q1 + op * m2 * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: '通分するときに分子へ掛ける数がずれています。'
+        },
+        {
+          latex: `\\frac{${fmtFactorParen(m1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(m2 + 1, n2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: m1 * n1 * p1 + op * (m2 + 1) * n2 * p2,
+          bCoef: m1 * n1 * q1 + op * (m2 + 1) * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: '通分するときに分子へ掛ける数がずれています。'
+        },
+        {
+          latex: `\\frac{${fmtFactorParen(d1, n1, p1, q1, v1, v2, true, '+')} ${fmtFactorParen(d2, n2, p2, q2, v1, v2, false, opStr)}}{${L}}`,
+          aCoef: d1 * n1 * p1 + op * d2 * n2 * p2,
+          bCoef: d1 * n1 * q1 + op * d2 * n2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `元の分母ではなく、${L} ÷ 分母 の数を分子に掛けます。`
+        }
+      ];
+
+      const step2 = {
+        name: '通分',
+        hint: `分母を ${L} に通分して、1つの分数にまとめよう`,
+        correct: s2Correct,
+        choices: buildVerifiedChoices(s2Correct, s2Candidates, s2Fallbacks)
+      };
+
+      // -----------------------------------------------------------------------
+      // STEP 3: 展開 (Expand parentheses in numerator)
+      // -----------------------------------------------------------------------
+      const s3Num = fmtTerms([[c1, v1], [c2, v2], [c3, v1], [c4, v2]]);
+      const s3Correct = {
+        latex: `\\frac{${s3Num}}{${L}}`,
+        aCoef: A,
+        bCoef: B,
+        abCoef: 0,
+        denom: L
+      };
+
+      const s3Candidates = [
+        // Sign error on 4th term
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [c3, v1], [-c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: c2 - c4,
+          abCoef: 0,
+          denom: L,
+          reason: op === -1
+            ? 'カッコの前のマイナスを後ろの項にも掛け忘れています（符号ミス）！'
+            : `後ろの ${v2} の項の符号が逆になっています。`
+        }
+      ];
+
+      if (m2 > 1 && n2 > 1) {
+        s3Candidates.push({
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [op * (m2 + n2) * p2, v1], [op * (m2 + n2) * q2, v2]])}}{${L}}`,
+          aCoef: c1 + op * (m2 + n2) * p2,
+          bCoef: c2 + op * (m2 + n2) * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `${m2} × ${n2} は ${m2 + n2} ではなく ${m2 * n2} です！`
+        });
+      }
+      if (n2 > 1) {
+        s3Candidates.push({
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [op * m2 * p2, v1], [op * m2 * q2, v2]])}}{${L}}`,
+          aCoef: c1 + op * m2 * p2,
+          bCoef: c2 + op * m2 * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `後ろのカッコには ${m2} × ${n2} = ${k2} を分配します。`
+        });
+      }
+      if (n1 > 1) {
+        s3Candidates.push({
+          latex: `\\frac{${fmtTerms([[m1 * p1, v1], [m1 * q1, v2], [c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: m1 * p1 + c3,
+          bCoef: m1 * q1 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: `前のカッコには ${m1} × ${n1} = ${k1} を分配します。`
+        });
+      }
+
+      s3Candidates.push(
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [c3, v1], [op * q2, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: c2 + op * q2,
+          abCoef: 0,
+          denom: L,
+          reason: `後ろの ${v2} の項にも ${k2} を分配法則で掛けましょう。`
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [q1, v2], [c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: q1 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: `前の ${v2} の項にも ${k1} を掛け忘れています。`
+        },
+        {
+          latex: s3Num,
+          aCoef: A,
+          bCoef: B,
+          abCoef: 0,
+          denom: 1,
+          reason: '式の変形なので、分母の ' + L + ' を勝手に消してはいけません！'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [-c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 - c3,
+          bCoef: c2 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: `後ろの ${v1} の項の符号に注意しましょう。`
+        }
+      );
+
+      const s3Fallbacks = [
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [-c2, v2], [c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: -c2 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: `前のカッコの ${v2} の項の符号が逆です。`
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2 + (c2 > 0 ? 1 : -1), v2], [c3, v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3,
+          bCoef: c2 + c4 + (c2 > 0 ? 1 : -1),
+          abCoef: 0,
+          denom: L,
+          reason: '分配法則のかけ算をもう一度確認しよう。'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, v2], [c3 + (c3 > 0 ? 1 : -1), v1], [c4, v2]])}}{${L}}`,
+          aCoef: c1 + c3 + (c3 > 0 ? 1 : -1),
+          bCoef: c2 + c4,
+          abCoef: 0,
+          denom: L,
+          reason: '分配法則のかけ算をもう一度確認しよう。'
+        }
+      ];
+
+      const step3 = {
+        name: '展開',
+        hint: '分子のカッコを分配法則ではずそう（符号に注意！）',
+        correct: s3Correct,
+        choices: buildVerifiedChoices(s3Correct, s3Candidates, s3Fallbacks)
+      };
+
+      const { g, tailSteps } = buildCombineAndReduceSteps({ A, B, L, c1, c2, c3, c4, v1, v2 });
+
+      return {
+        origLatex,
+        exactTarget,
+        category: label || '分数×カッコの計算' + (g > 1 ? '（約分あり）' : ''),
+        steps: [step1, step2, step3, ...tailSteps]
+      };
+    }
+
+    // Starter Problem 1: Exact Image 2 problem
+    function getStarterProblem1() {
+      return buildProblemFromParams({
+        v1: 'a', v2: 'b',
+        p1: 1, q1: 2, d1: 3,
+        p2: -5, q2: 2, d2: 6,
+        op: 1,
+        label: '分数の加法（約分あり）'
+      });
+    }
+
+    // Starter Problem 2: Exact Image 1 problem with its exact distractors
+    function getStarterProblem2() {
+      return buildProblemFromParams({
+        v1: 'a', v2: 'b',
+        p1: 1, q1: 2, d1: 3,
+        p2: -5, q2: 2, d2: 2,
+        op: 1,
+        label: '分数の加法',
+        customStep1Distractors: [
+          {
+            latex: '\\frac{a + 2b - 5a + 2b}{6}',
+            aCoef: -4, bCoef: 4, abCoef: 0, denom: 6,
+            reason: '分母を 6 に通分したとき、分子にもそれぞれ 2 と 3 を掛ける必要があります。'
+          },
+          {
+            latex: '2(a + 2b) + 3(-5a + 2b)',
+            aCoef: -13, bCoef: 10, abCoef: 0, denom: 1,
+            reason: 'これは「方程式」ではなく「式の計算」なので、分母の 6 を消すことはできません！'
+          },
+          {
+            latex: '\\frac{2a + 4b - 15a + 2b}{6}',
+            aCoef: -13, bCoef: 6, abCoef: 0, denom: 6,
+            reason: '後ろのカッコの +2b にも 3 を掛け忘れています。カッコ全体に掛けましょう。'
+          }
+        ]
+      });
+    }
+
+    function randPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randNonZero(min, max) {
+      let val = 0;
+      while (val === 0) {
+        val = Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+      return val;
+    }
+
+    // Starter Problem 3 & 4: Exact uploaded image (4) & (5)
+    function getStarterFracParen1() {
+      return buildFracParenProblem({
+        v1: 'x', v2: 'y',
+        n1: 1, d1: 3, p1: 1, q1: -2,
+        n2: 1, d2: 6, p2: 1, q2: -4,
+        op: 1,
+        label: '分数×カッコの計算'
+      });
+    }
+
+    function getStarterFracParen2() {
+      return buildFracParenProblem({
+        v1: 'x', v2: 'y',
+        n1: 1, d1: 3, p1: 2, q1: -9,
+        n2: 2, d2: 5, p2: -1, q2: -15,
+        op: 1,
+        label: '分数×カッコの計算'
+      });
+    }
+
+    function generateFracParenProblem(forceReduce = false) {
+      const denoms = [2, 3, 4, 5, 6];
+      const maxTries = 400;
+      for (let attempt = 0; attempt < maxTries; attempt++) {
+        const [v1, v2] = randPick(VAR_PAIRS);
+        const op = Math.random() < 0.6 ? 1 : -1;
+        const d1 = randPick(denoms);
+        let d2;
+        do {
+          d2 = randPick(denoms);
+        } while (d2 === d1);
+
+        const coprimeNumer = (d) => {
+          const cands = [];
+          for (let n = 1; n < d; n++) {
+            if (gcd(n, d) === 1) cands.push(n);
+          }
+          return randPick(cands);
+        };
+
+        const n1 = coprimeNumer(d1);
+        const n2 = coprimeNumer(d2);
+        const p1 = randNonZero(-4, 4);
+        const q1 = randNonZero(-5, 5);
+        const p2 = randNonZero(-4, 4);
+        const q2 = randNonZero(-5, 5);
+
+        const L = lcm(d1, d2);
+        const k1 = (L / d1) * n1;
+        const k2 = (L / d2) * n2;
+        const A = k1 * p1 + op * k2 * p2;
+        const B = k1 * q1 + op * k2 * q2;
+        if (A === 0 || B === 0) continue;
+
+        const g = gcd(gcd(Math.abs(A), Math.abs(B)), L);
+        if (forceReduce && g <= 1) continue;
+
+        return buildFracParenProblem({
+          v1, v2, n1, d1, p1, q1, n2, d2, p2, q2, op,
+          label: '分数×カッコの計算' + (g > 1 ? '（約分あり）' : '')
+        });
+      }
+      if (forceReduce) {
+        return buildFracParenProblem({
+          v1: 'x', v2: 'y',
+          n1: 1, d1: 3, p1: 2, q1: 4,
+          n2: 1, d2: 6, p2: -2, q2: 2,
+          op: 1,
+          label: '分数×カッコの計算（約分あり）'
+        });
+      }
+      return getStarterFracParen1();
+    }
+
+    function buildRootFracProblem(params) {
+      const { r, p1, q1, d1, p2, q2, d2, op, needsSimplify, label } = params;
+      const v1 = `\\sqrt{${r}}`;
+      const v1Text = `√${r}`;
+      const sqrtR = Math.sqrt(r);
+      const opStr = op === 1 ? '+' : '-';
+
+      const L = lcm(d1, d2);
+      const m1 = L / d1;
+      const m2 = L / d2;
+
+      const c1 = m1 * p1;
+      const c2 = m1 * q1;
+      const c3 = op * m2 * p2;
+      const c4 = op * m2 * q2;
+
+      const A = c1 + c3;
+      const B = c2 + c4;
+      const g = gcd(gcd(Math.abs(A), Math.abs(B)), L);
+
+      const trueRealVal = (A * sqrtR + B) / L;
+      const exactTarget = { aCoef: A, bCoef: B, abCoef: 0, denom: L, realVal: trueRealVal };
+
+      const simplifiedExpr = `\\frac{${fmtLin(p1, q1, v1, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2, q2, v1, '')}}{${d2}}`;
+      const origLatex = needsSimplify
+        ? `\\frac{${fmtRawRadicalLin(p1, q1, r)}}{${d1}} ${opStr} \\frac{${fmtRawRadicalLin(p2, q2, r)}}{${d2}}`
+        : simplifiedExpr;
+
+      const steps = [];
+
+      // -----------------------------------------------------------------------
+      // OPTIONAL STEP: ルート簡単化
+      // -----------------------------------------------------------------------
+      if (needsSimplify) {
+        const s0Correct = {
+          latex: simplifiedExpr,
+          realVal: trueRealVal,
+          denom: L
+        };
+
+        const p1Sq = p1 < 0 ? -(p1 * p1) : (p1 * p1);
+        const p2Sq = p2 < 0 ? -(p2 * p2) : (p2 * p2);
+        const p1Off = p1 > 0 ? p1 - 1 : p1 + 1;
+        const p2Off = p2 > 0 ? p2 - 1 : p2 + 1;
+        const rWrong = [2, 3, 5, 6, 7].find(x => x !== r) || 2;
+        const sqrtWrong = Math.sqrt(rWrong);
+
+        const s0Candidates = [
+          {
+            latex: `\\frac{${fmtLin(p1Sq, q1, v1, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2, q2, v1, '')}}{${d2}}`,
+            realVal: (m1 * p1Sq * sqrtR + m1 * q1 + op * m2 * p2 * sqrtR + op * m2 * q2) / L,
+            denom: L,
+            reason: `√${p1 * p1 * r} を簡単にするとき、${p1 * p1} ではなく 2乗になる前の ${Math.abs(p1)} を外に出します！`
+          },
+          {
+            latex: `\\frac{${fmtLin(p1, q1, v1, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2Sq, q2, v1, '')}}{${d2}}`,
+            realVal: (m1 * p1 * sqrtR + m1 * q1 + op * m2 * p2Sq * sqrtR + op * m2 * q2) / L,
+            denom: L,
+            reason: `√${p2 * p2 * r} を簡単にするとき、${p2 * p2} ではなく 2乗になる前の ${Math.abs(p2)} を外に出します！`
+          },
+          {
+            latex: `\\frac{${fmtLin(p1Off || (p1 + 1), q1, v1, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2, q2, v1, '')}}{${d2}}`,
+            realVal: (m1 * (p1Off || (p1 + 1)) * sqrtR + m1 * q1 + op * m2 * p2 * sqrtR + op * m2 * q2) / L,
+            denom: L,
+            reason: `√${p1 * p1 * r} = ${fmtFirstTerm(p1, v1Text)} になります。外に出る数を確認しよう。`
+          },
+          {
+            latex: `\\frac{${fmtLin(p1, q1, `\\sqrt{${rWrong}}`, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2, q2, `\\sqrt{${rWrong}}`, '')}}{${d2}}`,
+            realVal: (A * sqrtWrong + B) / L,
+            denom: L,
+            reason: `ルートの中に残る数は ${rWrong} ではなく ${r} になります。`
+          },
+          {
+            latex: `\\frac{${fmtLin(p1, q1, v1, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2, -q2, v1, '')}}{${d2}}`,
+            realVal: (m1 * p1 * sqrtR + m1 * q1 + op * m2 * (p2 * sqrtR - q2)) / L,
+            denom: L,
+            reason: '分子の整数の符号が変わってしまっています。'
+          },
+          {
+            latex: `${fmtLin(p1, q1, v1, '')} ${op === 1 ? fmtNextTerm(p2, v1) : fmtNextTerm(-p2, v1)} ${fmtNextTerm(op * q2, '')}`,
+            realVal: (p1 + op * p2) * sqrtR + (q1 + op * q2),
+            denom: 1,
+            reason: '式の計算なので、分母を勝手に消すことはできません！'
+          }
+        ];
+
+        const s0Fallbacks = [
+          {
+            latex: `\\frac{${fmtLin(p1, q1, v1, '')}}{${d2}} ${opStr} \\frac{${fmtLin(p2, q2, v1, '')}}{${d1}}`,
+            realVal: (m2 * p1 * sqrtR + m2 * q1 + op * m1 * p2 * sqrtR + op * m1 * q2) / L,
+            denom: L,
+            reason: '前と後ろの分母が入れ替わっています。'
+          },
+          {
+            latex: `\\frac{${fmtLin(p1, q1, v1, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2Off || (p2 + 1), q2, v1, '')}}{${d2}}`,
+            realVal: (m1 * p1 * sqrtR + m1 * q1 + op * m2 * (p2Off || (p2 + 1)) * sqrtR + op * m2 * q2) / L,
+            denom: L,
+            reason: `√${p2 * p2 * r} = ${fmtFirstTerm(p2, v1Text)} になります。`
+          },
+          {
+            latex: `\\frac{${fmtLin(p1, -q1, v1, '')}}{${d1}} ${opStr} \\frac{${fmtLin(p2, q2, v1, '')}}{${d2}}`,
+            realVal: (m1 * (p1 * sqrtR - q1) + op * m2 * (p2 * sqrtR + q2)) / L,
+            denom: L,
+            reason: '前の分子の符号が変わってしまっています。'
+          }
+        ];
+
+        steps.push({
+          name: 'ルート簡単化',
+          hint: 'まず √ の中を小さくして a√b の形に直そう',
+          correct: s0Correct,
+          choices: buildVerifiedChoices(s0Correct, s0Candidates, s0Fallbacks)
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // STEP: 通分
+      // -----------------------------------------------------------------------
+      const s1Num = `${fmtScaledParen(m1, p1, q1, v1, '', true, '+')} ${fmtScaledParen(m2, p2, q2, v1, '', false, opStr)}`;
+      const s1Correct = {
+        latex: `\\frac{${s1Num}}{${L}}`,
+        realVal: trueRealVal,
+        denom: L
+      };
+
+      const s1Candidates = [
+        {
+          latex: `\\frac{${fmtLin(p1, q1, v1, '')} ${fmtNextTerm(op * p2, v1)} ${fmtNextTerm(op * q2, '')}}{${L}}`,
+          realVal: ((p1 + op * p2) * sqrtR + (q1 + op * q2)) / L,
+          denom: L,
+          reason: `分母を ${L} に通分したとき、分子にもそれぞれ同じ数を掛ける必要があります。`
+        },
+        {
+          latex: s1Num,
+          realVal: A * sqrtR + B,
+          denom: 1,
+          reason: 'これは「方程式」ではなく「式の計算」なので、分母を消すことはできません！'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, ''], [c3, v1], [op * q2, '']])}}{${L}}`,
+          realVal: ((c1 + c3) * sqrtR + (c2 + op * q2)) / L,
+          denom: L,
+          reason: `後ろのカッコの整数部分にも ${m2} を掛け忘れています。`
+        },
+        {
+          latex: `\\frac{${s1Num}}{${d1 + d2}}`,
+          realVal: (A * sqrtR + B) / (d1 + d2),
+          denom: d1 + d2,
+          reason: `分母どうしを足す（${d1} + ${d2} = ${d1 + d2}）のではなく、最小公倍数の ${L} に通分します。`
+        },
+        {
+          latex: `\\frac{${fmtScaledParen(m2, p1, q1, v1, '', true, '+')} ${fmtScaledParen(m1, p2, q2, v1, '', false, opStr)}}{${L}}`,
+          realVal: ((m2 * p1 + op * m1 * p2) * sqrtR + (m2 * q1 + op * m1 * q2)) / L,
+          denom: L,
+          reason: `掛ける数が逆です。分母が ${L} になるように正しい数を分子に掛けましょう。`
+        }
+      ];
+
+      if (op === -1) {
+        s1Candidates.push({
+          latex: `\\frac{${fmtScaledParen(m1, p1, q1, v1, '', true, '+')} ${fmtNextTerm(-m2 * p2, v1)} ${fmtNextTerm(q2, '')}}{${L}}`,
+          realVal: ((c1 - m2 * p2) * sqrtR + (c2 + q2)) / L,
+          denom: L,
+          reason: 'ひき算の分子は全体にマイナスが掛かるため、必ずカッコをつけてまとめます。'
+        });
+      }
+
+      const s1Fallbacks = [
+        {
+          latex: `\\frac{${fmtScaledParen(d1, p1, q1, v1, '', true, '+')} ${fmtScaledParen(d2, p2, q2, v1, '', false, opStr)}}{${L}}`,
+          realVal: ((d1 * p1 + op * d2 * p2) * sqrtR + (d1 * q1 + op * d2 * q2)) / L,
+          denom: L,
+          reason: `元の分母ではなく、${L} ÷ 分母 の数を分子に掛けます。`
+        },
+        {
+          latex: `\\frac{${fmtScaledParen(m1 + 1, p1, q1, v1, '', true, '+')} ${fmtScaledParen(m2, p2, q2, v1, '', false, opStr)}}{${L}}`,
+          realVal: (((m1 + 1) * p1 + op * m2 * p2) * sqrtR + ((m1 + 1) * q1 + op * m2 * q2)) / L,
+          denom: L,
+          reason: '通分するときに分子へ掛ける数がずれています。'
+        },
+        {
+          latex: `\\frac{${fmtScaledParen(m1, p1, q1, v1, '', true, '+')} ${fmtScaledParen(m2 + 1, p2, q2, v1, '', false, opStr)}}{${L}}`,
+          realVal: ((m1 * p1 + op * (m2 + 1) * p2) * sqrtR + (m1 * q1 + op * (m2 + 1) * q2)) / L,
+          denom: L,
+          reason: '通分するときに分子へ掛ける数がずれています。'
+        }
+      ];
+
+      steps.push({
+        name: '通分',
+        hint: `分母を ${L} に通分して、1つの分数にまとめよう`,
+        correct: s1Correct,
+        choices: buildVerifiedChoices(s1Correct, s1Candidates, s1Fallbacks)
+      });
+
+      // -----------------------------------------------------------------------
+      // STEP: 展開
+      // -----------------------------------------------------------------------
+      const s2Num = fmtTerms([[c1, v1], [c2, ''], [c3, v1], [c4, '']]);
+      const s2Correct = {
+        latex: `\\frac{${s2Num}}{${L}}`,
+        realVal: trueRealVal,
+        denom: L
+      };
+
+      const s2Candidates = [
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, ''], [c3, v1], [-c4, '']])}}{${L}}`,
+          realVal: ((c1 + c3) * sqrtR + (c2 - c4)) / L,
+          denom: L,
+          reason: op === -1
+            ? 'カッコの前のマイナスを後ろの項にも掛け忘れています（符号ミス）！'
+            : '後ろの整数部分の符号が逆になっています。'
+        }
+      ];
+
+      if (m2 > 1) {
+        s2Candidates.push({
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, ''], [op * p2, `\\sqrt{${m2 * r}}`], [c4, '']])}}{${L}}`,
+          realVal: (c1 * sqrtR + c2 + op * p2 * Math.sqrt(m2 * r) + c4) / L,
+          denom: L,
+          reason: `整数の ${m2} をルートの中身（${r}）に掛けてはいけません！外側の係数に掛けます。`
+        });
+      }
+      if (m1 > 1) {
+        s2Candidates.push({
+          latex: `\\frac{${fmtTerms([[p1, `\\sqrt{${m1 * r}}`], [c2, ''], [c3, v1], [c4, '']])}}{${L}}`,
+          realVal: (p1 * Math.sqrt(m1 * r) + c2 + c3 * sqrtR + c4) / L,
+          denom: L,
+          reason: `整数の ${m1} をルートの中身（${r}）に掛けてはいけません！外側の係数に掛けます。`
+        });
+      }
+
+      s2Candidates.push(
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, ''], [c3, v1], [op * q2, '']])}}{${L}}`,
+          realVal: ((c1 + c3) * sqrtR + (c2 + op * q2)) / L,
+          denom: L,
+          reason: `後ろのカッコの整数部分にも ${m2} を分配法則で掛けましょう。`
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [q1, ''], [c3, v1], [c4, '']])}}{${L}}`,
+          realVal: ((c1 + c3) * sqrtR + (q1 + c4)) / L,
+          denom: L,
+          reason: `前のカッコの整数部分にも ${m1} を掛け忘れています。`
+        },
+        {
+          latex: s2Num,
+          realVal: A * sqrtR + B,
+          denom: 1,
+          reason: '式の変形なので、分母の ' + L + ' を勝手に消してはいけません！'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, ''], [-c3, v1], [c4, '']])}}{${L}}`,
+          realVal: ((c1 - c3) * sqrtR + (c2 + c4)) / L,
+          denom: L,
+          reason: `後ろの ${v1Text} の項の符号に注意しましょう。`
+        }
+      );
+
+      const s2Fallbacks = [
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [-c2, ''], [c3, v1], [c4, '']])}}{${L}}`,
+          realVal: ((c1 + c3) * sqrtR + (-c2 + c4)) / L,
+          denom: L,
+          reason: '前のカッコの整数部分の符号が逆です。'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2 + (c2 > 0 ? 1 : -1), ''], [c3, v1], [c4, '']])}}{${L}}`,
+          realVal: ((c1 + c3) * sqrtR + (c2 + c4 + (c2 > 0 ? 1 : -1))) / L,
+          denom: L,
+          reason: '分配法則のかけ算をもう一度確認しよう。'
+        },
+        {
+          latex: `\\frac{${fmtTerms([[c1, v1], [c2, ''], [c3 + (c3 > 0 ? 1 : -1), v1], [c4, '']])}}{${L}}`,
+          realVal: ((c1 + c3 + (c3 > 0 ? 1 : -1)) * sqrtR + (c2 + c4)) / L,
+          denom: L,
+          reason: '分配法則のかけ算をもう一度確認しよう。'
+        }
+      ];
+
+      steps.push({
+        name: '展開',
+        hint: '分子のカッコを分配法則ではずそう（符号とルート外し忘れに注意！）',
+        correct: s2Correct,
+        choices: buildVerifiedChoices(s2Correct, s2Candidates, s2Fallbacks)
+      });
+
+      // -----------------------------------------------------------------------
+      // STEP: まとめる (Combine like radical terms & integer terms)
+      // -----------------------------------------------------------------------
+      const s3Num = fmtLin(A, B, v1, '');
+      const s3Correct = {
+        latex: `\\frac{${s3Num}}{${L}}`,
+        realVal: trueRealVal,
+        denom: L
+      };
+
+      const s3Candidates = [];
+      if (A + B !== 0) {
+        s3Candidates.push({
+          latex: `\\frac{${fmtFirstTerm(A + B, v1)}}{${L}}`,
+          realVal: ((A + B) * sqrtR) / L,
+          denom: L,
+          reason: `ルートのついた項（${v1Text}）と整数は種類が違うので、1つにまとめることはできません！`
+        });
+      }
+
+      s3Candidates.push(
+        {
+          latex: `\\frac{${fmtLin(A, c2 - c4, v1, '')}}{${L}}`,
+          realVal: (A * sqrtR + (c2 - c4)) / L,
+          denom: L,
+          reason: `整数部分の計算（${c2} ${fmtNextTerm(c4, '')}）の符号を見直そう。`
+        },
+        {
+          latex: `\\frac{${fmtLin(c1 - c3, B, v1, '')}}{${L}}`,
+          realVal: ((c1 - c3) * sqrtR + B) / L,
+          denom: L,
+          reason: `${v1Text} の計算（${fmtFirstTerm(c1, v1Text)} ${fmtNextTerm(c3, v1Text)}）を見直そう。`
+        },
+        {
+          latex: `\\frac{${fmtLin(-A, B, v1, '')}}{${L}}`,
+          realVal: (-A * sqrtR + B) / L,
+          denom: L,
+          reason: `${v1Text} の係数の符号（プラス・マイナス）が逆になっています。`
+        },
+        {
+          latex: `\\frac{${fmtLin(A, -B, v1, '')}}{${L}}`,
+          realVal: (A * sqrtR - B) / L,
+          denom: L,
+          reason: '整数の符号（プラス・マイナス）が逆になっています。'
+        },
+        {
+          latex: s3Num,
+          realVal: A * sqrtR + B,
+          denom: 1,
+          reason: '分母が抜けています！式の計算では分母は残ります。'
+        }
+      );
+
+      const s3Fallbacks = [
+        {
+          latex: `\\frac{${fmtLin(A + 1, B, v1, '')}}{${L}}`,
+          realVal: ((A + 1) * sqrtR + B) / L,
+          denom: L,
+          reason: `${v1Text} の係数の計算を確認しよう。`
+        },
+        {
+          latex: `\\frac{${fmtLin(A, B + 1, v1, '')}}{${L}}`,
+          realVal: (A * sqrtR + B + 1) / L,
+          denom: L,
+          reason: '整数部分の計算を確認しよう。'
+        },
+        {
+          latex: `\\frac{${fmtLin(A - 1, B, v1, '')}}{${L}}`,
+          realVal: ((A - 1) * sqrtR + B) / L,
+          denom: L,
+          reason: `${v1Text} の係数の計算を確認しよう。`
+        }
+      ];
+
+      steps.push({
+        name: 'まとめる',
+        hint: `分子の ${v1Text} どうしと整数どうしをそれぞれまとめよう`,
+        correct: s3Correct,
+        choices: buildVerifiedChoices(s3Correct, s3Candidates, s3Fallbacks)
+      });
+
+      // -----------------------------------------------------------------------
+      // OPTIONAL STEP: 約分 (When gcd(|A|, |B|, L) > 1)
+      // -----------------------------------------------------------------------
+      if (g > 1) {
+        const A2 = A / g;
+        const B2 = B / g;
+        const L2 = L / g;
+
+        const s4Correct = {
+          latex: fmtFracOrExpr(fmtLin(A2, B2, v1, ''), L2),
+          realVal: trueRealVal,
+          denom: L2
+        };
+
+        const s4Candidates = [
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, B, v1, ''), L2),
+            realVal: (A2 * sqrtR + B) / L2,
+            denom: L2,
+            reason: `分子の ${v1Text} だけ約分して、整数部分（${B}）を約分し忘れています！`
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A, B2, v1, ''), L2),
+            realVal: (A * sqrtR + B2) / L2,
+            denom: L2,
+            reason: `分子の整数だけ約分して、${v1Text} の係数を約分し忘れています！`
+          },
+          {
+            latex: `\\frac{${fmtLin(A2, B2, v1, '')}}{${L}}`,
+            realVal: (A2 * sqrtR + B2) / L,
+            denom: L,
+            reason: '分子だけ割って、分母を約分し忘れています。'
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A, B, v1, ''), L2),
+            realVal: (A * sqrtR + B) / L2,
+            denom: L2,
+            reason: '分母だけ割って、分子を約分し忘れています。'
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(-A2, B2, v1, ''), L2),
+            realVal: (-A2 * sqrtR + B2) / L2,
+            denom: L2,
+            reason: `約分の前後で ${v1Text} の符号は変わりません。`
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, -B2, v1, ''), L2),
+            realVal: (A2 * sqrtR - B2) / L2,
+            denom: L2,
+            reason: '約分の前後で整数の符号は変わりません。'
+          }
+        ];
+
+        const rg = gcd(r, g);
+        if (rg > 1 && r / rg > 1) {
+          const rIn = r / rg;
+          s4Candidates.unshift({
+            latex: fmtFracOrExpr(fmtLin(A2, B2, `\\sqrt{${rIn}}`, ''), L2),
+            realVal: (A2 * Math.sqrt(rIn) + B2) / L2,
+            denom: L2,
+            reason: '約分で割るのはルートの外側の数と整数だけです。ルートの中身は割りません！'
+          });
+        }
+
+        const s4Fallbacks = [
+          {
+            latex: fmtFracOrExpr(fmtLin(A2 + 1, B2, v1, ''), L2),
+            realVal: ((A2 + 1) * sqrtR + B2) / L2,
+            denom: L2,
+            reason: `分子のすべての項と分母を ${g} で割って約分しよう。`
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, B2 + 1, v1, ''), L2),
+            realVal: (A2 * sqrtR + B2 + 1) / L2,
+            denom: L2,
+            reason: `分子のすべての項と分母を ${g} で割って約分しよう。`
+          },
+          {
+            latex: fmtFracOrExpr(fmtLin(A2, B2, v1, ''), L2 + 1),
+            realVal: (A2 * sqrtR + B2) / (L2 + 1),
+            denom: L2 + 1,
+            reason: `分母を ${g} で割ると ${L2} になります。`
+          }
+        ];
+
+        steps.push({
+          name: '約分',
+          hint: `分子のすべての項（ルート外と整数）と分母を ${g} で約分して仕上げよう`,
+          correct: s4Correct,
+          choices: buildVerifiedChoices(s4Correct, s4Candidates, s4Fallbacks)
+        });
+      }
+
+      return {
+        origLatex,
+        exactTarget,
+        category: label || '平方根の分数計算' + (g > 1 ? '（約分あり）' : ''),
+        steps
+      };
+    }
+
+    // Curated Starter Root Problems (matching uploaded images + reducible root example)
+    function getStarterRoot1() {
+      return buildRootFracProblem({
+        r: 6, p1: 3, q1: -3, d1: 2, p2: 2, q2: 1, d2: 3, op: -1, needsSimplify: true,
+        label: '平方根の分数計算（簡単化あり）'
+      });
+    }
+
+    function getStarterRoot2() {
+      return buildRootFracProblem({
+        r: 3, p1: 2, q1: 2, d1: 3, p2: 3, q2: 1, d2: 4, op: -1, needsSimplify: false,
+        label: '平方根の分数計算'
+      });
+    }
+
+    function getStarterRoot3() {
+      return buildRootFracProblem({
+        r: 2, p1: 3, q1: 2, d1: 3, p2: 2, q2: -2, d2: 6, op: -1, needsSimplify: true,
+        label: '平方根の分数計算（約分あり）'
+      });
+    }
+
+    function generateRootFracProblem(forceReduce = false) {
+      const radicands = [2, 3, 5, 6, 7];
+      const denoms = [2, 3, 4, 5, 6];
+      const wantReduce = forceReduce || Math.random() < 0.5;
+      const maxTries = 350;
+
+      for (let attempt = 0; attempt < maxTries; attempt++) {
+        const r = randPick(radicands);
+        const op = Math.random() < 0.6 ? -1 : 1;
+        const needsSimplify = Math.random() < 0.5;
+
+        const d1 = randPick(denoms);
+        let d2;
+        do {
+          d2 = randPick(denoms);
+        } while (d2 === d1);
+
+        let p1, p2;
+        if (needsSimplify) {
+          const validP = [];
+          for (let p = 2; p <= 6; p++) {
+            if (p * p * r <= 98) validP.push(p);
+          }
+          p1 = randPick(validP) * (Math.random() < 0.25 ? -1 : 1);
+          p2 = randPick(validP);
+        } else {
+          p1 = randNonZero(-4, 4);
+          p2 = randNonZero(-4, 4);
+        }
+
+        const q1 = randNonZero(-5, 5);
+        const q2 = randNonZero(-5, 5);
+
+        const L = lcm(d1, d2);
+        const m1 = L / d1;
+        const m2 = L / d2;
+        const A = m1 * p1 + op * m2 * p2;
+        const B = m1 * q1 + op * m2 * q2;
+
+        if (A === 0 || B === 0) continue;
+
+        const g = gcd(gcd(Math.abs(A), Math.abs(B)), L);
+        if (forceReduce && g <= 1) continue;
+        if (wantReduce && g <= 1 && attempt < maxTries - 50) continue;
+
+        const label = '平方根の分数計算' + (g > 1 ? '（約分あり）' : (needsSimplify ? '（簡単化あり）' : ''));
+        return buildRootFracProblem({ r, p1, q1, d1, p2, q2, d2, op, needsSimplify, label });
+      }
+
+      return getStarterRoot3();
+    }
+
+    let intFracOrderBag = [];
+    function nextIntFracOrder() {
+      if (intFracOrderBag.length === 0) {
+        intFracOrderBag = shuffleArray([true, false]);
+      }
+      return intFracOrderBag.pop();
+    }
+
+    function generateProceduralProblem(selection) {
+      const modes = selection instanceof Set
+        ? selection
+        : new Set(Array.isArray(selection) ? selection : [selection || 'all']);
+
+      let mode = 'all';
+      let forceReduce = false;
+
+      if (modes.has('all') || modes.size === 0) {
+        const r = Math.random();
+        if (r < 0.25) return generateRootFracProblem(false);
+        if (r < 0.50) return generateFracParenProblem(false);
+        if (r < 0.65) mode = 'int_frac';
+      } else {
+        forceReduce = modes.has('reduce');
+        const baseModes = [...modes].filter(m => m !== 'reduce');
+        if (baseModes.length === 0) {
+          // Only 'reduce' selected
+          if (Math.random() < 0.3) return generateRootFracProblem(true);
+          mode = 'reduce';
+        } else {
+          const chosen = randPick(baseModes);
+          if (chosen === 'root_frac') return generateRootFracProblem(forceReduce);
+          if (chosen === 'frac_paren') return generateFracParenProblem(forceReduce);
+          mode = chosen;
+        }
+      }
+
+      const intFirst = mode === 'int_frac' ? nextIntFracOrder() : true;
+      const wantReduce = forceReduce || mode === 'reduce' || (mode !== 'int_frac' && Math.random() < 0.45);
+      const maxTries = 350;
+
+      for (let attempt = 0; attempt < maxTries; attempt++) {
+        const [v1, v2] = randPick(VAR_PAIRS);
+        let op;
+        if (mode === 'add' || (mode === 'int_frac' && !intFirst)) op = 1;
+        else if (mode === 'sub') op = -1;
+        else op = Math.random() < 0.5 ? 1 : -1;
+
+        let d1, d2;
+        if (mode === 'int_frac') {
+          if (intFirst) {
+            d1 = 1;
+            d2 = randPick([2, 3, 4, 5, 6]);
+          } else {
+            d1 = randPick([2, 3, 4, 5, 6]);
+            d2 = 1;
+          }
+        } else {
+          const denoms = [2, 3, 4, 5, 6];
+          d1 = randPick(denoms);
+          do {
+            d2 = randPick(denoms);
+          } while (d2 === d1);
+        }
+
+        const p1 = randNonZero(-4, 4);
+        const q1 = randNonZero(-4, 4);
+        const p2 = randNonZero(-5, 5);
+        const q2 = randNonZero(-5, 5);
+
+        const L = lcm(d1, d2);
+        const m1 = L / d1;
+        const m2 = L / d2;
+        const A = m1 * p1 + op * m2 * p2;
+        const B = m1 * q1 + op * m2 * q2;
+
+        if (A === 0 || B === 0) continue;
+
+        const g = gcd(gcd(Math.abs(A), Math.abs(B)), L);
+        if ((forceReduce || mode === 'reduce') && g <= 1) continue;
+        if (wantReduce && g <= 1 && attempt < maxTries - 50) continue;
+
+        let label = '';
+        if (mode === 'int_frac') {
+          label = '整数と分数の計算' + (g > 1 ? '（約分あり）' : '');
+        } else {
+          label = (op === 1 ? '分数の加法' : '分数の減法') + (g > 1 ? '（約分あり）' : '');
+        }
+
+        return buildProblemFromParams({ v1, v2, p1, q1, d1, p2, q2, d2, op, label });
+      }
+
+      // Mode-appropriate guaranteed fallback
+      if (mode === 'sub') {
+        return buildProblemFromParams({ v1: 'a', v2: 'b', p1: 1, q1: 2, d1: 3, p2: 5, q2: -2, d2: 6, op: -1, label: '分数の減法（約分あり）' });
+      }
+      if (mode === 'int_frac') {
+        return buildProblemFromParams({ v1: 'x', v2: 'y', p1: 2, q1: 2, d1: 1, p2: 2, q2: 4, d2: 4, op: 1, label: '整数と分数の計算（約分あり）' });
+      }
+      return getStarterProblem1();
+    }
+
+    // =========================================================================
+    // 3. Web Audio Synthesizer
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', startOffset = 0, gainVal = 0.08) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === 'step') {
+        playTone(659.25, 0.11, 'sine', 0, 0.08);
+        playTone(880, 0.16, 'sine', 0.06, 0.08);
+      } else if (kind === 'clear') {
+        playTone(523.25, 0.12, 'triangle', 0, 0.09);
+        playTone(659.25, 0.12, 'triangle', 0.07, 0.09);
+        playTone(783.99, 0.14, 'triangle', 0.14, 0.09);
+        playTone(1046.5, 0.28, 'sine', 0.21, 0.1);
+      } else if (kind === 'wrong') {
+        playTone(196, 0.14, 'sawtooth', 0, 0.05);
+        playTone(164.81, 0.2, 'sawtooth', 0.08, 0.05);
+      }
+    }
+
+    // =========================================================================
+    // 4. App State & UI Rendering
+    // =========================================================================
+    let selectedModes = new Set(['all']);
+    let problemIndex = 0;
+    let currentProblem = null;
+    let currentStepIdx = 0;
+    let stepLocked = false;
+    let problemCompleted = false;
+    let hadMistakeOnProblem = false;
+    let wrongIndicesForStep = new Set();
+
+    const VALID_TARGET_STREAKS = [3, 4, 5, 6, 8, 10, 12, 16, 20];
+    let targetStreak = 8;
+    let stats = { streak: 0, cleared: 0 };
+    let streakProblems = [];
+    let passedProblems = [];
+    let autoAdvance = true;
+    let stepTimer = null;
+    let autoNextTimer = null;
+
+    function clearTimers() {
+      if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
+      if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+    }
+
+    function renderKaTeX(tex, elem) {
+      try {
+        katex.render(`\\displaystyle ${tex}`, elem, {
+          throwOnError: false,
+          displayMode: false
+        });
+      } catch (e) {
+        elem.textContent = tex;
+      }
+    }
+
+    function fitEquation() {
+      const viewport = document.getElementById('eqViewport');
+      const wrap = document.getElementById('eqScaleWrap');
+      if (!viewport || !wrap) return;
+
+      wrap.style.transform = 'scale(1)';
+      const vw = viewport.clientWidth - 16;
+      const vh = viewport.clientHeight - 16;
+      const cw = wrap.scrollWidth;
+      const ch = wrap.scrollHeight;
+
+      if (cw > 0 && ch > 0 && vw > 0 && vh > 0) {
+        const scale = Math.min(1, vw / cw, vh / ch);
+        wrap.style.transform = `scale(${scale.toFixed(3)})`;
+      }
+    }
+
+    function fitChoiceMath() {
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`choice-${i}`);
+        if (!btn) continue;
+        const inner = btn.querySelector('.choice-math-inner');
+        const box = inner ? inner.parentElement : null;
+        if (!inner || !box) continue;
+
+        inner.style.transform = 'scale(1)';
+        const bw = box.clientWidth - 6;
+        const bh = btn.clientHeight - 10;
+        const iw = inner.scrollWidth;
+        const ih = inner.scrollHeight;
+
+        if (iw > 0 && ih > 0 && bw > 0 && bh > 0) {
+          const scale = Math.min(1, bw / iw, bh / ih);
+          inner.style.transform = `scale(${scale.toFixed(3)})`;
+        }
+      }
+    }
+
+    function renderStepPills() {
+      const container = document.getElementById('stepPills');
+      container.innerHTML = '';
+
+      currentProblem.steps.forEach((st, idx) => {
+        if (idx > 0) {
+          const arrow = document.createElement('i');
+          arrow.className = 'fa-solid fa-chevron-right text-[9px] text-slate-400';
+          container.appendChild(arrow);
+        }
+        const pill = document.createElement('span');
+        const isDone = problemCompleted || idx < currentStepIdx;
+        const isCurrent = !problemCompleted && idx === currentStepIdx;
+
+        if (isDone) {
+          pill.className = 'px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800';
+          pill.innerHTML = `<i class="fa-solid fa-check mr-1 text-[9px]"></i>${st.name}`;
+        } else if (isCurrent) {
+          pill.className = 'px-2 py-0.5 rounded-full bg-indigo-600 text-white shadow-xs';
+          pill.textContent = st.name;
+        } else {
+          pill.className = 'px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700';
+          pill.textContent = st.name;
+        }
+        container.appendChild(pill);
+      });
+    }
+
+    function renderEquationGrid(justInsertedRowIdx = -1) {
+      const wrap = document.getElementById('eqScaleWrap');
+      wrap.innerHTML = '';
+
+      const totalSteps = currentProblem.steps.length;
+      // Number of rows currently visible:
+      // During step k (0-indexed), rows 0..k are visible (rows 0..k-1 have answers, row k has either active slot or just-inserted answer)
+      const visibleRows = problemCompleted
+        ? totalSteps
+        : Math.min(totalSteps, currentStepIdx + 1);
+
+      for (let r = 0; r < visibleRows; r++) {
+        // Col 1: Original expression only on row 0
+        const colLeft = document.createElement('div');
+        colLeft.className = 'eq-col-left';
+        if (r === 0) {
+          renderKaTeX(currentProblem.origLatex, colLeft);
+        }
+        wrap.appendChild(colLeft);
+
+        // Col 2: Vertically aligned '='
+        const colEq = document.createElement('div');
+        colEq.className = 'eq-col-eq text-slate-700 dark:text-slate-300';
+        colEq.textContent = '=';
+        wrap.appendChild(colEq);
+
+        // Col 3: Completed expression OR active target slot
+        const colRight = document.createElement('div');
+        colRight.className = 'eq-col-right';
+
+        const isFilled = problemCompleted || r < currentStepIdx || (justInsertedRowIdx === r);
+        if (isFilled) {
+          const exprSpan = document.createElement('span');
+          exprSpan.className = 'inline-block px-2 py-0.5 rounded-lg';
+          if (justInsertedRowIdx === r) {
+            exprSpan.classList.add('animate-write');
+          }
+          if (problemCompleted && r === totalSteps - 1) {
+            exprSpan.classList.add('bg-emerald-50', 'dark:bg-emerald-950/50', 'ring-2', 'ring-emerald-400/70', 'dark:ring-emerald-500/60', 'text-emerald-900', 'dark:text-emerald-100');
+          }
+          renderKaTeX(currentProblem.steps[r].correct.latex, exprSpan);
+          colRight.appendChild(exprSpan);
+        } else {
+          const slot = document.createElement('div');
+          slot.className = 'eq-slot';
+          slot.innerHTML = `<i class="fa-regular fa-hand-pointer mr-1.5"></i>右の4択から選択`;
+          colRight.appendChild(slot);
+        }
+        wrap.appendChild(colRight);
+      }
+
+      requestAnimationFrame(() => fitEquation());
+    }
+
+    function setFeedback(state, title, sub) {
+      const strip = document.getElementById('feedbackStrip');
+      const badge = document.getElementById('feedbackBadge');
+      const titleEl = document.getElementById('feedbackTitle');
+      const subEl = document.getElementById('feedbackSub');
+      const nextBtn = document.getElementById('nextBtn');
+      const progWrap = document.getElementById('autoProgressWrap');
+      const progBar = document.getElementById('autoProgressBar');
+
+      titleEl.textContent = title;
+      subEl.textContent = sub;
+
+      progWrap.classList.add('hidden');
+      progBar.classList.remove('auto-progress-bar');
+
+      if (state === 'waiting') {
+        strip.className = 'h-14 shrink-0 mt-2 px-4 rounded-xl border flex items-center justify-between gap-3 relative overflow-hidden transition-colors duration-150 bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-900/60 text-indigo-950 dark:text-indigo-100';
+        badge.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 bg-indigo-600 text-white';
+        badge.innerHTML = '<i class="fa-solid fa-pen"></i>';
+        nextBtn.classList.add('hidden');
+        nextBtn.classList.remove('flex');
+      } else if (state === 'wrong') {
+        strip.className = 'h-14 shrink-0 mt-2 px-4 rounded-xl border flex items-center justify-between gap-3 relative overflow-hidden transition-colors duration-150 bg-rose-50 dark:bg-rose-950/45 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-100';
+        badge.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 bg-rose-500 text-white';
+        badge.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        nextBtn.classList.add('hidden');
+        nextBtn.classList.remove('flex');
+      } else if (state === 'complete') {
+        strip.className = 'h-14 shrink-0 mt-2 px-4 rounded-xl border flex items-center justify-between gap-3 relative overflow-hidden transition-colors duration-150 bg-emerald-50 dark:bg-emerald-950/45 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100';
+        badge.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 bg-emerald-500 text-white';
+        badge.innerHTML = '<i class="fa-solid fa-check"></i>';
+        nextBtn.classList.remove('hidden');
+        nextBtn.classList.add('flex');
+
+        if (autoAdvance) {
+          progWrap.classList.remove('hidden');
+          // Restart animation cleanly
+          void progBar.offsetWidth;
+          progBar.classList.add('auto-progress-bar');
+        }
+      }
+    }
+
+    function renderChoices() {
+      const step = currentProblem.steps[currentStepIdx];
+      document.getElementById('rightStepLabel').textContent =
+        `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（${step.name}）`;
+
+      step.choices.forEach((choice, idx) => {
+        const btn = document.getElementById(`choice-${idx}`);
+        const numBadge = btn.querySelector('.choice-num');
+        const mathInner = btn.querySelector('.choice-math-inner');
+        const mark = btn.querySelector('.choice-mark');
+
+        btn.disabled = false;
+        btn.className = 'choice-btn group flex-1 min-h-0 w-full rounded-2xl border-2 px-3 py-1.5 flex items-center gap-2.5 transition-all duration-150 cursor-pointer relative overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 hover:shadow-md active:scale-[0.99]';
+        numBadge.className = 'choice-num w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shrink-0 transition-colors border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 group-hover:border-indigo-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400';
+        mark.className = 'choice-mark w-5 text-center text-sm font-black shrink-0';
+        mark.textContent = '';
+
+        let choiceTex = '';
+        if (currentStepIdx === 0) {
+          choiceTex = `${currentProblem.origLatex} = ${choice.latex}`;
+        } else {
+          const prevLatex = currentProblem.steps[currentStepIdx - 1].correct.latex;
+          choiceTex = `\\begin{aligned} &= {\\displaystyle ${prevLatex}} \\\\[4pt] &= {\\displaystyle ${choice.latex}} \\end{aligned}`;
+        }
+        renderKaTeX(choiceTex, mathInner);
+      });
+
+      requestAnimationFrame(() => fitChoiceMath());
+    }
+
+    function loadProblem(problem) {
+      clearTimers();
+      currentProblem = problem;
+      currentStepIdx = 0;
+      stepLocked = false;
+      problemCompleted = false;
+      hadMistakeOnProblem = false;
+      wrongIndicesForStep.clear();
+
+      document.getElementById('problemNumBadge').textContent = `第 ${problemIndex} 問`;
+      document.getElementById('categoryBadge').textContent = currentProblem.category;
+
+      const step = currentProblem.steps[0];
+      renderStepPills();
+      renderEquationGrid();
+      renderChoices();
+      setFeedback('waiting', `Step 1 / ${currentProblem.steps.length}（${step.name}）`, step.hint);
+    }
+
+    function nextProblem() {
+      clearTimers();
+      problemIndex++;
+      let prob;
+      const isOnlyAll = selectedModes.has('all') && selectedModes.size === 1;
+      const isOnlyRoot = selectedModes.has('root_frac') && selectedModes.size === 1;
+      const isOnlyFracParen = selectedModes.has('frac_paren') && selectedModes.size === 1;
+
+      if (isOnlyRoot && problemIndex === 1) {
+        prob = getStarterRoot1();
+      } else if (isOnlyRoot && problemIndex === 2) {
+        prob = getStarterRoot2();
+      } else if (isOnlyRoot && problemIndex === 3) {
+        prob = getStarterRoot3();
+      } else if (isOnlyFracParen && problemIndex === 1) {
+        prob = getStarterFracParen1();
+      } else if (isOnlyFracParen && problemIndex === 2) {
+        prob = getStarterFracParen2();
+      } else if (isOnlyAll && problemIndex === 1) {
+        prob = getStarterProblem1();
+      } else if (isOnlyAll && problemIndex === 2) {
+        prob = getStarterProblem2();
+      } else if (isOnlyAll && problemIndex === 3) {
+        prob = getStarterFracParen1();
+      } else if (isOnlyAll && problemIndex === 4) {
+        prob = getStarterFracParen2();
+      } else if (isOnlyAll && problemIndex === 5) {
+        prob = getStarterRoot1();
+      } else {
+        prob = generateProceduralProblem(selectedModes);
+      }
+      loadProblem(prob);
+    }
+
+    function handleChoice(idx) {
+      if (stepLocked || problemCompleted) return;
+      if (wrongIndicesForStep.has(idx)) return;
+
+      const step = currentProblem.steps[currentStepIdx];
+      const chosen = step.choices[idx];
+      const btn = document.getElementById(`choice-${idx}`);
+      const numBadge = btn.querySelector('.choice-num');
+      const mark = btn.querySelector('.choice-mark');
+
+      if (!chosen.isCorrect) {
+        // Wrong choice: mark red, shake, show specific reason, allow retry
+        hadMistakeOnProblem = true;
+        wrongIndicesForStep.add(idx);
+        playSound('wrong');
+
+        btn.disabled = true;
+        btn.className = 'choice-btn flex-1 min-h-0 w-full rounded-2xl border-2 px-3 py-1.5 flex items-center gap-2.5 transition-all duration-150 relative overflow-hidden bg-rose-50/90 dark:bg-rose-950/40 border-rose-400 dark:border-rose-700 opacity-65 cursor-not-allowed animate-shake';
+        numBadge.className = 'choice-num w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shrink-0 border-rose-400 text-rose-600 dark:text-rose-400';
+        mark.className = 'choice-mark w-5 text-center text-sm font-black shrink-0 text-rose-500';
+        mark.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+
+        setFeedback('wrong', 'おしい！別の式を選んでみよう', chosen.reason);
+        return;
+      }
+
+      // Correct choice!
+      stepLocked = true;
+
+      // Disable all choice buttons for this step & highlight chosen
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`choice-${i}`);
+        b.disabled = true;
+        if (i === idx) {
+          b.className = 'choice-btn flex-1 min-h-0 w-full rounded-2xl border-2 px-3 py-1.5 flex items-center gap-2.5 transition-all duration-150 relative overflow-hidden bg-emerald-50 dark:bg-emerald-950/45 border-emerald-500 shadow-sm';
+          b.querySelector('.choice-num').className = 'choice-num w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shrink-0 bg-emerald-500 border-emerald-500 text-white';
+          const m = b.querySelector('.choice-mark');
+          m.className = 'choice-mark w-5 text-center text-sm font-black shrink-0 text-emerald-600 dark:text-emerald-400';
+          m.innerHTML = '<i class="fa-solid fa-check"></i>';
+        } else if (!wrongIndicesForStep.has(i)) {
+          b.classList.add('opacity-45');
+        }
+      }
+
+      const isFinalStep = currentStepIdx === currentProblem.steps.length - 1;
+
+      if (isFinalStep) {
+        problemCompleted = true;
+        stats.cleared++;
+
+        if (!hadMistakeOnProblem) {
+          streakProblems.push(snapshotProblem(currentProblem));
+          stats.streak = streakProblems.length;
+        } else {
+          streakProblems = [];
+          stats.streak = 0;
+        }
+
+        updateStatsUI();
+        playSound('clear');
+
+        renderStepPills();
+        renderEquationGrid(currentStepIdx);
+
+        if (stats.streak >= targetStreak) {
+          passedProblems = streakProblems.slice(-targetStreak);
+          setFeedback(
+            'complete',
+            `${targetStreak}問連続正解！合格おめでとう！`,
+            '合格画面を開きます…'
+          );
+          autoNextTimer = setTimeout(() => {
+            showPassModal();
+          }, 650);
+        } else {
+          setFeedback(
+            'complete',
+            '正解！等式の変形が完成しました！',
+            autoAdvance ? '1.8秒後に自動で次の問題へ進みます（Enter でもすぐ進めます）' : 'Enter キーまたは「次の問題へ」で進めます'
+          );
+
+          if (autoAdvance) {
+            autoNextTimer = setTimeout(() => {
+              nextProblem();
+            }, 1800);
+          }
+        }
+      } else {
+        playSound('step');
+        // Write expression into current '=' row immediately
+        renderEquationGrid(currentStepIdx);
+
+        stepTimer = setTimeout(() => {
+          currentStepIdx++;
+          stepLocked = false;
+          wrongIndicesForStep.clear();
+
+          const nextSt = currentProblem.steps[currentStepIdx];
+          renderStepPills();
+          renderEquationGrid();
+          renderChoices();
+          setFeedback(
+            'waiting',
+            `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（${nextSt.name}）`,
+            nextSt.hint
+          );
+        }, 420);
+      }
+    }
+
+    // =========================================================================
+    // 5. Mode, Stats, Theme, Sound & Fullscreen Controls
+    // =========================================================================
+    function updateModeButtonsUI() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = selectedModes.has(btn.dataset.mode);
+        btn.className = active
+          ? 'mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer bg-indigo-600 text-white shadow-xs'
+          : 'mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-white';
+      });
+    }
+
+    function toggleMode(mode) {
+      if (mode === 'all') {
+        selectedModes = new Set(['all']);
+      } else {
+        if (selectedModes.has('all')) {
+          selectedModes = new Set([mode]);
+        } else if (selectedModes.has(mode)) {
+          selectedModes.delete(mode);
+          if (selectedModes.size === 0) {
+            selectedModes.add('all');
+          }
+        } else {
+          selectedModes.add(mode);
+        }
+      }
+      updateModeButtonsUI();
+      problemIndex = 0;
+      nextProblem();
+    }
+
+    function updateStatsUI() {
+      document.getElementById('streakCount').textContent = stats.streak;
+      document.getElementById('clearedCount').textContent = stats.cleared;
+    }
+
+    function resetStats() {
+      stats.streak = 0;
+      stats.cleared = 0;
+      streakProblems = [];
+      updateStatsUI();
+    }
+
+    // =========================================================================
+    // 6. 8-Streak Pass Screen & 4-Page Print / PDF Export
+    // =========================================================================
+    function snapshotProblem(prob) {
+      return {
+        origLatex: prob.origLatex,
+        category: prob.category,
+        steps: prob.steps.map(s => ({ name: s.name, latex: s.correct.latex }))
+      };
+    }
+
+    function escapeHtmlText(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateTargetStreakUI() {
+      const sel = document.getElementById('targetStreakSelect');
+      if (sel && Number(sel.value) !== targetStreak) {
+        sel.value = String(targetStreak);
+      }
+      const testLbl = document.getElementById('testPassBtnLabel');
+      if (testLbl) testLbl.textContent = `テスト合格(${targetStreak}問)`;
+      const testBtn = document.getElementById('testPassBtn');
+      if (testBtn) testBtn.title = `テスト用に${targetStreak}問連続正解した状態にして合格画面を開きます`;
+      const nextBtn = document.getElementById('passNextSetBtn');
+      if (nextBtn) nextBtn.textContent = `次の${targetStreak}問に挑戦する`;
+    }
+
+    function setTargetStreak(val) {
+      const num = parseInt(val, 10);
+      if (!VALID_TARGET_STREAKS.includes(num)) return;
+      targetStreak = num;
+      try {
+        localStorage.setItem('toshikihenkei_target_streak', String(targetStreak));
+      } catch (e) {}
+      updateTargetStreakUI();
+      if (stats.streak >= targetStreak && streakProblems.length >= targetStreak && !document.getElementById('passModal').classList.contains('flex')) {
+        passedProblems = streakProblems.slice(-targetStreak);
+        showPassModal();
+      }
+    }
+
+    function showPassModal() {
+      clearTimers();
+      const modal = document.getElementById('passModal');
+      const summary = document.getElementById('passSummaryList');
+      const statusMsg = document.getElementById('pdfStatusMsg');
+      const btn = document.getElementById('practicePdfBtn');
+      const btnText = document.getElementById('practicePdfBtnText');
+      const count = passedProblems.length || targetStreak;
+      const wsPages = Math.max(1, Math.ceil(count / 4));
+
+      const badge = document.getElementById('passStreakBadge');
+      if (badge) badge.textContent = `${count}問連続正解達成`;
+      const desc = document.getElementById('passModalDesc');
+      if (desc) desc.textContent = `今の${count}問をシャッフルして、書き込み用プリント（${wsPages}ページ）と途中式解説（${wsPages}ページ）のPDFを作れます。`;
+      const nextBtn = document.getElementById('passNextSetBtn');
+      if (nextBtn) nextBtn.textContent = `次の${targetStreak}問に挑戦する`;
+
+      btn.disabled = false;
+      btnText.textContent = '今の問題を紙で練習する';
+      statusMsg.classList.add('hidden');
+      statusMsg.textContent = '';
+
+      const catCounts = {};
+      passedProblems.forEach(p => {
+        catCounts[p.category] = (catCounts[p.category] || 0) + 1;
+      });
+      summary.innerHTML = Object.entries(catCounts)
+        .map(([cat, cnt]) => `<span class="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">${escapeHtmlText(cat)} × ${cnt}</span>`)
+        .join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePassModal() {
+      const modal = document.getElementById('passModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function startNextEightSet() {
+      streakProblems = [];
+      stats.streak = 0;
+      updateStatsUI();
+      closePassModal();
+      nextProblem();
+    }
+
+    function triggerTestPass() {
+      clearTimers();
+      const collected = streakProblems.slice(-targetStreak);
+      if (currentProblem && collected.length < targetStreak) {
+        collected.push(snapshotProblem(currentProblem));
+      }
+      const isOnlyRoot = selectedModes.has('root_frac') && selectedModes.size === 1;
+      while (collected.length < targetStreak) {
+        const idxOffset = collected.length;
+        let p;
+        if (isOnlyRoot && idxOffset === 0) p = getStarterRoot1();
+        else if (isOnlyRoot && idxOffset === 1) p = getStarterRoot2();
+        else if (isOnlyRoot && idxOffset === 2) p = getStarterRoot3();
+        else p = generateProceduralProblem(selectedModes);
+        collected.push(snapshotProblem(p));
+      }
+      streakProblems = collected.slice(0, targetStreak);
+      passedProblems = streakProblems.slice();
+      stats.streak = targetStreak;
+      stats.cleared = Math.max(stats.cleared, targetStreak);
+      updateStatsUI();
+      playSound('clear');
+      showPassModal();
+    }
+
+    function renderPrintKatex(tex) {
+      const displayTex = String(tex || '').replace(/\\frac\{/g, '\\dfrac{');
+      try {
+        return katex.renderToString(`\\displaystyle ${displayTex}`, {
+          throwOnError: false,
+          displayMode: false
+        });
+      } catch (e) {
+        return escapeHtmlText(tex);
+      }
+    }
+
+    function buildPracticePrintHtml(orderedProblems) {
+      const renderWorksheetPage = (items, startNum, pageLabel) => {
+        const rows = items.map((p, idx) => `
+          <div class="q-item">
+            <div class="q-row">
+              <span class="q-num">(${startNum + idx})</span>
+              <span class="q-expr">${renderPrintKatex(`${p.origLatex} =`)}</span>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <section class="sheet-page">
+            <header class="sheet-header">
+              <div class="sheet-title">等式変形 練習問題（${pageLabel}）</div>
+              <div class="sheet-meta">なまえ：______________________</div>
+            </header>
+            <div class="items-grid">${rows}</div>
+          </section>
+        `;
+      };
+
+      const renderSolutionPage = (items, startNum, pageLabel) => {
+        const rows = items.map((p, idx) => {
+          const lines = p.steps.map((st, sIdx) => {
+            if (sIdx === 0) {
+              return `{\\displaystyle ${p.origLatex}} &= {\\displaystyle ${st.latex}}`;
+            }
+            return `&= {\\displaystyle ${st.latex}}`;
+          }).join(' \\\\[5pt] ');
+          const alignedTex = `\\begin{aligned} ${lines} \\end{aligned}`;
+          const sizeClass = p.steps.length >= 5 ? 'sol-compact' : (p.steps.length === 4 ? 'sol-mid' : 'sol-roomy');
+
+          return `
+            <div class="a-item">
+              <span class="q-num">(${startNum + idx})</span>
+              <div class="a-body ${sizeClass}">
+                ${renderPrintKatex(alignedTex)}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="sheet-page">
+            <header class="sheet-header">
+              <div class="sheet-title">等式変形 途中式・解答（${pageLabel}）</div>
+              <div class="sheet-meta">(${startNum})〜(${startNum + items.length - 1})</div>
+            </header>
+            <div class="items-grid">${rows}</div>
+          </section>
+        `;
+      };
+
+      const perPage = 4;
+      const totalPages = Math.max(1, Math.ceil(orderedProblems.length / perPage));
+      const worksheetPages = [];
+      const solutionPages = [];
+      for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+        const slice = orderedProblems.slice(pIdx * perPage, (pIdx + 1) * perPage);
+        const label = `${pIdx + 1}/${totalPages}`;
+        const startNum = pIdx * perPage + 1;
+        worksheetPages.push(renderWorksheetPage(slice, startNum, label));
+        solutionPages.push(renderSolutionPage(slice, startNum, label));
+      }
+      const pagesHtml = [...worksheetPages, ...solutionPages].join('');
+
+      return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>等式変形 練習プリント＆解説</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      color: #000000;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet-page {
+      width: 210mm;
+      height: 297mm;
+      padding: 10mm 13mm;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+    .sheet-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .sheet-header {
+      height: 10mm;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 3px double #000000;
+      padding-bottom: 1.5mm;
+      margin-bottom: 4mm;
+      flex-shrink: 0;
+    }
+    .sheet-title {
+      font-size: 12.5pt;
+      font-weight: 700;
+    }
+    .sheet-meta {
+      font-size: 10pt;
+      font-weight: 500;
+      color: #000000;
+    }
+    .items-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 2mm;
+    }
+    .q-item {
+      padding: 2mm 1mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+    .q-row {
+      display: flex;
+      align-items: center;
+      gap: 4mm;
+    }
+    .q-num {
+      font-family: "KaTeX_Main", "Century", "Times New Roman", "BIZ UDPMincho", "Yu Mincho", serif;
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #000000;
+      flex-shrink: 0;
+    }
+    .q-expr {
+      font-size: 15pt;
+      line-height: 1.25;
+      color: #000000;
+    }
+    .a-item {
+      padding: 1.5mm 1mm;
+      display: flex;
+      align-items: flex-start;
+      gap: 4mm;
+      overflow: hidden;
+    }
+    .a-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 4mm;
+      color: #000000;
+    }
+    .sol-roomy { font-size: 12.5pt; }
+    .sol-mid { font-size: 11.2pt; }
+    .sol-compact { font-size: 9.8pt; }
+  </style>
+</head>
+<body>
+  ${pagesHtml}
+</body>
+</html>`;
+    }
+
+    function openPaperPracticePdf() {
+      const btn = document.getElementById('practicePdfBtn');
+      const btnText = document.getElementById('practicePdfBtnText');
+      const statusMsg = document.getElementById('pdfStatusMsg');
+
+      if (!passedProblems || passedProblems.length === 0) {
+        triggerTestPass();
+        return;
+      }
+
+      const shuffled = shuffleArray(passedProblems);
+      const printHtml = buildPracticePrintHtml(shuffled);
+      const wsPages = Math.max(1, Math.ceil(shuffled.length / 4));
+
+      btn.disabled = true;
+      btnText.textContent = '印刷・PDF保存用の画面を開いています…';
+      statusMsg.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold border text-left bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200';
+      statusMsg.textContent = `書き込みプリント${wsPages}ページ＋途中式解説${wsPages}ページを作成中です…`;
+      statusMsg.classList.remove('hidden');
+
+      try {
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.open();
+          w.document.write(printHtml + '<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),400));<\/script>');
+          w.document.close();
+          statusMsg.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold border text-left bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200';
+          statusMsg.textContent = '印刷・PDF保存用の画面を開きました（印刷ダイアログから「PDFに保存」も選べます）';
+        } else {
+          const printFrame = document.createElement('iframe');
+          printFrame.style.position = 'fixed';
+          printFrame.style.right = '0';
+          printFrame.style.bottom = '0';
+          printFrame.style.width = '0';
+          printFrame.style.height = '0';
+          printFrame.style.border = '0';
+          printFrame.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(printFrame);
+
+          const cleanupFrame = () => {
+            setTimeout(() => {
+              if (printFrame.parentNode) printFrame.parentNode.removeChild(printFrame);
+            }, 1000);
+          };
+
+          const doc = printFrame.contentWindow.document;
+          doc.open();
+          doc.write(printHtml);
+          doc.close();
+
+          printFrame.onload = () => {
+            setTimeout(() => {
+              printFrame.contentWindow.focus();
+              printFrame.contentWindow.print();
+              cleanupFrame();
+            }, 300);
+          };
+
+          statusMsg.className = 'w-full rounded-xl px-3.5 py-2 text-xs font-bold border text-left bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200';
+          statusMsg.textContent = '印刷・PDF保存ダイアログを開きました（印刷ダイアログから「PDFに保存」も選べます）';
+        }
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'もう一度シャッフルして印刷・PDFを開く';
+      }
+    }
+
+    // =========================================================================
+    // 7. PDF Worksheet Generator (Canvas Preview + Direct PDF + Vector Print)
+    // =========================================================================
+    const PDF_MODE_ORDER = ['add', 'sub', 'reduce', 'int_frac', 'frac_paren', 'root_frac'];
+    const PDF_MODE_LABELS = {
+      add: 'たし算',
+      sub: 'ひき算',
+      reduce: '約分あり',
+      int_frac: '整数と分数',
+      frac_paren: '分数×カッコ',
+      root_frac: 'ルート'
+    };
+
+    const PDF_JP_FONT = '"BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif';
+    const PDF_MATH_FONT = '"KaTeX_Main", "Century", "Times New Roman", "BIZ UDPMincho", "Yu Mincho", serif';
+    const PDF_VAR_FONT = '"KaTeX_Math", "Century", "Times New Roman", serif';
+
+    const pdfState = {
+      initialized: false,
+      modes: new Set(PDF_MODE_ORDER),
+      totalCount: 8,
+      perPage: 4,
+      columns: 1,
+      answerMode: 'both',
+      showSteps: true,
+      showEq: false,
+      usePassedSet: false,
+      problems: [],
+      pagesMeta: [],
+      previewPageIndex: 0
+    };
+
+    function syncPdfStateFromApp() {
+      if (selectedModes.has('all') || selectedModes.size === 0) {
+        pdfState.modes = new Set(PDF_MODE_ORDER);
+      } else {
+        pdfState.modes = new Set(PDF_MODE_ORDER.filter(m => selectedModes.has(m)));
+        if (pdfState.modes.size === 0) pdfState.modes = new Set(PDF_MODE_ORDER);
+      }
+      pdfState.usePassedSet = false;
+    }
+
+    function hasValidPdfSelection() {
+      return pdfState.modes.size > 0;
+    }
+
+    function getPdfHeaderSummary() {
+      if (pdfState.usePassedSet) {
+        return `合格セット ${pdfState.problems.length}問そのまま`;
+      }
+      const modeNames = PDF_MODE_ORDER.filter(m => pdfState.modes.has(m)).map(m => PDF_MODE_LABELS[m]);
+      if (modeNames.length === PDF_MODE_ORDER.length) return '全モードミックス';
+      return modeNames.join('・') || '未選択';
+    }
+
+    function syncPdfInputsFromState() {
+      document.querySelectorAll('.pdf-mode-cb').forEach(cb => {
+        cb.checked = pdfState.modes.has(cb.value);
+      });
+
+      const activeBtnCls = 'bg-indigo-600 text-white shadow-sm';
+      const inactiveBtnCls = 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800';
+
+      document.querySelectorAll('.pdf-total-btn').forEach(btn => {
+        const isActive = parseInt(btn.dataset.pdfTotal, 10) === pdfState.totalCount;
+        btn.className = `pdf-total-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${isActive ? activeBtnCls : inactiveBtnCls}`;
+      });
+
+      const totalInp = document.getElementById('pdfTotalCountInput');
+      if (totalInp && parseInt(totalInp.value, 10) !== pdfState.totalCount) {
+        totalInp.value = pdfState.totalCount;
+      }
+
+      document.querySelectorAll('.pdf-perpage-btn').forEach(btn => {
+        const btnPerPage = parseInt(btn.dataset.pdfPerpage, 10);
+        const btnCols = parseInt(btn.dataset.pdfCols, 10) || (btnPerPage > 6 ? 2 : 1);
+        const isActive = btnPerPage === pdfState.perPage && btnCols === pdfState.columns;
+        btn.className = `pdf-perpage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${isActive ? activeBtnCls : inactiveBtnCls}`;
+      });
+
+      const perPageInp = document.getElementById('pdfPerPageInput');
+      if (perPageInp && parseInt(perPageInp.value, 10) !== pdfState.perPage) {
+        perPageInp.value = pdfState.perPage;
+      }
+
+      document.querySelectorAll('.pdf-ansmode-btn').forEach(btn => {
+        const isActive = btn.dataset.pdfAnswerMode === pdfState.answerMode;
+        btn.className = `pdf-ansmode-btn py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer text-center leading-tight ${
+          isActive
+            ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow'
+            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+
+      const stepChk = document.getElementById('pdfShowStepCheck');
+      if (stepChk) stepChk.checked = pdfState.showSteps;
+      const eqChk = document.getElementById('pdfShowEqCheck');
+      if (eqChk) eqChk.checked = pdfState.showEq;
+
+      const passedBtn = document.getElementById('btnPdfUsePassed');
+      if (passedBtn) {
+        const hasPassed = passedProblems && passedProblems.length > 0;
+        passedBtn.disabled = !hasPassed;
+      }
+    }
+
+    function computePdfPagesMeta() {
+      const problems = pdfState.problems;
+      const perPage = Math.max(1, Math.min(12, pdfState.perPage || 4));
+      const chunks = [];
+      for (let i = 0; i < problems.length; i += perPage) {
+        chunks.push({
+          startNumber: i + 1,
+          problems: problems.slice(i, i + perPage)
+        });
+      }
+      const totalProblemPages = chunks.length;
+      const pages = [];
+      if (pdfState.answerMode === 'both' || pdfState.answerMode === 'none') {
+        chunks.forEach((chunk, pIdx) => {
+          pages.push({
+            isAnswerPage: false,
+            problemPageIndex: pIdx,
+            totalProblemPages,
+            startNumber: chunk.startNumber,
+            problems: chunk.problems
+          });
+        });
+      }
+      if (pdfState.answerMode === 'both' || pdfState.answerMode === 'only') {
+        chunks.forEach((chunk, pIdx) => {
+          pages.push({
+            isAnswerPage: true,
+            problemPageIndex: pIdx,
+            totalProblemPages,
+            startNumber: chunk.startNumber,
+            problems: chunk.problems
+          });
+        });
+      }
+
+      pdfState.pagesMeta = pages;
+      if (pdfState.previewPageIndex >= pages.length) {
+        pdfState.previewPageIndex = Math.max(0, pages.length - 1);
+      }
+
+      const summaryEl = document.getElementById('pdfPageCountSummary');
+      if (summaryEl) {
+        if (!pdfState.usePassedSet && !hasValidPdfSelection()) {
+          summaryEl.textContent = 'モードを1つ以上選択してください。';
+        } else {
+          const layoutText = pdfState.columns === 2 ? '2列レイアウト' : '1列レイアウト';
+          const ansText = pdfState.answerMode === 'both'
+            ? `（問題 ${totalProblemPages} ページ → 答え ${totalProblemPages} ページ ＝ 計 ${pages.length} ページ）`
+            : pdfState.answerMode === 'only'
+              ? `（答え用紙のみ 計 ${pages.length} ページ）`
+              : `（問題用紙のみ 計 ${pages.length} ページ）`;
+          summaryEl.textContent = `${layoutText} ／ ${ansText}`;
+        }
+      }
+
+      const disabled = (!pdfState.usePassedSet && !hasValidPdfSelection()) || pages.length === 0;
+      const dlBtn = document.getElementById('btnPdfDownload');
+      const prBtn = document.getElementById('btnPdfPrint');
+      const regenBtn = document.getElementById('btnPdfRegenerate');
+      if (dlBtn) dlBtn.disabled = disabled;
+      if (prBtn) prBtn.disabled = disabled;
+      if (regenBtn) regenBtn.disabled = !hasValidPdfSelection();
+    }
+
+    function regeneratePdfProblems(preservePageIndex = false) {
+      pdfState.usePassedSet = false;
+      if (!hasValidPdfSelection()) {
+        pdfState.problems = [];
+        computePdfPagesMeta();
+        syncPdfInputsFromState();
+        renderPdfPreview();
+        return;
+      }
+
+      const count = Math.max(1, Math.min(40, pdfState.totalCount || 8));
+      const modeSelection = pdfState.modes.size === PDF_MODE_ORDER.length
+        ? new Set(['all'])
+        : new Set(pdfState.modes);
+
+      const list = [];
+      const seen = new Set();
+      for (let i = 0; i < count; i++) {
+        let snap = null;
+        for (let attempt = 0; attempt < 18; attempt++) {
+          const raw = generateProceduralProblem(modeSelection);
+          const cand = snapshotProblem(raw);
+          if (!seen.has(cand.origLatex) || attempt === 17) {
+            snap = cand;
+            seen.add(cand.origLatex);
+            break;
+          }
+        }
+        list.push(snap);
+      }
+
+      pdfState.problems = list;
+      computePdfPagesMeta();
+      if (!preservePageIndex) {
+        pdfState.previewPageIndex = 0;
+      }
+      syncPdfInputsFromState();
+      renderPdfPreview();
+    }
+
+    function loadPassedProblemsIntoPdf() {
+      if (!passedProblems || passedProblems.length === 0) return;
+      pdfState.usePassedSet = true;
+      pdfState.totalCount = passedProblems.length;
+      pdfState.problems = passedProblems.map(p => ({
+        origLatex: p.origLatex,
+        category: p.category,
+        steps: p.steps.map(s => ({ ...s }))
+      }));
+      pdfState.previewPageIndex = 0;
+      computePdfPagesMeta();
+      syncPdfInputsFromState();
+      renderPdfPreview();
+    }
+
+    function readPdfBraceGroup(str, startIdx) {
+      if (startIdx >= str.length || str[startIdx] !== '{') {
+        return { content: '', nextIdx: startIdx };
+      }
+      let depth = 0;
+      let i = startIdx;
+      while (i < str.length) {
+        if (str[i] === '{') depth++;
+        else if (str[i] === '}') {
+          depth--;
+          if (depth === 0) {
+            return { content: str.slice(startIdx + 1, i), nextIdx: i + 1 };
+          }
+        }
+        i++;
+      }
+      return { content: str.slice(startIdx + 1), nextIdx: str.length };
+    }
+
+    function parseToshikiLatexToTokens(latex, color = '#111827', bold = true) {
+      const s = String(latex || '');
+      const tokens = [];
+      let i = 0;
+
+      const isPrevOperatorOrStart = () => {
+        for (let k = tokens.length - 1; k >= 0; k--) {
+          const t = tokens[k];
+          if (t.type === 'text') {
+            const v = t.value.trim();
+            if (!v) continue;
+            return ['+', '＋', '−', '-', '=', '＝', '(', '·'].includes(v);
+          }
+          return false;
+        }
+        return true;
+      };
+
+      while (i < s.length) {
+        const ch = s[i];
+        if (ch === ' ' || ch === '\t' || ch === '\n') {
+          i++;
+          continue;
+        }
+        if (s.startsWith('\\dfrac', i) || s.startsWith('\\frac', i)) {
+          const cmdLen = s.startsWith('\\dfrac', i) ? 6 : 5;
+          const g1 = readPdfBraceGroup(s, i + cmdLen);
+          const g2 = readPdfBraceGroup(s, g1.nextIdx);
+          tokens.push({
+            type: 'frac',
+            numTokens: parseToshikiLatexToTokens(g1.content, color, bold),
+            denTokens: parseToshikiLatexToTokens(g2.content, color, bold),
+            color,
+            bold
+          });
+          i = g2.nextIdx;
+          continue;
+        }
+        if (s.startsWith('\\sqrt', i)) {
+          const g1 = readPdfBraceGroup(s, i + 5);
+          tokens.push({
+            type: 'sqrt',
+            innerTokens: parseToshikiLatexToTokens(g1.content, color, bold),
+            color,
+            bold
+          });
+          i = g1.nextIdx;
+          continue;
+        }
+        if (s.startsWith('\\cdot', i)) {
+          tokens.push({ type: 'text', value: ' · ', color, bold });
+          i += 5;
+          continue;
+        }
+        if (s.startsWith('\\times', i)) {
+          tokens.push({ type: 'text', value: ' × ', color, bold });
+          i += 6;
+          continue;
+        }
+        if (ch === '{' || ch === '}') {
+          i++;
+          continue;
+        }
+        if (ch === '+' || ch === '-') {
+          const sym = ch === '-' ? '−' : '+';
+          const unary = isPrevOperatorOrStart();
+          tokens.push({
+            type: 'text',
+            value: unary ? sym : ` ${sym} `,
+            color,
+            bold
+          });
+          i++;
+          continue;
+        }
+        if (ch === '=') {
+          tokens.push({ type: 'text', value: ' ＝ ', color, bold });
+          i++;
+          continue;
+        }
+        if (/[a-zA-Z]/.test(ch)) {
+          tokens.push({ type: 'var', value: ch, color, bold });
+          i++;
+          continue;
+        }
+        if (/[0-9]/.test(ch)) {
+          let numStr = ch;
+          i++;
+          while (i < s.length && /[0-9]/.test(s[i])) numStr += s[i++];
+          tokens.push({ type: 'text', value: numStr, color, bold });
+          continue;
+        }
+        tokens.push({ type: 'text', value: ch, color, bold });
+        i++;
+      }
+      return tokens;
+    }
+
+    function getToshikiTokenFont(tk, fontSize, fontFamily) {
+      if (tk.type === 'var') {
+        return `italic ${tk.bold ? 700 : 500} ${fontSize}px ${PDF_VAR_FONT}`;
+      }
+      if (/[\u3000-\u9FFF]/.test(String(tk.value || ''))) {
+        return `${tk.bold ? 700 : 500} ${fontSize}px ${fontFamily}`;
+      }
+      return `${tk.bold ? 700 : 500} ${fontSize}px ${PDF_MATH_FONT}`;
+    }
+
+    function measureToshikiTokensWidth(ctx, tokens, fontSize, fontFamily) {
+      let width = 0;
+      ctx.save();
+      for (const tk of tokens) {
+        if (tk.type === 'text' || tk.type === 'var') {
+          ctx.font = getToshikiTokenFont(tk, fontSize, fontFamily);
+          width += ctx.measureText(tk.value).width + (tk.type === 'var' ? fontSize * 0.05 : 0);
+        } else if (tk.type === 'sqrt') {
+          const iw = measureToshikiTokensWidth(ctx, tk.innerTokens, fontSize, fontFamily);
+          width += fontSize * 0.52 + iw + fontSize * 0.14;
+        } else if (tk.type === 'frac') {
+          const nw = measureToshikiTokensWidth(ctx, tk.numTokens, fontSize, fontFamily);
+          const dw = measureToshikiTokensWidth(ctx, tk.denTokens, fontSize, fontFamily);
+          width += Math.max(nw, dw) + fontSize * 0.42;
+        }
+      }
+      ctx.restore();
+      return width;
+    }
+
+    function drawToshikiTokens(ctx, startX, cy, tokens, fontSize, fontFamily) {
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      let x = startX;
+      for (const tk of tokens) {
+        const color = tk.color || '#111827';
+        if (tk.type === 'text' || tk.type === 'var') {
+          ctx.font = getToshikiTokenFont(tk, fontSize, fontFamily);
+          ctx.fillStyle = color;
+          ctx.fillText(tk.value, x, cy);
+          x += ctx.measureText(tk.value).width + (tk.type === 'var' ? fontSize * 0.05 : 0);
+        } else if (tk.type === 'sqrt') {
+          const iw = measureToshikiTokensWidth(ctx, tk.innerTokens, fontSize, fontFamily);
+          const hookW = fontSize * 0.52;
+          const totalW = hookW + iw + fontSize * 0.14;
+          const topY = cy - fontSize * 0.55;
+          const botY = cy + fontSize * 0.44;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(2.0, fontSize * 0.068);
+          ctx.beginPath();
+          ctx.moveTo(x + hookW * 0.05, cy + fontSize * 0.06);
+          ctx.lineTo(x + hookW * 0.30, cy - fontSize * 0.04);
+          ctx.lineTo(x + hookW * 0.58, botY);
+          ctx.lineTo(x + hookW * 0.94, topY);
+          ctx.lineTo(x + totalW - fontSize * 0.06, topY);
+          ctx.stroke();
+          drawToshikiTokens(ctx, x + hookW, cy + fontSize * 0.04, tk.innerTokens, fontSize, fontFamily);
+          x += totalW;
+        } else if (tk.type === 'frac') {
+          const nw = measureToshikiTokensWidth(ctx, tk.numTokens, fontSize, fontFamily);
+          const dw = measureToshikiTokensWidth(ctx, tk.denTokens, fontSize, fontFamily);
+          const fw = Math.max(nw, dw) + fontSize * 0.42;
+          // Numerator and denominator are drawn at the exact same fontSize as surrounding text
+          drawToshikiTokens(ctx, x + (fw - nw) / 2, cy - fontSize * 0.64, tk.numTokens, fontSize, fontFamily);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(2.0, fontSize * 0.068);
+          ctx.beginPath();
+          ctx.moveTo(x + 2, cy);
+          ctx.lineTo(x + fw - 2, cy);
+          ctx.stroke();
+          drawToshikiTokens(ctx, x + (fw - dw) / 2, cy + fontSize * 0.68, tk.denTokens, fontSize, fontFamily);
+          x += fw;
+        }
+      }
+      ctx.restore();
+      return x;
+    }
+
+    function drawToshikiWorksheetCanvas(canvas, pageMeta) {
+      const W = 1654;
+      const H = 2339;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const fontFamily = PDF_JP_FONT;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      if (!pageMeta || !pageMeta.problems || pageMeta.problems.length === 0) {
+        ctx.fillStyle = '#6b7280';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 36px ${fontFamily}`;
+        ctx.fillText('出題モードを1つ以上選択してください', W / 2, H / 2);
+        return;
+      }
+
+      const marginX = 104;
+      const isAns = pageMeta.isAnswerPage;
+      const perPage = Math.max(1, Math.min(12, pdfState.perPage));
+      const isTwoCol = pdfState.columns === 2;
+
+      // Classic Exam-Print Header
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = isAns ? '#dc2626' : '#111827';
+      ctx.font = `700 42px ${fontFamily}`;
+      ctx.fillText(
+        isAns ? '等式変形ステップ 練習プリント【答え】' : '等式変形ステップ 練習プリント',
+        marginX,
+        92
+      );
+
+      ctx.fillStyle = '#374151';
+      ctx.font = `600 22px ${fontFamily}`;
+      const pageLabel = pageMeta.totalProblemPages > 1
+        ? `（${pageMeta.problemPageIndex + 1} / ${pageMeta.totalProblemPages} ページ）`
+        : '';
+      ctx.fillText(`全${pdfState.problems.length}問${pageLabel} ／ ${getPdfHeaderSummary()}`, marginX, 152, 880);
+
+      ctx.textAlign = 'right';
+      if (isAns) {
+        ctx.fillStyle = '#dc2626';
+        ctx.font = `700 28px ${fontFamily}`;
+        ctx.fillText('【解答用紙（答え書き込み）】', W - marginX, 148);
+      } else {
+        ctx.fillStyle = '#111827';
+        ctx.font = `600 26px ${fontFamily}`;
+        ctx.fillText(`名前：＿＿＿＿＿＿＿＿＿＿＿　点：　　／ ${pageMeta.problems.length}`, W - marginX, 150);
+      }
+
+      // Double Horizontal Divider
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(marginX, 204);
+      ctx.lineTo(W - marginX, 204);
+      ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(marginX, 211);
+      ctx.lineTo(W - marginX, 211);
+      ctx.stroke();
+
+      // Grid
+      const listTop = 236;
+      const listBottom = 2234;
+      const availH = listBottom - listTop;
+      const rowsPerCol = isTwoCol ? Math.ceil(perPage / 2) : perPage;
+      const rowH = availH / rowsPerCol;
+      const colGap = 56;
+      const colW = isTwoCol ? (W - marginX * 2 - colGap) / 2 : (W - marginX * 2);
+
+      if (isTwoCol) {
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, listTop + 10);
+        ctx.lineTo(W / 2, listBottom - 10);
+        ctx.stroke();
+      }
+
+      const qBaseSize = isTwoCol
+        ? Math.min(34, Math.max(22, Math.floor(rowH * 0.14)))
+        : Math.min(40, Math.max(26, Math.floor(rowH * 0.14)));
+      const numFontSize = Math.max(20, Math.round(qBaseSize * 0.84));
+
+      pageMeta.problems.forEach((p, localIdx) => {
+        const colIdx = isTwoCol ? Math.floor(localIdx / rowsPerCol) : 0;
+        const rowIdx = isTwoCol ? (localIdx % rowsPerCol) : localIdx;
+        const colX = marginX + colIdx * (colW + colGap);
+        const rowTop = listTop + rowH * rowIdx;
+        const rowBottom = rowTop + rowH;
+        const globalNum = pageMeta.startNumber + localIdx;
+
+        if (rowIdx < rowsPerCol - 1) {
+          ctx.strokeStyle = '#e5e7eb';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(colX, rowBottom - 4);
+          ctx.lineTo(colX + colW, rowBottom - 4);
+          ctx.stroke();
+        }
+
+        const numAreaW = Math.max(numFontSize * 2.2, 66);
+        const exprX = colX + numAreaW;
+        const maxBodyW = colW - numAreaW - 8;
+
+        if (!isAns) {
+          const topY = rowTop + Math.min(82, rowH * 0.24);
+          ctx.fillStyle = '#111827';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${numFontSize}px ${PDF_MATH_FONT}`;
+          ctx.fillText(`(${globalNum})`, colX, topY);
+
+          const tex = pdfState.showEq ? `${p.origLatex} =` : p.origLatex;
+          const tokens = parseToshikiLatexToTokens(tex, '#111827', true);
+          let drawSize = qBaseSize;
+          const tw = measureToshikiTokensWidth(ctx, tokens, drawSize, fontFamily);
+          if (tw > maxBodyW && maxBodyW > 0) {
+            drawSize = Math.max(16, Math.floor(drawSize * (maxBodyW / tw)));
+          }
+          drawToshikiTokens(ctx, exprX, topY, tokens, drawSize, fontFamily);
+        } else if (pdfState.showSteps && p.steps && p.steps.length > 0) {
+          const totalLines = 1 + p.steps.length;
+          const usableH = rowH - 20;
+          const lineStep = usableH / totalLines;
+          const stepFontSize = Math.min(isTwoCol ? 24 : 30, Math.max(15, Math.floor(lineStep * 0.36)));
+
+          const firstY = rowTop + 10 + lineStep * 0.5;
+          ctx.fillStyle = '#111827';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${Math.min(numFontSize, Math.round(stepFontSize * 0.92))}px ${PDF_MATH_FONT}`;
+          ctx.fillText(`(${globalNum})`, colX, firstY);
+
+          // Line 0: Original expression
+          const origTokens = parseToshikiLatexToTokens(p.origLatex, '#111827', true);
+          let line0Size = stepFontSize;
+          const origW = measureToshikiTokensWidth(ctx, origTokens, line0Size, fontFamily);
+          if (origW > maxBodyW && maxBodyW > 0) {
+            line0Size = Math.max(14, Math.floor(line0Size * (maxBodyW / origW)));
+          }
+          drawToshikiTokens(ctx, exprX, firstY, origTokens, line0Size, fontFamily);
+
+          // Step lines aligned vertically underneath
+          p.steps.forEach((st, sIdx) => {
+            const isFinal = sIdx === p.steps.length - 1;
+            const sy = rowTop + 10 + lineStep * (sIdx + 1.5);
+            const color = isFinal ? '#dc2626' : '#374151';
+            const lineTokens = parseToshikiLatexToTokens(`= ${st.latex}`, color, isFinal);
+            let drawS = stepFontSize;
+            const sw = measureToshikiTokensWidth(ctx, lineTokens, drawS, fontFamily);
+            if (sw > maxBodyW && maxBodyW > 0) {
+              drawS = Math.max(13, Math.floor(drawS * (maxBodyW / sw)));
+            }
+            drawToshikiTokens(ctx, exprX, sy, lineTokens, drawS, fontFamily);
+          });
+        } else {
+          const midY = rowTop + rowH * 0.50;
+          ctx.fillStyle = '#111827';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${numFontSize}px ${PDF_MATH_FONT}`;
+          ctx.fillText(`(${globalNum})`, colX, midY);
+
+          const finalLatex = (p.steps && p.steps.length > 0) ? p.steps[p.steps.length - 1].latex : '';
+          const origTokens = parseToshikiLatexToTokens(`${p.origLatex} =`, '#111827', true);
+          const ansTokens = parseToshikiLatexToTokens(finalLatex, '#dc2626', true);
+          const allTokens = [...origTokens, ...ansTokens];
+
+          let drawSize = qBaseSize;
+          const tw = measureToshikiTokensWidth(ctx, allTokens, drawSize, fontFamily);
+          if (tw > maxBodyW && maxBodyW > 0) {
+            drawSize = Math.max(16, Math.floor(drawSize * (maxBodyW / tw)));
+          }
+          drawToshikiTokens(ctx, exprX, midY, allTokens, drawSize, fontFamily);
+        }
+      });
+
+      // Footer
+      const footerText = isAns
+        ? '【答え】'
+        : '※ 途中式（通分・展開・同類項・約分）をていねいに書いて計算しよう！';
+      ctx.fillStyle = '#6b7280';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.font = `600 21px ${fontFamily}`;
+      ctx.fillText(`${footerText}　　(${pageMeta.problemPageIndex + 1} / ${pageMeta.totalProblemPages})`, W / 2, H - 44);
+    }
+
+    function renderPdfPreview() {
+      const canvas = document.getElementById('pdfPreviewCanvas');
+      const indicator = document.getElementById('pdfPageIndicator');
+      const prevBtn = document.getElementById('btnPdfPrevPage');
+      const nextBtn = document.getElementById('btnPdfNextPage');
+      const jumpBtn = document.getElementById('btnPdfJumpAnswer');
+      const badge = document.getElementById('pdfPageTypeBadge');
+      const pages = pdfState.pagesMeta;
+      const total = pages.length;
+
+      if (total === 0 || (!pdfState.usePassedSet && !hasValidPdfSelection())) {
+        if (indicator) indicator.textContent = '0 / 0';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        if (jumpBtn) jumpBtn.classList.add('hidden');
+        if (badge) {
+          badge.textContent = '未選択';
+          badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700';
+        }
+        if (canvas) drawToshikiWorksheetCanvas(canvas, null);
+        return;
+      }
+
+      const idx = Math.max(0, Math.min(total - 1, pdfState.previewPageIndex));
+      pdfState.previewPageIndex = idx;
+      const currentMeta = pages[idx];
+
+      if (indicator) indicator.textContent = `${idx + 1} / ${total}`;
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= total - 1;
+
+      if (badge) {
+        if (currentMeta.isAnswerPage) {
+          badge.textContent = `答え書き込み (${currentMeta.problemPageIndex + 1}/${currentMeta.totalProblemPages})`;
+          badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
+        } else {
+          badge.textContent = `問題用紙 (${currentMeta.problemPageIndex + 1}/${currentMeta.totalProblemPages})`;
+          badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30';
+        }
+      }
+
+      if (jumpBtn) {
+        if (pdfState.answerMode === 'both') {
+          jumpBtn.classList.remove('hidden');
+          jumpBtn.textContent = currentMeta.isAnswerPage ? '問題ページへ戻る' : '答えページを見る';
+        } else {
+          jumpBtn.classList.add('hidden');
+        }
+      }
+
+      if (canvas) drawToshikiWorksheetCanvas(canvas, currentMeta);
+    }
+
+    function base64ToUint8Array(base64) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function buildPdfFromCanvases(canvases) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const offsets = [0];
+
+      function pushBytes(u8) {
+        chunks.push(u8);
+        offset += u8.length;
+      }
+      function pushStr(str) {
+        pushBytes(encoder.encode(str));
+      }
+
+      pushStr('%PDF-1.4\n');
+      pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+      const pageCount = canvases.length;
+      const kidsRefs = [];
+      for (let i = 0; i < pageCount; i++) {
+        kidsRefs.push(`${3 + i * 3} 0 R`);
+      }
+
+      offsets[1] = offset;
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      offsets[2] = offset;
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs.join(' ')}] /Count ${pageCount} >>\nendobj\n`);
+
+      for (let i = 0; i < pageCount; i++) {
+        const canvas = canvases[i];
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        const jpgBytes = base64ToUint8Array(dataUrl.split(',')[1]);
+
+        const pageObjId = 3 + i * 3;
+        const imgObjId = pageObjId + 1;
+        const contObjId = pageObjId + 2;
+
+        offsets[pageObjId] = offset;
+        pushStr(
+          `${pageObjId} 0 obj\n` +
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] ` +
+          `/Resources << /XObject << /Im1 ${imgObjId} 0 R >> >> /Contents ${contObjId} 0 R >>\n` +
+          `endobj\n`
+        );
+
+        offsets[imgObjId] = offset;
+        pushStr(
+          `${imgObjId} 0 obj\n` +
+          `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`
+        );
+        pushBytes(jpgBytes);
+        pushStr('\nendstream\nendobj\n');
+
+        const streamContent = 'q\n595.28 0 0 841.89 0 0 cm\n/Im1 Do\nQ\n';
+        offsets[contObjId] = offset;
+        pushStr(
+          `${contObjId} 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}endstream\nendobj\n`
+        );
+      }
+
+      const totalObjs = 2 + pageCount * 3;
+      const xrefStart = offset;
+      pushStr(`xref\n0 ${totalObjs + 1}\n`);
+      pushStr('0000000000 65535 f \n');
+      for (let id = 1; id <= totalObjs; id++) {
+        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    function showPdfToast(msg) {
+      const toast = document.getElementById('pdfDownloadToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showPdfToast._timer);
+      showPdfToast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+
+    function downloadToshikiPdf() {
+      if ((!pdfState.usePassedSet && !hasValidPdfSelection()) || pdfState.pagesMeta.length === 0) {
+        return;
+      }
+
+      const canvases = pdfState.pagesMeta.map(meta => {
+        const c = document.createElement('canvas');
+        drawToshikiWorksheetCanvas(c, meta);
+        return c;
+      });
+
+      const blob = buildPdfFromCanvases(canvases);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const ansTag = pdfState.answerMode === 'both'
+        ? 'mondai_kotae'
+        : (pdfState.answerMode === 'only' ? 'kotae' : 'mondai');
+      a.download = `toshikihenkei_${pdfState.problems.length}mon_${ansTag}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showPdfToast(`📄 PDF（全${canvases.length}ページ）をダウンロードしました！`);
+    }
+
+    function buildToshikiPrintDom() {
+      const printContainer = document.getElementById('printContainer');
+      if (!printContainer) return;
+
+      const perPage = Math.max(1, Math.min(12, pdfState.perPage));
+      const isTwoCol = pdfState.columns === 2;
+      const rowsPerCol = isTwoCol ? Math.ceil(perPage / 2) : perPage;
+      const fontPt = isTwoCol
+        ? (rowsPerCol >= 6 ? 10 : 11.5)
+        : (perPage <= 4 ? 13 : 11.5);
+      const stepPt = isTwoCol ? 9.5 : (perPage <= 4 ? 11.5 : 10);
+
+      const pagesHtml = pdfState.pagesMeta.map(meta => {
+        const isAns = meta.isAnswerPage;
+        const pageLabel = meta.totalProblemPages > 1
+          ? `（${meta.problemPageIndex + 1} / ${meta.totalProblemPages} ページ）`
+          : '';
+        const condText = `全${pdfState.problems.length}問${pageLabel} ／ ${escapeHtmlText(getPdfHeaderSummary())}`;
+
+        const rowsHtml = meta.problems.map((p, localIdx) => {
+          const globalNum = meta.startNumber + localIdx;
+          if (!isAns) {
+            const qTex = pdfState.showEq ? `${p.origLatex} =` : p.origLatex;
+            return `
+              <div class="print-item">
+                <div class="print-q-row" style="font-size:${fontPt}pt;">
+                  <span class="print-num">(${globalNum})</span>
+                  <span class="print-expr">${renderPrintKatex(qTex)}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          if (pdfState.showSteps && p.steps && p.steps.length > 0) {
+            const stepsHtml = p.steps.map((st, sIdx) => {
+              const isFinal = sIdx === p.steps.length - 1;
+              return `
+                <div class="print-step-line ${isFinal ? 'print-ans-text' : ''}" style="font-size:${stepPt}pt;">
+                  ${renderPrintKatex(`= ${st.latex}`)}
+                </div>
+              `;
+            }).join('');
+            return `
+              <div class="print-item">
+                <div class="print-q-row" style="font-size:${stepPt}pt;">
+                  <span class="print-num">(${globalNum})</span>
+                  <span class="print-expr">${renderPrintKatex(p.origLatex)}</span>
+                </div>
+                <div class="print-steps-wrap">
+                  ${stepsHtml}
+                </div>
+              </div>
+            `;
+          }
+
+          const finalLatex = (p.steps && p.steps.length > 0) ? p.steps[p.steps.length - 1].latex : '';
+          return `
+            <div class="print-item">
+              <div class="print-q-row" style="font-size:${fontPt}pt;">
+                <span class="print-num">(${globalNum})</span>
+                <span class="print-expr">${renderPrintKatex(`${p.origLatex} =`)}</span>
+                <span class="print-ans-text">${renderPrintKatex(finalLatex)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const gridStyle = isTwoCol
+          ? `grid-template-rows: repeat(${rowsPerCol}, 1fr);`
+          : `grid-template-rows: repeat(${perPage}, 1fr);`;
+
+        const footerText = isAns
+          ? '【答え】'
+          : '※ 途中式（通分・展開・同類項・約分）をていねいに書いて計算しよう！';
+
+        return `
+          <div class="print-page">
+            <div class="print-head">
+              <div>
+                <div class="print-head-title ${isAns ? 'is-ans' : ''}">${isAns ? '等式変形ステップ 練習プリント【答え】' : '等式変形ステップ 練習プリント'}</div>
+                <div class="print-head-meta">${condText}</div>
+              </div>
+              <div class="print-head-right ${isAns ? 'is-ans' : ''}">
+                ${isAns ? '【解答用紙（答え書き込み）】' : `名前：＿＿＿＿＿＿＿＿＿＿＿　点：　　／ ${meta.problems.length}`}
+              </div>
+            </div>
+            <div class="print-grid ${isTwoCol ? 'print-grid-2col' : 'print-grid-1col'}" style="${gridStyle}">
+              ${rowsHtml}
+            </div>
+            <div class="print-foot">
+              ${footerText}　(${meta.problemPageIndex + 1} / ${meta.totalProblemPages})
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      printContainer.innerHTML = pagesHtml;
+    }
+
+    function bindPdfModalEvents() {
+      document.getElementById('btnPdfSyncCurrent')?.addEventListener('click', () => {
+        syncPdfStateFromApp();
+        syncPdfInputsFromState();
+        regeneratePdfProblems(false);
+      });
+
+      document.getElementById('btnPdfSelectAll')?.addEventListener('click', () => {
+        pdfState.modes = new Set(PDF_MODE_ORDER);
+        syncPdfInputsFromState();
+        regeneratePdfProblems(false);
+      });
+
+      document.getElementById('btnPdfUsePassed')?.addEventListener('click', () => {
+        loadPassedProblemsIntoPdf();
+      });
+
+      document.querySelectorAll('.pdf-mode-cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) pdfState.modes.add(cb.value);
+          else pdfState.modes.delete(cb.value);
+          regeneratePdfProblems(true);
+        });
+      });
+
+      document.querySelectorAll('.pdf-total-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pdfState.totalCount = parseInt(btn.dataset.pdfTotal, 10) || 8;
+          const inp = document.getElementById('pdfTotalCountInput');
+          if (inp) inp.value = pdfState.totalCount;
+          regeneratePdfProblems(true);
+        });
+      });
+
+      const totalInput = document.getElementById('pdfTotalCountInput');
+      if (totalInput) {
+        const handleTotal = (clamp) => {
+          const parsed = parseInt(totalInput.value, 10);
+          if (Number.isNaN(parsed)) {
+            if (clamp) totalInput.value = pdfState.totalCount;
+            return;
+          }
+          const clamped = Math.max(1, Math.min(40, parsed));
+          if (clamp) totalInput.value = clamped;
+          pdfState.totalCount = clamped;
+          regeneratePdfProblems(true);
+        };
+        totalInput.addEventListener('input', () => handleTotal(false));
+        totalInput.addEventListener('change', () => handleTotal(true));
+      }
+
+      document.querySelectorAll('.pdf-perpage-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextPerPage = parseInt(btn.dataset.pdfPerpage, 10) || 4;
+          const nextCols = parseInt(btn.dataset.pdfCols, 10) || (nextPerPage > 6 ? 2 : 1);
+          pdfState.perPage = nextPerPage;
+          pdfState.columns = nextCols;
+          const inp = document.getElementById('pdfPerPageInput');
+          if (inp) inp.value = pdfState.perPage;
+          computePdfPagesMeta();
+          syncPdfInputsFromState();
+          renderPdfPreview();
+        });
+      });
+
+      const perPageInput = document.getElementById('pdfPerPageInput');
+      if (perPageInput) {
+        const handlePerPage = (clamp) => {
+          const parsed = parseInt(perPageInput.value, 10);
+          if (Number.isNaN(parsed)) {
+            if (clamp) perPageInput.value = pdfState.perPage;
+            return;
+          }
+          const clamped = Math.max(1, Math.min(12, parsed));
+          if (clamp) perPageInput.value = clamped;
+          pdfState.perPage = clamped;
+          if (clamped > 6) pdfState.columns = 2;
+          else if (clamped < 6) pdfState.columns = 1;
+          computePdfPagesMeta();
+          syncPdfInputsFromState();
+          renderPdfPreview();
+        };
+        perPageInput.addEventListener('input', () => handlePerPage(false));
+        perPageInput.addEventListener('change', () => handlePerPage(true));
+      }
+
+      document.querySelectorAll('.pdf-ansmode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pdfState.answerMode = btn.dataset.pdfAnswerMode;
+          computePdfPagesMeta();
+          if (pdfState.answerMode === 'only') pdfState.previewPageIndex = 0;
+          syncPdfInputsFromState();
+          renderPdfPreview();
+        });
+      });
+
+      document.getElementById('pdfShowStepCheck')?.addEventListener('change', (e) => {
+        pdfState.showSteps = e.target.checked;
+        renderPdfPreview();
+      });
+
+      document.getElementById('pdfShowEqCheck')?.addEventListener('change', (e) => {
+        pdfState.showEq = e.target.checked;
+        renderPdfPreview();
+      });
+
+      document.getElementById('btnPdfPrevPage')?.addEventListener('click', () => {
+        if (pdfState.previewPageIndex > 0) {
+          pdfState.previewPageIndex--;
+          renderPdfPreview();
+        }
+      });
+
+      document.getElementById('btnPdfNextPage')?.addEventListener('click', () => {
+        if (pdfState.previewPageIndex < pdfState.pagesMeta.length - 1) {
+          pdfState.previewPageIndex++;
+          renderPdfPreview();
+        }
+      });
+
+      document.getElementById('btnPdfJumpAnswer')?.addEventListener('click', () => {
+        const currentMeta = pdfState.pagesMeta[pdfState.previewPageIndex];
+        if (!currentMeta) return;
+        const targetIsAns = !currentMeta.isAnswerPage;
+        const targetIdx = pdfState.pagesMeta.findIndex(
+          m => m.isAnswerPage === targetIsAns && m.problemPageIndex === currentMeta.problemPageIndex
+        );
+        if (targetIdx >= 0) {
+          pdfState.previewPageIndex = targetIdx;
+          renderPdfPreview();
+        }
+      });
+
+      document.getElementById('btnPdfRegenerate')?.addEventListener('click', () => {
+        regeneratePdfProblems(false);
+      });
+
+      document.getElementById('btnPdfDownload')?.addEventListener('click', downloadToshikiPdf);
+
+      document.getElementById('btnPdfPrint')?.addEventListener('click', () => {
+        if ((!pdfState.usePassedSet && !hasValidPdfSelection()) || pdfState.pagesMeta.length === 0) {
+          return;
+        }
+        buildToshikiPrintDom();
+        const originalTitle = document.title;
+        document.title = `等式変形ステップ_練習プリント_${pdfState.problems.length}問`;
+        const restoreTitle = () => { document.title = originalTitle; };
+        window.addEventListener('afterprint', restoreTitle, { once: true });
+        setTimeout(restoreTitle, 3000);
+        window.print();
+      });
+    }
+
+    function isPdfModalOpen() {
+      const modal = document.getElementById('pdfModal');
+      return Boolean(modal && modal.classList.contains('flex'));
+    }
+
+    function openPdfModal() {
+      clearTimers();
+      if (!pdfState.initialized) {
+        syncPdfStateFromApp();
+        bindPdfModalEvents();
+        pdfState.initialized = true;
+      }
+      syncPdfInputsFromState();
+      if (pdfState.problems.length === 0) {
+        regeneratePdfProblems(false);
+      } else {
+        computePdfPagesMeta();
+        renderPdfPreview();
+      }
+      const modal = document.getElementById('pdfModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (isPdfModalOpen()) renderPdfPreview();
+        });
+      }
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdfModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleAutoNext() {
+      autoAdvance = !autoAdvance;
+      const btn = document.getElementById('autoNextBtn');
+      const label = document.getElementById('autoNextLabel');
+      if (autoAdvance) {
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+        label.textContent = '自動送り: ON';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+        label.textContent = '自動送り: OFF';
+        if (autoNextTimer) {
+          clearTimeout(autoNextTimer);
+          autoNextTimer = null;
+          document.getElementById('autoProgressWrap').classList.add('hidden');
+        }
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('soundIcon');
+      icon.className = soundEnabled ? 'fa-solid fa-volume-high text-sm' : 'fa-solid fa-volume-xmark text-sm text-slate-400';
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      icon.className = isDark
+        ? 'fa-solid fa-sun text-sm text-amber-400'
+        : 'fa-solid fa-moon text-sm';
+    }
+
+    function toggleDarkMode() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyTheme(isDark);
+      try {
+        localStorage.setItem('math_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    }
+
+    function updateFullscreenIcon() {
+      const icon = document.getElementById('fullscreenIcon');
+      const btn = document.getElementById('fullscreenBtn');
+      const fs = isFullscreen();
+      icon.className = fs
+        ? 'fa-solid fa-compress text-sm text-indigo-600 dark:text-indigo-400'
+        : 'fa-solid fa-expand text-sm';
+      btn.title = fs ? '全画面表示を解除 [F / Esc]' : '全画面表示 [F]';
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!isFullscreen()) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          else if (el.msRequestFullscreen) el.msRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.msExitFullscreen) document.msExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (isPdfModalOpen()) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closePdfModal();
+        }
+        return;
+      }
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key >= '1' && e.key <= '4') {
+        e.preventDefault();
+        handleChoice(parseInt(e.key, 10) - 1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        if (problemCompleted) {
+          e.preventDefault();
+          nextProblem();
+        }
+      } else if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        openPdfModal();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        toggleDarkMode();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      fitEquation();
+      fitChoiceMath();
+    });
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        updateFullscreenIcon();
+        requestAnimationFrame(() => {
+          fitEquation();
+          fitChoiceMath();
+        });
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedTheme = localStorage.getItem('math_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme === 'dark' || (!savedTheme && prefersDark));
+      } catch (e) {
+        applyTheme(false);
+      }
+
+      // Initialize auto-advance pill appearance
+      autoAdvance = false;
+      toggleAutoNext();
+
+      try {
+        const savedStreak = parseInt(localStorage.getItem('toshikihenkei_target_streak'), 10);
+        if (VALID_TARGET_STREAKS.includes(savedStreak)) {
+          targetStreak = savedStreak;
+        }
+      } catch (e) {}
+      updateTargetStreakUI();
+
+      toggleMode('all');
+    });
+  </script>
+</body>
+</html>

@@ -2397,13 +2397,14 @@
               </div>
             </div>
             <div class="pdf-chip-row">
-              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="5">5問 (1列)</button>
-              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="6">6問 (1列)</button>
-              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="8">8問 (1列)</button>
-              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="10">10問 (1列)</button>
-              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="12">12問 (2列)</button>
-              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="16">16問 (2列)</button>
-              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="20">20問 (2列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="5" data-pdf-cols="1">5問 (1列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="6" data-pdf-cols="1">6問 (1列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="6" data-pdf-cols="2">6問 (2列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="8" data-pdf-cols="1">8問 (1列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="10" data-pdf-cols="1">10問 (1列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="12" data-pdf-cols="2">12問 (2列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="16" data-pdf-cols="2">16問 (2列)</button>
+              <button type="button" class="pdf-chip-btn pdf-perpage-btn" data-pdf-perpage="20" data-pdf-cols="2">20問 (2列)</button>
             </div>
             <div id="pdfPageCountSummary" class="pdf-summary-line"></div>
           </div>
@@ -2423,7 +2424,7 @@
               </button>
             </div>
             <label class="pdf-check-label">
-              <input id="pdfShowBlankCheck" type="checkbox" checked />
+              <input id="pdfShowBlankCheck" type="checkbox" />
               <span>問題用紙に解答欄（答え：＿＿）を表示する</span>
             </label>
             <label class="pdf-check-label">
@@ -4425,8 +4426,9 @@
         topic: 'mix',
         totalCount: 10,
         perPage: 10,
+        columns: 1,
         answerMode: 'both',
-        showBlank: true,
+        showBlank: false,
         showNotes: true,
         useCustomSet: false,
         problems: [],
@@ -4459,7 +4461,9 @@
           btn.classList.toggle('active', Number(btn.dataset.pdfTotal) === pdfState.totalCount);
         });
         document.querySelectorAll('.pdf-perpage-btn').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.pdfPerpage) === pdfState.perPage);
+          const val = Number(btn.dataset.pdfPerpage);
+          const cols = Number(btn.dataset.pdfCols) || (val > 10 ? 2 : 1);
+          btn.classList.toggle('active', val === pdfState.perPage && cols === pdfState.columns);
         });
         document.querySelectorAll('.pdf-ansmode-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.pdfAnswerMode === pdfState.answerMode);
@@ -4558,8 +4562,8 @@
         }
         const totalProblemPages = chunks.length;
         const pages = [];
-        chunks.forEach((chunk, pIdx) => {
-          if (pdfState.answerMode === 'both' || pdfState.answerMode === 'none') {
+        if (pdfState.answerMode === 'both' || pdfState.answerMode === 'none') {
+          chunks.forEach((chunk, pIdx) => {
             pages.push({
               isAnswerPage: false,
               problemPageIndex: pIdx,
@@ -4567,8 +4571,10 @@
               startNumber: chunk.startNumber,
               problems: chunk.problems
             });
-          }
-          if (pdfState.answerMode === 'both' || pdfState.answerMode === 'only') {
+          });
+        }
+        if (pdfState.answerMode === 'both' || pdfState.answerMode === 'only') {
+          chunks.forEach((chunk, pIdx) => {
             pages.push({
               isAnswerPage: true,
               problemPageIndex: pIdx,
@@ -4576,8 +4582,8 @@
               startNumber: chunk.startNumber,
               problems: chunk.problems
             });
-          }
-        });
+          });
+        }
         pdfState.pagesMeta = pages;
         if (pdfState.previewPageIndex >= pages.length) {
           pdfState.previewPageIndex = Math.max(0, pages.length - 1);
@@ -4585,9 +4591,9 @@
 
         const summaryEl = $('pdfPageCountSummary');
         if (summaryEl) {
-          const layoutText = perPage > 10 ? '2列レイアウト' : '1列レイアウト';
+          const layoutText = pdfState.columns === 2 ? '2列レイアウト' : '1列レイアウト';
           const ansText = pdfState.answerMode === 'both'
-            ? `（問題 ${totalProblemPages} ページ ＋ 答え ${totalProblemPages} ページ ＝ 計 ${pages.length} ページ）`
+            ? `（問題 ${totalProblemPages} ページ → 答え ${totalProblemPages} ページ ＝ 計 ${pages.length} ページ）`
             : pdfState.answerMode === 'only'
               ? `（答え用紙のみ 計 ${pages.length} ページ）`
               : `（問題用紙のみ 計 ${pages.length} ページ）`;
@@ -4910,7 +4916,7 @@
         const marginX = 104;
         const isAns = pageMeta.isAnswerPage;
         const perPage = Math.max(1, Math.min(20, pdfState.perPage));
-        const isTwoCol = perPage > 10;
+        const isTwoCol = pdfState.columns === 2;
 
         // Classic Exam-Print Header
         ctx.textAlign = 'left';
@@ -5301,7 +5307,7 @@
         if (!printContainer) return;
 
         const perPage = Math.max(1, Math.min(20, pdfState.perPage));
-        const isTwoCol = perPage > 10;
+        const isTwoCol = pdfState.columns === 2;
         const rowsPerCol = isTwoCol ? Math.ceil(perPage / 2) : perPage;
         const promptPt = isTwoCol
           ? (rowsPerCol >= 8 ? 9 : 10)
@@ -5443,7 +5449,10 @@
 
         document.querySelectorAll('.pdf-perpage-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            pdfState.perPage = parseInt(btn.dataset.pdfPerpage, 10) || 10;
+            const val = parseInt(btn.dataset.pdfPerpage, 10) || 10;
+            const cols = parseInt(btn.dataset.pdfCols, 10) || (val > 10 ? 2 : 1);
+            pdfState.perPage = val;
+            pdfState.columns = cols;
             const inp = $('pdfPerPageInput');
             if (inp) inp.value = String(pdfState.perPage);
             computePdfPagesMeta();
@@ -5463,6 +5472,8 @@
             const clamped = Math.max(1, Math.min(20, parsed));
             if (clamp) perPageInp.value = String(clamped);
             pdfState.perPage = clamped;
+            if (clamped > 10) pdfState.columns = 2;
+            else if (clamped !== 6) pdfState.columns = 1;
             computePdfPagesMeta();
             syncPdfInputsFromState();
             renderPdfPreview();
