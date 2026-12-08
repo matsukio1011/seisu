@@ -51,6 +51,27 @@ function formatSubset(path, elements) {
   return `{${included.join(", ")}}`;
 }
 
+// 部屋入れ・組分けの割り当て集計ヘルパー
+function evaluateRoomAssign(path, rooms = ["A", "B", "C"]) {
+  const groups = {};
+  rooms.forEach(r => { groups[r] = []; });
+  path.forEach((room, idx) => {
+    if (groups[room]) groups[room].push(idx + 1);
+  });
+  const emptyRooms = rooms.filter(r => groups[r].length === 0);
+  const countsText = rooms.map(r => `${r}:${groups[r].length}`).join(" ");
+  const membersText = rooms
+    .map(r => `${r}:{${groups[r].length > 0 ? groups[r].join(",") : "なし"}}`)
+    .join(" / ");
+  return {
+    groups,
+    emptyRooms,
+    hasEmpty: emptyRooms.length > 0,
+    countsText,
+    membersText
+  };
+}
+
 // ==========================================
 // 辞書式配列問題のファクトリ関数
 // ==========================================
@@ -356,6 +377,163 @@ function makeCardProblem({
   };
 }
 
+// ==========================================
+// 部屋入れ・組分け問題ファクトリ関数 (問題51)
+// ==========================================
+function makeRoomAssignProblem({ allowEmpty }) {
+  const rooms = ["A", "B", "C"];
+  return {
+    isDynamic: true,
+    isRoomAssign: true,
+    paramName: "人数",
+    unit: "人",
+    minParam: 3,
+    maxParam: 5,
+    defaultParam: 5,
+    currentParam: 5,
+    generate: function(people = 5, roomSubset = "ABC") {
+      const subsetMap = {
+        ABC: { activeRooms: ["A", "B", "C"], excludedRoom: null },
+        AB:  { activeRooms: ["A", "B"],      excludedRoom: "C" },
+        AC:  { activeRooms: ["A", "C"],      excludedRoom: "B" },
+        BC:  { activeRooms: ["B", "C"],      excludedRoom: "A" }
+      };
+      const { activeRooms, excludedRoom } = subsetMap[roomSubset] || subsetMap.ABC;
+      const isPairMode = activeRooms.length === 2;
+      const pairLabel = activeRooms.join("");
+
+      const columnLabels = Array.from({ length: people }, (_, i) => `${i + 1}人目`);
+      const slotCounts = Array.from({ length: people }, () => 3);
+      const totalAll = Math.pow(3, people);
+      const only1 = 3;
+      const only2PerPair = Math.pow(2, people) - 2;
+      const only2 = 3 * only2PerPair;
+      const emptyTotal = only1 + only2;
+      const validCount = totalAll - emptyTotal;
+      const roomStats = { totalAll, only1, only2PerPair, only2, emptyTotal, validCount };
+
+      if (isPairMode) {
+        const pairSlotCounts = Array.from({ length: people }, () => 2);
+        const pairAll = Math.pow(2, people);
+        const pairValid = pairAll - 2;
+        const pairStats = { pairAll, pairValid, monoCount: 2, threePairsTotal: pairValid * 3 };
+
+        if (allowEmpty) {
+          return {
+            title: `[51](1) ${people}人を部屋「${pairLabel}だけ」に入れる（${excludedRoom}は空・空き部屋可）`,
+            items: activeRooms,
+            firstItems: activeRooms,
+            depth: people,
+            allowRepeat: true,
+            columnLabels,
+            slotCounts: pairSlotCounts,
+            formula: `${pairSlotCounts.join(" × ")} = 2^${people} = ${pairAll}通り`,
+            sublines: null,
+            note: `部屋 ${activeRooms.join(", ")} の2部屋だけを使う入れ方（${excludedRoom}は0人）は 2の${people}乗 ＝ ${pairAll}通り です。このうち ${activeRooms[0]}のみ・${activeRooms[1]}のみの2通りを除くと、ちょうど ${pairLabel} の2部屋に入る ${pairValid}通り になります。`,
+            filterCondition: () => true,
+            conditionLabel: "すべて",
+            isRoomAssign: true,
+            allowEmptyRoom: true,
+            isPairMode: true,
+            roomSubset,
+            roomNames: activeRooms,
+            allRoomNames: rooms,
+            excludedRoom,
+            roomStats,
+            pairStats
+          };
+        }
+
+        return {
+          title: `[51](2) ${people}人を「${pairLabel}だけ」の2組に分ける（${excludedRoom}は空）`,
+          items: activeRooms,
+          firstItems: activeRooms,
+          depth: people,
+          allowRepeat: true,
+          columnLabels,
+          slotCounts: pairSlotCounts,
+          formula: `${pairAll} - 2 = ${pairValid}通り`,
+          sublines: [
+            { label: `${activeRooms.join(", ")} への入れ方すべて`, calc: `2^${people}`, val: `${pairAll}通り` },
+            { label: `1つの組だけに入る（除外）`, calc: `${activeRooms[0]}のみ・${activeRooms[1]}のみ`, val: `2通り` }
+          ],
+          note: `「${pairLabel}だけ」の2組に分ける（${excludedRoom}が空）場合、2択の樹形図全体 2^${people} = ${pairAll}通り から、${activeRooms[0]}のみ・${activeRooms[1]}のみの2通りを引いて ${pairAll} - 2 = ${pairValid}通り となります。AB・AC・BC の3組とも同じ形のため、2組だけは合計 ${pairValid} × 3 = ${pairValid * 3}通り です。`,
+          filterCondition: (path) => {
+            const used = new Set(path);
+            return activeRooms.every(r => used.has(r));
+          },
+          conditionLabel: `${activeRooms.join(", ")} 両方に1人以上（ちょうど${pairLabel}の2組）`,
+          isRoomAssign: true,
+          allowEmptyRoom: false,
+          isPairMode: true,
+          roomSubset,
+          roomNames: activeRooms,
+          allRoomNames: rooms,
+          excludedRoom,
+          roomStats,
+          pairStats
+        };
+      }
+
+      if (allowEmpty) {
+        return {
+          title: `[51](1) ${people}人を3つの部屋 A, B, C に入れる（空き部屋可）`,
+          items: rooms,
+          firstItems: rooms,
+          depth: people,
+          allowRepeat: true,
+          columnLabels,
+          slotCounts,
+          formula: `${slotCounts.join(" × ")} = 3^${people} = ${totalAll}通り`,
+          sublines: null,
+          note: `1人につき部屋 A, B, C の3通りの選び方があり、1人も入らない部屋があってもよいため、重複順列より 3の${people}乗 ＝ ${totalAll}通り となります。`,
+          filterCondition: () => true,
+          conditionLabel: "すべて",
+          isRoomAssign: true,
+          allowEmptyRoom: true,
+          isPairMode: false,
+          roomSubset: "ABC",
+          roomNames: rooms,
+          allRoomNames: rooms,
+          excludedRoom: null,
+          roomStats
+        };
+      }
+
+      return {
+        title: `[51](2) ${people}人を3つの組 A, B, C に分ける（空き組なし）`,
+        items: rooms,
+        firstItems: rooms,
+        depth: people,
+        allowRepeat: true,
+        columnLabels,
+        slotCounts,
+        formula: `${totalAll} - (${only1} + ${only2}) = ${validCount}通り`,
+        sublines: [
+          { label: `全体（空き組を許す入れ方）`, calc: `3^${people}`, val: `${totalAll}通り` },
+          { label: `1つの組だけに入る（2組が空）`, calc: `Aのみ・Bのみ・Cのみ`, val: `${only1}通り` },
+          { label: `2つの組だけに入る（1組が空）`, calc: `3 × (2^${people} - 2) = 3 × ${only2PerPair}`, val: `${only2}通り` },
+          { label: `空き組がある場合の合計（除外）`, calc: `${only1} + ${only2}`, val: `${emptyTotal}通り` }
+        ],
+        note: `「3つの組に分ける」ときはどの組にも少なくとも1人は入ります。(1)の全体（${totalAll}通り）から、1組だけになる場合（${only1}通り）と2組だけになる場合（${only2}通り）を引いて ${totalAll} - ${emptyTotal} = ${validCount}通り となります。`,
+        filterCondition: (path) => {
+          const used = new Set(path);
+          return rooms.every(r => used.has(r));
+        },
+        conditionLabel: "A, B, C すべてに1人以上（空き組なし）",
+        isRoomAssign: true,
+        allowEmptyRoom: false,
+        isPairMode: false,
+        roomSubset: "ABC",
+        roomNames: rooms,
+        allRoomNames: rooms,
+        excludedRoom: null,
+        roomStats
+      };
+    }
+  };
+}
+
 // プリセット問題データ
 const PROBLEMS = {
   // ==========================================
@@ -619,6 +797,11 @@ const PROBLEMS = {
       };
     }
   },
+  // ==========================================
+  // 【重複順列・組分け】部屋入れ・組分け (問題51)
+  // ==========================================
+  room_assign_allow_empty: makeRoomAssignProblem({ allowEmpty: true }),
+  room_assign_no_empty: makeRoomAssignProblem({ allowEmpty: false }),
   // ==========================================
   // 【教科書の定番問題】
   // ==========================================
@@ -912,6 +1095,7 @@ class TreeVisualizer {
     this.firstBranchFilter = "all";
     this.lastBranchFilter = "all";
     this.jankenWinnerFilter = "all";
+    this.roomSubsetFilter = "ABC";
     this.onlyMatchesFilter = false;
 
     // 範囲指定（何以上・何以下）の状態
@@ -974,6 +1158,9 @@ class TreeVisualizer {
       // じゃんけん勝者セレクター
       jankenWinnerContainer: document.getElementById("janken-winner-container"),
       jankenWinnerChips: document.getElementById("janken-winner-chips"),
+      // 部屋・組の絞り込みセレクター（問題51用）
+      roomSubsetContainer: document.getElementById("room-subset-container"),
+      roomSubsetChips: document.getElementById("room-subset-chips"),
       // 範囲指定セレクター
       rangeParamContainer: document.getElementById("range-param-container"),
       rangeNumInput: document.getElementById("range-num-input"),
@@ -1120,6 +1307,10 @@ class TreeVisualizer {
   }
 
   loadProblem(key) {
+    const isProblemSwitch = (key !== this.currentProblemKey);
+    if (isProblemSwitch) {
+      this.roomSubsetFilter = "ABC";
+    }
     this.currentProblemKey = key;
     const problemDef = PROBLEMS[key];
     this.stopAnimation();
@@ -1129,6 +1320,13 @@ class TreeVisualizer {
         this.currentProblem = problemDef.generate(problemDef.currentParam, this.jankenWinnerFilter);
         this.buildSubParamUI(problemDef);
         this.buildJankenWinnerUI(problemDef.currentParam);
+        if (this.dom.rangeParamContainer) this.dom.rangeParamContainer.classList.add("hide");
+        if (this.dom.roomSubsetContainer) this.dom.roomSubsetContainer.classList.add("hide");
+      } else if (problemDef.isRoomAssign) {
+        this.currentProblem = problemDef.generate(problemDef.currentParam, this.roomSubsetFilter);
+        this.buildSubParamUI(problemDef);
+        this.buildRoomSubsetUI();
+        if (this.dom.jankenWinnerContainer) this.dom.jankenWinnerContainer.classList.add("hide");
         if (this.dom.rangeParamContainer) this.dom.rangeParamContainer.classList.add("hide");
       } else if (problemDef.isRangeProblem) {
         const is4digit = (problemDef.depth === 4 || key.includes("4digit") || key.includes("3000"));
@@ -1144,6 +1342,7 @@ class TreeVisualizer {
         this.buildSubParamUI(problemDef);
         this.buildRangeUI(problemDef.currentParam, is4digit);
         if (this.dom.jankenWinnerContainer) this.dom.jankenWinnerContainer.classList.add("hide");
+        if (this.dom.roomSubsetContainer) this.dom.roomSubsetContainer.classList.add("hide");
       } else {
         this.currentProblem = problemDef.generate(problemDef.currentParam);
         this.buildSubParamUI(problemDef);
@@ -1152,6 +1351,9 @@ class TreeVisualizer {
         }
         if (this.dom.rangeParamContainer) {
           this.dom.rangeParamContainer.classList.add("hide");
+        }
+        if (this.dom.roomSubsetContainer) {
+          this.dom.roomSubsetContainer.classList.add("hide");
         }
       }
     } else {
@@ -1164,6 +1366,9 @@ class TreeVisualizer {
       }
       if (this.dom.rangeParamContainer) {
         this.dom.rangeParamContainer.classList.add("hide");
+      }
+      if (this.dom.roomSubsetContainer) {
+        this.dom.roomSubsetContainer.classList.add("hide");
       }
     }
 
@@ -1213,6 +1418,24 @@ class TreeVisualizer {
         <span class="badge-card">× (含まない)</span>
         <span style="margin-left: 10px; color: var(--accent-cyan);">対象集合: {${this.currentProblem.subsetElements.join(", ")}}</span>
       `;
+    } else if (this.currentProblem.isRoomAssign) {
+      if (this.currentProblem.isPairMode) {
+        badgeLabel = this.currentProblem.allowEmptyRoom ? "使う部屋と条件" : "使う組と条件";
+        const ruleText = this.currentProblem.allowEmptyRoom
+          ? `条件: ${this.currentProblem.excludedRoom}は空（${this.currentProblem.roomNames.join(", ")}の2択・空き部屋可）`
+          : `条件: ${this.currentProblem.excludedRoom}は空・${this.currentProblem.roomNames.join(", ")}両方に1人以上`;
+        badgesHtml = this.currentProblem.items
+          .map(item => `<span class="badge-card">${item}</span>`)
+          .join(" ") + ` <span style="margin-left: 10px; color: var(--accent-cyan);">${ruleText}</span>`;
+      } else {
+        badgeLabel = this.currentProblem.allowEmptyRoom ? "部屋と条件" : "組と条件";
+        const ruleText = this.currentProblem.allowEmptyRoom
+          ? "条件: 1人も入らない部屋があってもよい（重複順列）"
+          : "条件: A, B, C どの組にも1人以上入る（空き組なし）";
+        badgesHtml = this.currentProblem.items
+          .map(item => `<span class="badge-card">${item}</span>`)
+          .join(" ") + ` <span style="margin-left: 10px; color: var(--accent-cyan);">${ruleText}</span>`;
+      }
     } else if (this.currentProblem.isDictionary) {
       badgeLabel = "使用する文字 (辞書順)";
       badgesHtml = this.currentProblem.items
@@ -1292,6 +1515,33 @@ class TreeVisualizer {
       btn.addEventListener("click", () => {
         this.jankenWinnerFilter = opt.id;
         this.loadProblem("janken");
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  buildRoomSubsetUI() {
+    if (!this.dom.roomSubsetContainer) return;
+
+    this.dom.roomSubsetContainer.classList.remove("hide");
+    const container = this.dom.roomSubsetChips;
+    container.innerHTML = "";
+
+    const options = [
+      { id: "ABC", label: "すべて (A,B,C)" },
+      { id: "AB", label: "ABだけ" },
+      { id: "AC", label: "ACだけ" },
+      { id: "BC", label: "BCだけ" }
+    ];
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = `sub-chip ${opt.id === this.roomSubsetFilter ? "active" : ""}`;
+      btn.textContent = opt.label;
+      btn.title = `${opt.label}の樹形図を表示`;
+      btn.addEventListener("click", () => {
+        this.roomSubsetFilter = opt.id;
+        this.loadProblem(this.currentProblemKey);
       });
       container.appendChild(btn);
     });
@@ -1396,13 +1646,19 @@ class TreeVisualizer {
       const sublinesHtml = p.sublines
         .map(sub => `<div>• ${sub.label} → <code>${sub.calc}</code> = <span class="subline-val">${sub.val}</span></div>`)
         .join("");
-      
+      const headerLabel = (p.isRoomAssign && !p.allowEmptyRoom)
+        ? (p.isPairMode ? "2組だけの計算（全体 − 1組のみ）:" : "余事象による計算（全体 − 空き組あり）:")
+        : "場合分けの計算:";
+      const totalPrefix = (p.isRoomAssign && !p.allowEmptyRoom)
+        ? "求める通り数:"
+        : "合計:";
+
       formulaHtml = `
         <div class="formula-header">
-          <span class="formula-label">場合分けの計算:</span>
+          <span class="formula-label">${headerLabel}</span>
         </div>
         <div class="formula-sublines">${sublinesHtml}</div>
-        <div class="formula-total">合計: <strong>${p.formula}</strong></div>
+        <div class="formula-total">${totalPrefix} <strong>${p.formula}</strong></div>
       `;
     } else {
       formulaHtml = `
@@ -1668,6 +1924,89 @@ class TreeVisualizer {
         `;
         return;
       }
+    }
+
+    if (p.isRoomAssign) {
+      const stats = p.roomStats;
+      const branchMultiplier = firstChoices.length;
+      if (selFirst === "all" && selLast === "all") {
+        if (p.isPairMode) {
+          const ps = p.pairStats;
+          if (p.allowEmptyRoom) {
+            this.dom.insightContent.innerHTML = `
+              <div>${p.roomNames.join(", ")} の2部屋だけに入れる方法（${p.excludedRoom}は空・空き部屋可）は <strong style="color:var(--accent-cyan); font-size:1.05rem;">${ps.pairAll}通り</strong>（2の${p.depth}乗）です。</div>
+              <div style="margin-top: 4px; color: var(--text-sub);">そのうち ${p.roomNames[0]}のみ（1通り）と ${p.roomNames[1]}のみ（1通り）を除くと、ちょうど ${p.roomSubset} に入る <strong>${ps.pairValid}通り</strong> になります。</div>
+            `;
+          } else {
+            this.dom.insightContent.innerHTML = `
+              <div>「${p.roomSubset}だけ」の2組に分ける方法（${p.excludedRoom}は空）は <strong style="color:var(--accent-cyan); font-size:1.05rem;">${totalMatchCount}通り</strong>（2択全体 ${ps.pairAll}通り中）です。</div>
+              <div style="margin-top: 4px; color: var(--text-sub);">先頭の ${p.roomNames[0]}のみ と末尾の ${p.roomNames[1]}のみ の2通りがグレーで除外され、残り ${ps.pairValid}通り が緑色で強調されています。</div>
+              <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(255,255,255,0.1);">
+                👉 計算：<span class="insight-calc">2^${p.depth} − 2 ＝ ${ps.pairValid}通り</span>（AB・AC・BC の3組合計で ${ps.pairValid} × 3 ＝ ${ps.threePairsTotal}通り）
+              </div>
+            `;
+          }
+        } else if (p.allowEmptyRoom) {
+          this.dom.insightContent.innerHTML = `
+            <div>${p.depth}人を3つの部屋 A, B, C に入れる方法は全部で <strong style="color:var(--accent-cyan); font-size:1.05rem;">${totalMatchCount}通り</strong>（3の${p.depth}乗）です。</div>
+            <div style="margin-top: 4px; color: var(--text-sub);">(1)のうち空き部屋なしは <strong>${stats.validCount}通り</strong>、空き部屋ありは <strong>${stats.emptyTotal}通り</strong>（これが(2)につながります）。</div>
+            <div style="margin-top: 4px; color: var(--text-sub);">👆 上のボタンで【1人目】を A に選ぶと、全体が3等分された ${totalMatchCount / 3}通りの樹形図を拡大観察できます。</div>
+          `;
+        } else {
+          const altNote = p.depth === 5
+            ? `<div style="margin-top: 4px; color: var(--text-sub);">※ 人数分け別解: (3,1,1)型 60通り ＋ (2,2,1)型 90通り ＝ 150通り</div>`
+            : "";
+          this.dom.insightContent.innerHTML = `
+            <div>${p.depth}人を3つの組 A, B, C に分ける方法は全部で <strong style="color:var(--accent-cyan); font-size:1.05rem;">${totalMatchCount}通り</strong>（全体 ${stats.totalAll}通り中）です。</div>
+            <div style="margin-top: 4px; color: var(--text-sub);">空き組がある ${stats.emptyTotal}通り（1組のみ ${stats.only1}通り ＋ 2組のみ ${stats.only2}通り）が除外され、条件を満たす枝が緑色で強調されています。</div>
+            <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(255,255,255,0.1);">
+              👉 余事象の計算：<span class="insight-calc">${stats.totalAll} − (${stats.only1} ＋ ${stats.only2}) ＝ ${totalMatchCount}通り</span>
+            </div>
+            ${altNote}
+          `;
+        }
+        return;
+      }
+
+      if (selFirst !== "all" && selLast === "all") {
+        const branchCount = matchingLeaves.filter(l => l.path[0] === selFirst).length;
+        const branchTotalAll = this.leafNodes.filter(l => l.path[0] === selFirst).length;
+        const others = firstChoices.filter(x => x !== selFirst).join(", ");
+        const subNote = !p.allowEmptyRoom
+          ? `<div style="margin-top: 2px; color: var(--text-sub);">（枝の総数 ${branchTotalAll}通り中、${p.isPairMode ? "1組のみを除いた数" : "空き組なし"}が ${branchCount}通り）</div>`
+          : "";
+        this.dom.insightContent.innerHTML = `
+          <div>${firstColName}が <span class="insight-target">【${selFirst}】</span> のとき、条件を満たすのは <strong style="color:var(--accent-cyan); font-size:1.05rem;">${branchCount}通り</strong> です。</div>
+          ${subNote}
+          <div style="margin-top: 4px; color: var(--text-sub);">他の選択肢（${others}）のときも対称性より同じく各 <strong>${branchCount}通り</strong> になります。</div>
+          <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(255,255,255,0.1);">
+            👉 全体の計算：<span class="insight-calc">${branchCount}通り × ${branchMultiplier} ＝ ${totalMatchCount}通り</span>
+          </div>
+        `;
+        return;
+      }
+
+      if (selFirst === "all" && selLast !== "all") {
+        const count = matchingLeaves.filter(l => l.path[l.path.length - 1] === selLast).length;
+        this.dom.insightContent.innerHTML = `
+          <div>${lastColName}が <span class="insight-target">【${selLast}】</span> のとき、条件を満たすのは <strong style="color:var(--accent-cyan); font-size:1.05rem;">${count}通り</strong> です。</div>
+          <div style="margin-top: 4px; color: var(--text-sub);">どの部屋・組でも対称なため、各 ${count}通り ずつ存在します。</div>
+          <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(255,255,255,0.1);">
+            👉 全体の計算：<span class="insight-calc">${count}通り × ${branchMultiplier} ＝ ${totalMatchCount}通り</span>
+          </div>
+        `;
+        return;
+      }
+
+      const count = matchingLeaves.filter(l => l.path[0] === selFirst && l.path[l.path.length - 1] === selLast).length;
+      const relationNote = selFirst === selLast
+        ? `1人目と${lastColName}が同じ「${selFirst}」に入っています。`
+        : `1人目（${selFirst}）と${lastColName}（${selLast}）が異なる部屋・組に入っています。`;
+      this.dom.insightContent.innerHTML = `
+        <div>1人目が <span class="insight-target">【${selFirst}】</span> で、${lastColName}が <span class="insight-target">【${selLast}】</span> のとき、条件を満たすのは <strong style="color:var(--accent-cyan); font-size:1.05rem;">${count}通り</strong> です。</div>
+        <div style="margin-top: 4px; color: var(--text-sub);">${relationNote}</div>
+      `;
+      return;
     }
 
     if (selFirst === "all" && selLast === "all") {
@@ -2011,6 +2350,26 @@ class TreeVisualizer {
         const setName = formatSubset(leaf.path, this.currentProblem.subsetElements);
         const nameSuffix = setName === "∅" ? " (空集合)" : "";
         leafText.textContent = `➡ ${leaf.path.join("")}  ${setName}${nameSuffix}`;
+      } else if (this.currentProblem.isRoomAssign) {
+        const info = evaluateRoomAssign(leaf.path, this.currentProblem.roomNames);
+        if (this.currentProblem.isPairMode) {
+          if (info.hasEmpty) {
+            const usedOnly = this.currentProblem.roomNames.find(r => !info.emptyRooms.includes(r));
+            leafText.textContent = this.currentProblem.allowEmptyRoom
+              ? `➡ ${leaf.path.join("-")} [${info.countsText} (${usedOnly}のみ)]`
+              : `➡ ${leaf.path.join("-")} [${info.countsText} × ${usedOnly}のみ]`;
+          } else {
+            leafText.textContent = this.currentProblem.allowEmptyRoom
+              ? `➡ ${leaf.path.join("-")} [${info.countsText}]`
+              : `➡ ${leaf.path.join("-")} [${info.countsText} ○]`;
+          }
+        } else if (this.currentProblem.allowEmptyRoom) {
+          const emptyNote = info.hasEmpty ? ` (${info.emptyRooms.join(",")}空)` : "";
+          leafText.textContent = `➡ ${leaf.path.join("-")} [${info.countsText}${emptyNote}]`;
+        } else {
+          const status = info.hasEmpty ? `× ${info.emptyRooms.join(",")}空` : "○";
+          leafText.textContent = `➡ ${leaf.path.join("-")} [${info.countsText} ${status}]`;
+        }
       } else if (this.currentProblem.isJanken) {
         const jRes = evaluateJanken(leaf.path);
         leafText.textContent = `➡ ${leaf.path.join("")} [${jRes.label}]`;
@@ -2189,6 +2548,35 @@ class TreeVisualizer {
         const nameSuffix = setName === "∅" ? " (空集合)" : "";
         this.dom.currentPathVal.textContent = `${path.join(" → ")} 【部分集合: ${setName}${nameSuffix}】`;
         this.dom.currentPathVal.style.color = "var(--accent-cyan)";
+      } else if (this.currentProblem.isRoomAssign && targetNode.children.length === 0) {
+        const info = evaluateRoomAssign(path, this.currentProblem.roomNames);
+        if (this.currentProblem.isPairMode) {
+          const membersDisplay = `${info.membersText} / ${this.currentProblem.excludedRoom}:{空}`;
+          if (info.hasEmpty) {
+            const usedOnly = this.currentProblem.roomNames.find(r => !info.emptyRooms.includes(r));
+            if (this.currentProblem.allowEmptyRoom) {
+              this.dom.currentPathVal.textContent = `${path.join(" → ")} 【${membersDisplay}】 (${usedOnly}のみ)`;
+              this.dom.currentPathVal.style.color = "var(--accent-cyan)";
+            } else {
+              this.dom.currentPathVal.textContent = `${path.join(" → ")} 【${membersDisplay}】 (条件外: ${usedOnly}のみ)`;
+              this.dom.currentPathVal.style.color = "var(--accent-rose)";
+            }
+          } else if (this.currentProblem.allowEmptyRoom) {
+            this.dom.currentPathVal.textContent = `${path.join(" → ")} 【${membersDisplay}】 (${this.currentProblem.roomSubset}の両方に配置)`;
+            this.dom.currentPathVal.style.color = "var(--accent-cyan)";
+          } else {
+            this.dom.currentPathVal.textContent = `${path.join(" → ")} 【${membersDisplay}】 (条件合致 ○: ちょうど${this.currentProblem.roomSubset}の2組)`;
+            this.dom.currentPathVal.style.color = "var(--match-color)";
+          }
+        } else if (this.currentProblem.allowEmptyRoom) {
+          const emptyInfo = info.hasEmpty ? ` (空き: ${info.emptyRooms.join(",")})` : " (空きなし)";
+          this.dom.currentPathVal.textContent = `${path.join(" → ")} 【${info.membersText}】${emptyInfo}`;
+          this.dom.currentPathVal.style.color = "var(--accent-cyan)";
+        } else {
+          const statusText = info.hasEmpty ? ` (条件外: ${info.emptyRooms.join(",")}が空)` : " (条件合致 ○)";
+          this.dom.currentPathVal.textContent = `${path.join(" → ")} 【${info.membersText}】${statusText}`;
+          this.dom.currentPathVal.style.color = targetNode.isMatch ? "var(--match-color)" : "var(--accent-rose)";
+        }
       } else if (this.currentProblem.isJanken && targetNode.children.length === 0) {
         const jRes = evaluateJanken(path);
         const matchText = targetNode.isMatch ? " (条件合致)" : " (条件外)";

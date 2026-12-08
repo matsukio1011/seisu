@@ -83,6 +83,11 @@
               <option value="subset_problem">{a, b, c} の部分集合</option>
             </optgroup>
 
+            <optgroup label="🚪 【重複順列・組分け】部屋入れ・組分け">
+              <option value="room_assign_allow_empty">[51](1) 5人を3つの部屋 A, B, C に入れる（空き部屋可）</option>
+              <option value="room_assign_no_empty">[51](2) 5人を3つの組 A, B, C に分ける（空き組なし）</option>
+            </optgroup>
+
             <optgroup label="🎲 【コイン・じゃんけん】">
               <option value="coin">コイン投げ</option>
               <option value="janken">じゃんけん</option>
@@ -139,6 +144,14 @@
           <div id="janken-winner-container" class="sub-param-container hide">
             <span class="sub-param-label">🏆 勝つ人:</span>
             <div id="janken-winner-chips" class="sub-param-chips">
+              <!-- JSで動的生成 -->
+            </div>
+          </div>
+
+          <!-- 部屋・組の絞り込み選択バー（問題51用） -->
+          <div id="room-subset-container" class="sub-param-container hide">
+            <span class="sub-param-label">🚪 表示する部屋/組:</span>
+            <div id="room-subset-chips" class="sub-param-chips">
               <!-- JSで動的生成 -->
             </div>
           </div>

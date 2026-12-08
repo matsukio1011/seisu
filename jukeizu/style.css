@@ -395,6 +395,13 @@ html, body {
   box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
 }
 
+#room-subset-chips .sub-chip.active {
+  background: linear-gradient(135deg, #059669, #34d399);
+  color: #0f172a;
+  border-color: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+}
+
 /* 問題概要カード */
 .question-card .q-title {
   font-size: 0.95rem;
