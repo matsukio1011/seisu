@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>場合の数 解説アプリ（全10問）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 上部ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../index.html" class="portal-back-btn" title="ポータルへ戻る">← ポータル</a>
+        <div class="app-logo" aria-hidden="true">¥</div>
+        <div class="title-group">
+          <div class="app-title">場合の数 解説アプリ</div>
+          <div class="app-subtitle" id="appSubtitle">全10問収録</div>
+        </div>
+        <div class="topic-switcher" role="tablist" aria-label="問題番号">
+          <button class="topic-btn active" data-topic="coin" role="tab" aria-selected="true" title="[23] 硬貨の支払い金額">23</button>
+          <button class="topic-btn" data-topic="perm" role="tab" aria-selected="false" title="[32] 男子・女子の1列順列">32</button>
+          <button class="topic-btn" data-topic="ring" role="tab" aria-selected="false" title="[37] 8人が手をつなぐ輪">37</button>
+          <button class="topic-btn" data-topic="room" role="tab" aria-selected="false" title="[41] 部屋分け（重複順列）">41</button>
+          <button class="topic-btn" data-topic="circ" role="tab" aria-selected="false" title="[43] 円形テーブルの着席">43</button>
+          <button class="topic-btn" data-topic="bead" role="tab" aria-selected="false" title="[46] 首飾り（じゅず順列）">46</button>
+          <button class="topic-btn" data-topic="prism" role="tab" aria-selected="false" title="[47] 正三角柱の塗り分け">47</button>
+          <button class="topic-btn" data-topic="word" role="tab" aria-selected="false" title="[63] YOKOHAMAの8文字順列">63</button>
+          <button class="topic-btn" data-topic="symbead" role="tab" aria-selected="false" title="[66] 白1赤4青6の首飾り（対称あり）">66</button>
+          <button class="topic-btn" data-topic="dice" role="tab" aria-selected="false" title="[70] さいころ3回の目の大小">70</button>
+          <button class="topic-btn topic-list-btn" id="btnOpenTopicList" type="button" title="全問題の一覧から選ぶ">一覧</button>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <nav id="coinSubTabs" class="prob-tabs" role="tablist" aria-label="問題選択（硬貨）">
+          <button class="prob-tab active" data-prob="p1" role="tab" aria-selected="true">(1)</button>
+          <button class="prob-tab" data-prob="p2" role="tab" aria-selected="false">(2)</button>
+          <button class="prob-tab" data-prob="p3" role="tab" aria-selected="false">(3)</button>
+          <button class="prob-tab custom-tab" id="btnOpenCustom" type="button">自由設定</button>
+        </nav>
+
+        <nav id="permSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（順列）">
+          <button class="prob-tab active" data-perm-sub="s1" role="tab" aria-selected="true">(1)</button>
+          <button class="prob-tab" data-perm-sub="s2" role="tab" aria-selected="false">(2)</button>
+          <button class="prob-tab" data-perm-sub="s3" role="tab" aria-selected="false">(3)</button>
+          <button class="prob-tab" data-perm-sub="s4" role="tab" aria-selected="false">(4)</button>
+          <button class="prob-tab custom-tab" id="btnOpenPermCustom" type="button">人数設定</button>
+        </nav>
+
+        <nav id="roomSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（部屋分け）">
+          <button class="prob-tab active" data-room-mode="allow" role="tab" aria-selected="true">基本（空室あり）</button>
+          <button class="prob-tab" data-room-mode="noempty" role="tab" aria-selected="false">発展（空室なし）</button>
+          <button class="prob-tab custom-tab" id="btnOpenRoomCustom" type="button">人数・部屋設定</button>
+        </nav>
+
+        <nav id="circSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（円順列）">
+          <button class="prob-tab active" data-circ-sub="c1" role="tab" aria-selected="true">(1) 隣り合う</button>
+          <button class="prob-tab" data-circ-sub="c2" role="tab" aria-selected="false">(2) 向かい合う</button>
+          <button class="prob-tab custom-tab" id="btnOpenCircCustom" type="button">人数設定</button>
+        </nav>
+
+        <nav id="ringSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（37）">
+          <button class="prob-tab active" type="button">基本（円順列）</button>
+          <button class="prob-tab custom-tab" id="btnOpenRingCustom" type="button">人数設定</button>
+        </nav>
+
+        <nav id="beadSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（46）">
+          <button class="prob-tab active" type="button">じゅず順列</button>
+          <button class="prob-tab custom-tab" id="btnOpenBeadCustom" type="button">玉の数設定</button>
+        </nav>
+
+        <nav id="prismSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="解法選択（47）">
+          <button class="prob-tab active" data-prism-method="m1" role="tab" aria-selected="true">解法1：底面2色 (₅C₂×2!)</button>
+          <button class="prob-tab" data-prism-method="m2" role="tab" aria-selected="false">解法2：回転6通り (5!÷6)</button>
+        </nav>
+
+        <nav id="wordSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（63）">
+          <button class="prob-tab active" data-word-sub="w1" role="tab" aria-selected="true">(1) 偶数番目</button>
+          <button class="prob-tab" data-word-sub="w2" role="tab" aria-selected="false">(2) 指定順</button>
+        </nav>
+
+        <nav id="symBeadSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（66）">
+          <button class="prob-tab active" data-sym-sub="b1" role="tab" aria-selected="true">(1) 全部</button>
+          <button class="prob-tab" data-sym-sub="b2" role="tab" aria-selected="false">(2) 赤が隣り合わない</button>
+        </nav>
+
+        <nav id="diceSubTabs" class="prob-tabs is-hidden" role="tablist" aria-label="問題選択（70）">
+          <button class="prob-tab active" data-dice-sub="d1" role="tab" aria-selected="true">(1) <span class="math-var">a</span> &lt; <span class="math-var">b</span> &lt; <span class="math-var">c</span></button>
+          <button class="prob-tab" data-dice-sub="d2" role="tab" aria-selected="false">(2) <span class="math-var">a</span> ≦ <span class="math-var">b</span> ≦ <span class="math-var">c</span></button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <button id="btnToggleSpoiler" class="pill-btn" type="button" title="答えの自動表示・非表示を切り替え">金額数値を表示</button>
+        <button id="btnToggleTheme" class="pill-btn" type="button" title="ライト／ダークモード切り替え (D)">🌙 ダーク</button>
+        <button id="btnFullscreen" class="pill-btn" type="button" title="全画面表示 (F)">⛶ 全画面</button>
+      </div>
+    </header>
+
+    <!-- 問題文バナー（硬貨） -->
+    <section id="coinBanner" class="problem-banner" aria-label="問題文（23）">
+      <div class="problem-main">
+        <span class="prob-box-num">23</span>
+        <span class="prob-lead">次の場合，硬貨の一部または全部を使って，ちょうど支払うことができる金額は何通りあるか。</span>
+      </div>
+      <div class="problem-sub" id="problemSubText">
+        <span class="prob-sub-label">(1)</span>
+        <span class="prob-sub-body">10円硬貨 4枚，50円硬貨 1枚，100円硬貨 3枚</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（順列） -->
+    <section id="permBanner" class="problem-banner is-hidden" aria-label="問題文（32）">
+      <div class="problem-main">
+        <span class="prob-box-num">32</span>
+        <span id="permMainLead" class="prob-lead">女子5人，男子3人が1列に並ぶとき，次の並び方は何通りあるか。</span>
+      </div>
+      <div class="problem-sub" id="permSubText">
+        <span class="prob-sub-label">(1)</span>
+        <span class="prob-sub-body">女子5人が続いて並ぶ。</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（部屋分け） -->
+    <section id="roomBanner" class="problem-banner is-hidden" aria-label="問題文（41）">
+      <div class="problem-main">
+        <span class="prob-box-num">41</span>
+        <span id="roomMainLead" class="prob-lead">7人を，2つの部屋 A，B に入れる方法は何通りあるか。ただし，1人も入らない部屋があってもよいものとする。</span>
+      </div>
+      <div class="problem-sub" id="roomSubText">
+        <span class="prob-sub-label">基本（空室あり）</span>
+        <span class="prob-sub-body">7人・2部屋（A，B）</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（円順列） -->
+    <section id="circBanner" class="problem-banner is-hidden" aria-label="問題文（43）">
+      <div class="problem-main">
+        <span class="prob-box-num">43</span>
+        <span id="circMainLead" class="prob-lead">大人2人と子ども8人が円形のテーブルに着席するとき，次のような並び方は何通りあるか。</span>
+      </div>
+      <div class="problem-sub" id="circSubText">
+        <span class="prob-sub-label">(1)</span>
+        <span class="prob-sub-body">大人2人が隣り合う。</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（37） -->
+    <section id="ringBanner" class="problem-banner is-hidden" aria-label="問題文（37）">
+      <div class="problem-main">
+        <span class="prob-box-num">37</span>
+        <span id="ringMainLead" class="prob-lead">8人が手をつないで輪を作る方法は何通りあるか。</span>
+      </div>
+      <div class="problem-sub" id="ringSubText">
+        <span class="prob-sub-label">基本</span>
+        <span class="prob-sub-body">8人の円順列</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（46） -->
+    <section id="beadBanner" class="problem-banner is-hidden" aria-label="問題文（46）">
+      <div class="problem-main">
+        <span class="prob-box-num">46</span>
+        <span id="beadMainLead" class="prob-lead">色の異なる7個の玉を糸でつないで首飾りにする方法は何通りあるか。</span>
+      </div>
+      <div class="problem-sub" id="beadSubText">
+        <span class="prob-sub-label">じゅず順列</span>
+        <span class="prob-sub-body">7個の玉</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（47） -->
+    <section id="prismBanner" class="problem-banner is-hidden" aria-label="問題文（47）">
+      <div class="problem-main">
+        <span class="prob-box-num">47</span>
+        <span id="prismMainLead" class="prob-lead">正三角柱の5つの面を青，白，赤，黄，緑の5色すべてを使って塗り分ける方法は何通りあるか。</span>
+      </div>
+      <div class="problem-sub" id="prismSubText">
+        <span class="prob-sub-label">解法1</span>
+        <span class="prob-sub-body">底面2色を選んで側面を円順列（₅C₂ × 2!）</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（63） -->
+    <section id="wordBanner" class="problem-banner is-hidden" aria-label="問題文（63）">
+      <div class="problem-main">
+        <span class="prob-box-num">63</span>
+        <span class="prob-lead"><span class="math-num">YOKOHAMA</span> の8文字を1列に並べる。</span>
+      </div>
+      <div class="problem-sub" id="wordSubText">
+        <span class="prob-sub-label">(1)</span>
+        <span class="prob-sub-body">O と A が必ず偶数番目にあるものは何通りあるか。</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（66） -->
+    <section id="symBeadBanner" class="problem-banner is-hidden" aria-label="問題文（66）">
+      <div class="problem-main">
+        <span class="prob-box-num">66</span>
+        <span class="prob-lead">白玉1個，赤玉4個，青玉6個で環状の首飾りを作る。</span>
+      </div>
+      <div class="problem-sub" id="symBeadSubText">
+        <span class="prob-sub-label">(1)</span>
+        <span class="prob-sub-body">作り方は全部で何通りあるか。</span>
+      </div>
+    </section>
+
+    <!-- 問題文バナー（70） -->
+    <section id="diceBanner" class="problem-banner is-hidden" aria-label="問題文（70）">
+      <div class="problem-main">
+        <span class="prob-box-num">70</span>
+        <span class="prob-lead">1個のさいころを3回投げて出る目の数を順に <span class="math-var">a</span>，<span class="math-var">b</span>，<span class="math-var">c</span> とする。次の場合は何通りあるか。</span>
+      </div>
+      <div class="problem-sub" id="diceSubText">
+        <span class="prob-sub-label">(1)</span>
+        <span class="prob-sub-body"><span class="math-var">a</span> &lt; <span class="math-var">b</span> &lt; <span class="math-var">c</span></span>
+      </div>
+    </section>
+
+    <!-- メイン2カラムステージ（硬貨） -->
+    <main id="coinWorkspace" class="main-stage">
+      <!-- 左列: 硬貨ビジュアル & ステップ解説 -->
+      <section class="panel panel-left" aria-label="硬貨と解説ステップ">
+        <div class="coin-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">手持ちの硬貨</h2>
+              <span id="coinStateBadge" class="state-badge">元の硬貨</span>
+            </div>
+            <div class="coin-stage-actions">
+              <button id="btnPickMode" class="mini-btn" type="button" title="硬貨をクリックして金額を試せます">試しに選ぶ</button>
+            </div>
+          </div>
+
+          <div id="exchangeNotice" class="exchange-notice is-hidden"></div>
+          <div id="coinGroups" class="coin-groups"></div>
+
+          <div id="pickStatusBar" class="pick-status-bar is-hidden">
+            <div class="pick-info">
+              <span class="pick-sum-label">選んだ金額：</span>
+              <span id="pickSumValue" class="pick-sum-value math-num">0円</span>
+              <span id="pickAltNote" class="pick-alt-note"></span>
+            </div>
+            <button id="btnResetPick" class="mini-btn" type="button">選択リセット</button>
+          </div>
+        </div>
+
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="stepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="stepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+
+      <!-- 右列: 作れる金額マップ & 重複インスペクター -->
+      <section class="panel panel-right" aria-label="作れる金額マップと重複の確認">
+        <div class="map-header">
+          <div class="map-title-row">
+            <h2 class="section-title">作れる金額マップ（<span class="math-num">10</span>円きざみ）</h2>
+            <div id="mapViewToggle" class="segmented is-hidden" role="group" aria-label="マップ表示切り替え">
+              <button class="seg-btn active" data-map-view="original" type="button">元の硬貨で見る</button>
+              <button class="seg-btn" data-map-view="exchanged" type="button">両替後で見る</button>
+            </div>
+          </div>
+
+          <div class="stat-strip" id="statStrip">
+            <div class="stat-item">
+              <span class="stat-label">出し方（0円除く）</span>
+              <span id="statTotalWays" class="stat-val math-num">？通り</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">重複分</span>
+              <span id="statDuplicates" class="stat-val stat-warn math-num">？通り</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">支払える金額</span>
+              <span id="statUniqueCount" class="stat-val stat-accent math-num">？通り</span>
+            </div>
+          </div>
+
+          <div class="map-legend">
+            <span class="legend-item"><span class="swatch swatch-unique"></span>1通りで作れる</span>
+            <span class="legend-item"><span class="swatch swatch-dup"></span>重複あり（<span class="math-num">×2</span>以上）</span>
+            <span class="legend-item"><span class="swatch swatch-none"></span>作れない金額</span>
+          </div>
+        </div>
+
+        <div id="amountGridWrap" class="amount-grid-wrap"></div>
+
+        <div id="amountInspector" class="amount-inspector"></div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（順列 [32]） -->
+    <main id="permWorkspace" class="main-stage is-hidden">
+      <!-- 左列: 並び方ビジュアル & ステップ解説 -->
+      <section class="panel panel-left" aria-label="並び方ビジュアルと解説ステップ">
+        <div class="perm-visual-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">並び方のイメージ図</h2>
+            </div>
+            <div id="permVisualActions" class="coin-stage-actions"></div>
+          </div>
+          <div id="permVisualBody" class="perm-visual-body"></div>
+        </div>
+
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="permStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="permStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+
+      <!-- 右列: 自分で並べ替え実験室 & 計算のしくみ -->
+      <section class="panel panel-right" aria-label="実験室と計算のしくみ">
+        <div class="perm-lab-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">並べ替え実験室</h2>
+              <span class="lab-hint">2人をクリックして入れ替え</span>
+            </div>
+            <div class="coin-stage-actions">
+              <button id="btnLabOk" class="mini-btn" type="button">条件OKの例</button>
+              <button id="btnLabNg" class="mini-btn" type="button">条件NGの例</button>
+              <button id="btnLabReset" class="mini-btn" type="button">リセット</button>
+            </div>
+          </div>
+          <div id="permLabRow" class="perm-lab-row"></div>
+          <div id="permLabStatus" class="lab-status"></div>
+        </div>
+
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のしくみ（積の法則）と注意点</h2>
+          </div>
+          <div id="permBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（部屋分け [41]） -->
+    <main id="roomWorkspace" class="main-stage is-hidden">
+      <!-- 左列: 部屋分けビジュアル & ステップ解説 -->
+      <section class="panel panel-left" aria-label="部屋分けイメージと解説ステップ">
+        <div class="room-visual-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">部屋分け実験</h2>
+              <span class="lab-hint">人をクリックで部屋を切り替え</span>
+            </div>
+            <div class="coin-stage-actions">
+              <button id="btnRoomRandom" class="mini-btn" type="button">ランダム振り分け</button>
+              <button id="btnRoomAllA" class="mini-btn" type="button">全員A（空室例）</button>
+              <button id="btnRoomReset" class="mini-btn" type="button">リセット</button>
+            </div>
+          </div>
+
+          <div id="roomBoxes" class="room-boxes"></div>
+          <div id="roomPersonToggles" class="room-person-toggles"></div>
+          <div id="roomAssignCode" class="room-assign-code"></div>
+          <div id="roomVisualStatus" class="lab-status"></div>
+        </div>
+
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="roomStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="roomStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+
+      <!-- 右列: 人数ごとの増え方 & 内訳・誤答比較 -->
+      <section class="panel panel-right" aria-label="増え方と内訳の比較">
+        <div class="room-growth-stage">
+          <div class="section-head room-tree-head">
+            <div class="section-title-wrap">
+              <h2 id="roomRightTopTitle" class="section-title">樹形図（枝分かれ）</h2>
+              <div id="roomTreeDepthControls" class="tree-depth-controls" role="group" aria-label="樹形図の段数"></div>
+            </div>
+            <div id="roomRightModeToggle" class="segmented" role="group" aria-label="表示切り替え">
+              <button class="seg-btn active" data-room-view="tree" type="button">樹形図</button>
+              <button class="seg-btn" data-room-view="bars" type="button">増え方表</button>
+            </div>
+          </div>
+          <div id="roomGrowthBody" class="room-growth-body"></div>
+        </div>
+
+        <div class="room-detail-stage">
+          <div class="section-head">
+            <h2 class="section-title">内訳と「底・指数」の比較</h2>
+          </div>
+          <div id="roomDetailBody" class="room-detail-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（円順列 [43]） -->
+    <main id="circWorkspace" class="main-stage is-hidden">
+      <!-- 左列: 円形テーブル図 & ステップ解説 -->
+      <section class="panel panel-left" aria-label="円形テーブル図と解説ステップ">
+        <div class="circ-visual-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">円形テーブル図</h2>
+            </div>
+            <div id="circVisualActions" class="coin-stage-actions"></div>
+          </div>
+          <div id="circVisualBody" class="circ-visual-body"></div>
+          <div id="circRotationNote" class="circ-rot-note"></div>
+        </div>
+
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="circStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="circStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+
+      <!-- 右列: 席の入れ替え実験室 & 計算のしくみ -->
+      <section class="panel panel-right" aria-label="座席実験室と計算のしくみ">
+        <div class="perm-lab-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">席の入れ替え実験室</h2>
+              <span class="lab-hint">2つの席をクリックして入れ替え</span>
+            </div>
+            <div class="coin-stage-actions">
+              <button id="btnCircOk" class="mini-btn" type="button">条件OKの例</button>
+              <button id="btnCircNg" class="mini-btn" type="button">条件NGの例</button>
+              <button id="btnCircShift" class="mini-btn" type="button">1席回す（同じ並び）</button>
+            </div>
+          </div>
+          <div id="circLabRow" class="perm-lab-row"></div>
+          <div id="circLabStatus" class="lab-status"></div>
+        </div>
+
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のしくみ（積の法則）と注意点</h2>
+          </div>
+          <div id="circBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（[37] 手をつなぐ輪） -->
+    <main id="ringWorkspace" class="main-stage is-hidden">
+      <section class="panel panel-left" aria-label="輪の図と解説ステップ">
+        <div class="circ-visual-stage">
+          <div class="section-head">
+            <h2 class="section-title">手をつないだ輪の図</h2>
+            <div class="coin-stage-actions">
+              <button id="btnRingRotLeft" class="mini-btn" type="button">↺ 左回転</button>
+              <button id="btnRingRotRight" class="mini-btn" type="button">↻ 右回転</button>
+              <button id="btnRingShuffle" class="mini-btn" type="button">人2〜8を並び替え</button>
+              <button id="btnRingReset" class="mini-btn" type="button">リセット</button>
+            </div>
+          </div>
+          <div id="ringVisualBody" class="circ-visual-body"></div>
+        </div>
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="ringStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="ringStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+      <section class="panel panel-right" aria-label="回転による重なりと計算">
+        <div class="ring-shift-stage">
+          <div class="section-head">
+            <h2 class="section-title">回転して重なる8通りの1列（すべて同じ1つの輪）</h2>
+          </div>
+          <div id="ringShiftBody" class="ring-shift-body"></div>
+        </div>
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のしくみと注意点</h2>
+          </div>
+          <div id="ringBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（[46] 首飾り） -->
+    <main id="beadWorkspace" class="main-stage is-hidden">
+      <section class="panel panel-left" aria-label="首飾りの図と解説ステップ">
+        <div class="circ-visual-stage">
+          <div class="section-head">
+            <h2 class="section-title">首飾りの図</h2>
+            <div class="coin-stage-actions">
+              <button id="btnBeadRotLeft" class="mini-btn" type="button">↺ 左回転</button>
+              <button id="btnBeadRotRight" class="mini-btn" type="button">↻ 右回転</button>
+              <button id="btnBeadFlip" class="mini-btn" type="button">⇄ 裏返す（現在：表）</button>
+              <button id="btnBeadShuffle" class="mini-btn" type="button">玉を並び替え</button>
+            </div>
+          </div>
+          <div id="beadVisualBody" class="circ-visual-body"></div>
+          <div id="beadFlipNote" class="circ-rot-note"></div>
+        </div>
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="beadStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="beadStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+      <section class="panel panel-right" aria-label="表裏のペア比較と計算">
+        <div class="bead-compare-stage">
+          <div class="section-head">
+            <h2 class="section-title">表と裏の比較（同じ1つの首飾り）</h2>
+          </div>
+          <div id="beadCompareBody" class="bead-compare-body"></div>
+        </div>
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のしくみと注意点</h2>
+          </div>
+          <div id="beadBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（[47] 正三角柱の塗り分け） -->
+    <main id="prismWorkspace" class="main-stage is-hidden">
+      <section class="panel panel-left" aria-label="正三角柱の立体図と解説ステップ">
+        <div class="circ-visual-stage">
+          <div class="section-head">
+            <h2 class="section-title">正三角柱の立体図</h2>
+            <div class="coin-stage-actions">
+              <button id="btnPrismRot120" class="mini-btn" type="button">↻ 120° 回転</button>
+              <button id="btnPrismFlipUD" class="mini-btn" type="button">↕ 上下反転</button>
+              <button id="btnPrismReverseSides" class="mini-btn" type="button">側面を逆回りにする</button>
+              <button id="btnPrismReset" class="mini-btn" type="button">リセット</button>
+            </div>
+          </div>
+          <div id="prismVisualBody" class="circ-visual-body"></div>
+          <div id="prismActionNote" class="lab-status is-ok"></div>
+        </div>
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="prismStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="prismStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+      <section class="panel panel-right" aria-label="全20通り一覧と計算">
+        <div class="prism-gallery-stage">
+          <div class="section-head">
+            <h2 class="section-title">全20通り一覧（上下10組 × 側面2通り）</h2>
+          </div>
+          <div id="prismGalleryBody" class="prism-gallery-body"></div>
+        </div>
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のまとめとよくある誤答</h2>
+          </div>
+          <div id="prismBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（[63] YOKOHAMA） -->
+    <main id="wordWorkspace" class="main-stage is-hidden">
+      <section class="panel panel-left" aria-label="文字配列イメージとステップ解説">
+        <div class="circ-visual-stage">
+          <div class="section-head">
+            <h2 class="section-title">8文字の並びイメージ</h2>
+            <div id="wordVisualActions" class="coin-stage-actions"></div>
+          </div>
+          <div id="wordVisualBody" class="word-visual-body"></div>
+        </div>
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="wordStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="wordStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+      <section class="panel panel-right" aria-label="文字入れ替え実験室と計算">
+        <div class="perm-lab-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">文字入れ替え実験室</h2>
+              <span class="lab-hint">2文字をクリックして入れ替え</span>
+            </div>
+            <div class="coin-stage-actions">
+              <button id="btnWordOk" class="mini-btn" type="button">条件OKの例</button>
+              <button id="btnWordNg" class="mini-btn" type="button">条件NGの例</button>
+            </div>
+          </div>
+          <div id="wordLabRow" class="perm-lab-row"></div>
+          <div id="wordLabStatus" class="lab-status"></div>
+        </div>
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のしくみと注意点</h2>
+          </div>
+          <div id="wordBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（[66] 白1・赤4・青6 の首飾り） -->
+    <main id="symBeadWorkspace" class="main-stage is-hidden">
+      <section class="panel panel-left" aria-label="11個の首飾りとステップ解説">
+        <div class="circ-visual-stage">
+          <div class="section-head">
+            <h2 class="section-title">首飾りと対称軸の図（白玉固定）</h2>
+            <div class="coin-stage-actions">
+              <button id="btnSymFlip" class="mini-btn" type="button">⇄ 裏返す（左右反転）</button>
+              <button id="btnSymExSym" class="mini-btn" type="button">対称な例</button>
+              <button id="btnSymExAsym" class="mini-btn" type="button">非対称な例</button>
+            </div>
+          </div>
+          <div id="symBeadVisualBody" class="circ-visual-body"></div>
+          <div id="symBeadStatus" class="lab-status"></div>
+        </div>
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="symBeadStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="symBeadStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+      <section class="panel panel-right" aria-label="左右対称パターン一覧と計算">
+        <div class="prism-gallery-stage">
+          <div class="section-head">
+            <h2 class="section-title">左右対称なパターン一覧（クリックで表示）</h2>
+          </div>
+          <div id="symGalleryBody" class="sym-gallery-body"></div>
+        </div>
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のまとめと注意点</h2>
+          </div>
+          <div id="symBeadBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- メイン2カラムステージ（[70] さいころ3回の目） -->
+    <main id="diceWorkspace" class="main-stage is-hidden">
+      <section class="panel panel-left" aria-label="さいころの目とステップ解説">
+        <div class="circ-visual-stage">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">さいころ3回の目</h2>
+              <span class="lab-hint">さいころをクリックして目を変更</span>
+            </div>
+          </div>
+          <div id="diceVisualBody" class="dice-visual-body"></div>
+          <div id="diceVisualStatus" class="lab-status"></div>
+        </div>
+        <div class="steps-stage">
+          <div class="section-head">
+            <h2 class="section-title">考え方のステップ</h2>
+            <span id="diceStepProgressLabel" class="step-progress-label">ステップ 1 / 4</span>
+          </div>
+          <div id="diceStepsBoard" class="steps-board"></div>
+        </div>
+      </section>
+      <section class="panel panel-right" aria-label="全組一覧と計算">
+        <div class="prism-gallery-stage">
+          <div class="section-head room-tree-head">
+            <h2 class="section-title">すべての組一覧（クリックでさいころに反映）</h2>
+            <div id="diceFilterControls" class="tree-depth-controls is-hidden">
+              <button class="mini-btn active" data-dice-filter="all" type="button">すべて(56)</button>
+              <button class="mini-btn" data-dice-filter="diff" type="button">全異(20)</button>
+              <button class="mini-btn" data-dice-filter="same2" type="button">2同(30)</button>
+              <button class="mini-btn" data-dice-filter="same3" type="button">3同(6)</button>
+            </div>
+          </div>
+          <div id="diceGalleryBody" class="dice-gallery-body"></div>
+        </div>
+        <div class="perm-breakdown-stage">
+          <div class="section-head">
+            <h2 class="section-title">計算のまとめと注意点</h2>
+          </div>
+          <div id="diceBreakdownBody" class="perm-breakdown-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部コントロールバー -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <div id="stepDots" class="step-dots" aria-label="ステップ進捗"></div>
+        <div id="stepCounter" class="step-counter math-num">1 / 4</div>
+        <div id="guideBar" class="guide-bar"></div>
+      </div>
+      <div class="footer-controls">
+        <button id="btnReset" class="ctrl-btn" type="button" title="最初へ (R)">最初へ</button>
+        <button id="btnPrevStep" class="ctrl-btn" type="button" title="戻る (←)">← 戻る</button>
+        <button id="btnNextStep" class="ctrl-btn primary" type="button" title="次へ (→ / Space)">次へ →</button>
+        <button id="btnShowAll" class="ctrl-btn" type="button" title="すべて表示 (A)">すべて表示</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 自由設定モーダル -->
+  <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="customModalTitle" class="modal-title">硬貨の枚数を自由に設定</h2>
+        <button id="btnCloseCustom" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">各硬貨の枚数を設定して，両替のルールと作れる金額の仕組みを確認できます。</p>
+        <div class="custom-presets">
+          <button class="preset-chip" data-preset="p500" type="button">500円あり例題 (10円×4, 50円×2, 100円×1, 500円×2)</button>
+          <button class="preset-chip" data-preset="pChain" type="button">全連鎖例題 (10円×5, 50円×2, 100円×5, 500円×1)</button>
+          <button class="preset-chip" data-preset="pClean" type="button">重複なし例 (10円×3, 50円×1, 100円×4, 500円×1)</button>
+        </div>
+
+        <div class="stepper-grid">
+          <div class="stepper-row">
+            <span class="stepper-label"><span class="math-num">10</span>円硬貨</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj" data-denom="10" data-delta="-1" type="button">−</button>
+              <input id="input10" class="step-input math-num" type="number" min="0" max="15" value="4" />
+              <button class="step-adj" data-denom="10" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">0〜15枚</span>
+          </div>
+
+          <div class="stepper-row">
+            <span class="stepper-label"><span class="math-num">50</span>円硬貨</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj" data-denom="50" data-delta="-1" type="button">−</button>
+              <input id="input50" class="step-input math-num" type="number" min="0" max="10" value="2" />
+              <button class="step-adj" data-denom="50" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">0〜10枚</span>
+          </div>
+
+          <div class="stepper-row">
+            <span class="stepper-label"><span class="math-num">100</span>円硬貨</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj" data-denom="100" data-delta="-1" type="button">−</button>
+              <input id="input100" class="step-input math-num" type="number" min="0" max="10" value="1" />
+              <button class="step-adj" data-denom="100" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">0〜10枚</span>
+          </div>
+
+          <div class="stepper-row">
+            <span class="stepper-label"><span class="math-num">500</span>円硬貨</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj" data-denom="500" data-delta="-1" type="button">−</button>
+              <input id="input500" class="step-input math-num" type="number" min="0" max="5" value="2" />
+              <button class="step-adj" data-denom="500" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">0〜5枚</span>
+          </div>
+        </div>
+        <div id="customErrorMsg" class="custom-error is-hidden">少なくとも1枚以上の硬貨を設定してください。</div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelCustom" class="ctrl-btn" type="button">キャンセル</button>
+        <button id="btnApplyCustom" class="ctrl-btn primary" type="button">この硬貨で解説する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人数設定モーダル（順列 [32]） -->
+  <div id="permCustomModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="permCustomModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="permCustomModalTitle" class="modal-title">女子・男子の人数を設定</h2>
+        <button id="btnClosePermCustom" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">女子・男子の人数を変えて，(1)〜(4)の考え方と答えの変化を確認できます。</p>
+        <div class="custom-presets">
+          <button class="preset-chip" data-perm-preset="default32" type="button">問題[32] (女子5人・男子3人)</button>
+          <button class="preset-chip" data-perm-preset="small" type="button">人数少なめ (女子3人・男子2人)</button>
+          <button class="preset-chip" data-perm-preset="impossible" type="button">隣り合わない不可能例 (女子2人・男子4人)</button>
+        </div>
+        <div class="stepper-grid">
+          <div class="stepper-row">
+            <span class="stepper-label">女子の人数</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj perm-step-adj" data-target="inputGirls" data-delta="-1" type="button">−</button>
+              <input id="inputGirls" class="step-input math-num" type="number" min="1" max="6" value="5" />
+              <button class="step-adj perm-step-adj" data-target="inputGirls" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">1〜6人</span>
+          </div>
+          <div class="stepper-row">
+            <span class="stepper-label">男子の人数</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj perm-step-adj" data-target="inputBoys" data-delta="-1" type="button">−</button>
+              <input id="inputBoys" class="step-input math-num" type="number" min="1" max="5" value="3" />
+              <button class="step-adj perm-step-adj" data-target="inputBoys" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">1〜5人</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelPermCustom" class="ctrl-btn" type="button">キャンセル</button>
+        <button id="btnApplyPermCustom" class="ctrl-btn primary" type="button">この人数で解説する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人数・部屋設定モーダル（部屋分け [41]） -->
+  <div id="roomCustomModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="roomCustomModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="roomCustomModalTitle" class="modal-title">人数と部屋数を設定</h2>
+        <button id="btnCloseRoomCustom" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">人数と部屋数を変えて，重複順列の計算と内訳の変化を確認できます。</p>
+        <div class="custom-presets">
+          <button class="preset-chip" data-room-preset="default41" type="button">問題[41] (7人・2部屋)</button>
+          <button class="preset-chip" data-room-preset="small" type="button">小さめ例 (4人・2部屋)</button>
+          <button class="preset-chip" data-room-preset="three" type="button">3部屋例 (5人・3部屋)</button>
+        </div>
+        <div class="stepper-grid">
+          <div class="stepper-row">
+            <span class="stepper-label">人数</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj room-step-adj" data-target="inputRoomPeople" data-delta="-1" type="button">−</button>
+              <input id="inputRoomPeople" class="step-input math-num" type="number" min="1" max="8" value="7" />
+              <button class="step-adj room-step-adj" data-target="inputRoomPeople" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">1〜8人</span>
+          </div>
+          <div class="stepper-row">
+            <span class="stepper-label">部屋数</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj room-step-adj" data-target="inputRoomCount" data-delta="-1" type="button">−</button>
+              <input id="inputRoomCount" class="step-input math-num" type="number" min="2" max="3" value="2" />
+              <button class="step-adj room-step-adj" data-target="inputRoomCount" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">2〜3部屋</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelRoomCustom" class="ctrl-btn" type="button">キャンセル</button>
+        <button id="btnApplyRoomCustom" class="ctrl-btn primary" type="button">この設定で解説する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人数設定モーダル（円順列 [43]） -->
+  <div id="circCustomModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="circCustomModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="circCustomModalTitle" class="modal-title">子どもの人数を設定（大人2人固定）</h2>
+        <button id="btnCloseCircCustom" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">大人2人に対して子どもの人数を変え，隣り合い・向かい合いの変化を確認できます。</p>
+        <div class="custom-presets">
+          <button class="preset-chip" data-circ-preset="default43" type="button">問題[43] (大人2・子ども8)</button>
+          <button class="preset-chip" data-circ-preset="small" type="button">少なめ例 (大人2・子ども4)</button>
+          <button class="preset-chip" data-circ-preset="odd" type="button">奇数例・向かい合い不可 (大人2・子ども3)</button>
+        </div>
+        <div class="stepper-grid">
+          <div class="stepper-row">
+            <span class="stepper-label">子どもの人数</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj circ-step-adj" data-delta="-1" type="button">−</button>
+              <input id="inputCircChildren" class="step-input math-num" type="number" min="2" max="8" value="8" />
+              <button class="step-adj circ-step-adj" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">2〜8人</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelCircCustom" class="ctrl-btn" type="button">キャンセル</button>
+        <button id="btnApplyCircCustom" class="ctrl-btn primary" type="button">この人数で解説する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 問題一覧モーダル -->
+  <div id="topicListModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="topicListModalTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <h2 id="topicListModalTitle" class="modal-title">問題一覧から選ぶ（全10問）</h2>
+        <button id="btnCloseTopicList" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="topic-list-grid">
+          <button class="topic-list-card" data-jump-topic="coin" type="button"><span class="tl-num">[23]</span><span class="tl-name">硬貨の支払い金額</span><span class="tl-desc">両替で重複をなくす</span></button>
+          <button class="topic-list-card" data-jump-topic="perm" type="button"><span class="tl-num">[32]</span><span class="tl-name">男女の1列順列</span><span class="tl-desc">隣り合う・両端・隣り合わない</span></button>
+          <button class="topic-list-card" data-jump-topic="ring" type="button"><span class="tl-num">[37]</span><span class="tl-name">8人が手をつなぐ輪</span><span class="tl-desc">基本の円順列 (n−1)!</span></button>
+          <button class="topic-list-card" data-jump-topic="room" type="button"><span class="tl-num">[41]</span><span class="tl-name">7人を2部屋に入れる</span><span class="tl-desc">重複順列と樹形図</span></button>
+          <button class="topic-list-card" data-jump-topic="circ" type="button"><span class="tl-num">[43]</span><span class="tl-name">円形テーブルの着席</span><span class="tl-desc">大人2人が隣り合う・向かい合う</span></button>
+          <button class="topic-list-card" data-jump-topic="bead" type="button"><span class="tl-num">[46]</span><span class="tl-name">7個の玉の首飾り</span><span class="tl-desc">じゅず順列 (n−1)! / 2</span></button>
+          <button class="topic-list-card" data-jump-topic="prism" type="button"><span class="tl-num">[47]</span><span class="tl-name">正三角柱の塗り分け</span><span class="tl-desc">立体の円順列（5色）</span></button>
+          <button class="topic-list-card" data-jump-topic="word" type="button"><span class="tl-num">[63]</span><span class="tl-name">YOKOHAMAの並び</span><span class="tl-desc">同じものを含む順列・指定順</span></button>
+          <button class="topic-list-card" data-jump-topic="symbead" type="button"><span class="tl-num">[66]</span><span class="tl-name">白1・赤4・青6の首飾り</span><span class="tl-desc">左右対称を含むじゅず順列</span></button>
+          <button class="topic-list-card" data-jump-topic="dice" type="button"><span class="tl-num">[70]</span><span class="tl-name">さいころ3回の目の大小</span><span class="tl-desc">組合せ C と重複組合せ H</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人数設定モーダル（[37]） -->
+  <div id="ringCustomModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ringCustomModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="ringCustomModalTitle" class="modal-title">輪を作る人数を設定</h2>
+        <button id="btnCloseRingCustom" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stepper-grid">
+          <div class="stepper-row">
+            <span class="stepper-label">人数</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj ring-step-adj" data-delta="-1" type="button">−</button>
+              <input id="inputRingN" class="step-input math-num" type="number" min="3" max="10" value="8" />
+              <button class="step-adj ring-step-adj" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">3〜10人</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelRingCustom" class="ctrl-btn" type="button">キャンセル</button>
+        <button id="btnApplyRingCustom" class="ctrl-btn primary" type="button">この人数で解説する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 玉の数設定モーダル（[46]） -->
+  <div id="beadCustomModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="beadCustomModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="beadCustomModalTitle" class="modal-title">首飾りの玉の数を設定</h2>
+        <button id="btnCloseBeadCustom" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stepper-grid">
+          <div class="stepper-row">
+            <span class="stepper-label">玉の個数</span>
+            <div class="stepper-ctrl">
+              <button class="step-adj bead-step-adj" data-delta="-1" type="button">−</button>
+              <input id="inputBeadN" class="step-input math-num" type="number" min="3" max="8" value="7" />
+              <button class="step-adj bead-step-adj" data-delta="1" type="button">＋</button>
+            </div>
+            <span class="stepper-range math-num">3〜8個</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelBeadCustom" class="ctrl-btn" type="button">キャンセル</button>
+        <button id="btnApplyBeadCustom" class="ctrl-btn primary" type="button">この個数で解説する</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="perm.js"></script>
+  <script src="room.js"></script>
+  <script src="circ.js"></script>
+  <script src="extra.js"></script>
+  <script src="adv.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
