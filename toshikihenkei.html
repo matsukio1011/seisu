@@ -311,7 +311,7 @@
       </div>
 
       <!-- Mode Selector (multi-select supported) -->
-      <div id="modeSelector" class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 text-xs font-bold shrink-0" title="クリックで複数選択できます">
+      <div id="modeSelector" class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-0.5 text-xs font-bold shrink-0" title="クリックで複数選択できます">
         <button data-mode="all" onclick="toggleMode('all')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">ランダム</button>
         <button data-mode="add" onclick="toggleMode('add')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">たし算</button>
         <button data-mode="sub" onclick="toggleMode('sub')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">ひき算</button>
@@ -319,6 +319,7 @@
         <button data-mode="int_frac" onclick="toggleMode('int_frac')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">整数と分数</button>
         <button data-mode="frac_paren" onclick="toggleMode('frac_paren')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">分数×カッコ</button>
         <button data-mode="root_frac" onclick="toggleMode('root_frac')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">ルート</button>
+        <button data-mode="solve_eq" onclick="toggleMode('solve_eq')" class="mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer">等式の変形</button>
       </div>
 
       <!-- Right Stats & Controls -->
@@ -399,6 +400,22 @@
           </div>
         </div>
 
+        <!-- Compact Sub-filter & Direct Problem Picker for 等式の変形 -->
+        <div id="solveEqSubBar" class="hidden shrink-0 flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 mb-2 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px]">
+          <div class="flex items-center gap-1 flex-wrap">
+            <span class="font-extrabold text-indigo-600 dark:text-indigo-400 mr-0.5">範囲:</span>
+            <button type="button" data-solve-group="all" onclick="setSolveEqGroup('all')" class="solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer">全30問</button>
+            <button type="button" data-solve-group="p34" onclick="setSolveEqGroup('p34')" class="solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer">P.34</button>
+            <button type="button" data-solve-group="p35" onclick="setSolveEqGroup('p35')" class="solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer">P.35</button>
+            <button type="button" data-solve-group="p36" onclick="setSolveEqGroup('p36')" class="solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer">P.36</button>
+            <button type="button" id="solveEqOrderBtn" onclick="toggleSolveEqOrder()" class="ml-1 px-2 py-0.5 rounded-md font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer">出題: ランダム</button>
+          </div>
+          <div class="flex items-center gap-1 min-w-0">
+            <label for="solveEqPicker" class="font-bold text-slate-500 dark:text-slate-400 shrink-0">問題:</label>
+            <select id="solveEqPicker" onchange="jumpToSolveEqProblem(this.value)" class="max-w-[230px] bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 rounded-md px-1.5 py-0.5 font-bold text-[11px] cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500 truncate"></select>
+          </div>
+        </div>
+
         <!-- Center Equation Canvas (strictly no scroll, auto-scaled) -->
         <div id="eqViewport" class="flex-1 min-h-0 flex items-center justify-center overflow-hidden relative px-2">
           <div id="eqScaleWrap" class="eq-grid text-2xl lg:text-3xl text-slate-900 dark:text-slate-100">
@@ -435,7 +452,7 @@
         <div class="shrink-0 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-5 rounded-full bg-indigo-500"></span>
-            <h2 class="text-xs lg:text-sm font-extrabold text-slate-700 dark:text-slate-200">
+            <h2 id="rightPaneTitle" class="text-xs lg:text-sm font-extrabold text-slate-700 dark:text-slate-200">
               次の式を4択から選択
             </h2>
           </div>
@@ -612,6 +629,10 @@
               <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
                 <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="root_frac" checked>
                 <span>ルート</span>
+              </label>
+              <label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer text-[11px] font-bold">
+                <input type="checkbox" class="pdf-mode-cb w-3.5 h-3.5 accent-indigo-600" value="solve_eq">
+                <span>等式の変形</span>
               </label>
             </div>
           </div>
@@ -2378,6 +2399,1114 @@
       return getStarterRoot3();
     }
 
+    // =========================================================================
+    // 2B. 等式の変形 (30 Curated Problems from 等式の変形261213_134231.xdw)
+    // =========================================================================
+    function renderKaTeXString(tex) {
+      const displayTex = String(tex || '').replace(/\\frac\{/g, '\\dfrac{');
+      try {
+        return katex.renderToString(`\\displaystyle ${displayTex}`, {
+          throwOnError: false,
+          displayMode: false
+        });
+      } catch (e) {
+        return escapeHtmlText(tex);
+      }
+    }
+
+    function renderRichMathHtml(str) {
+      return String(str || '').split(/\$([^$]+)\$/g).map((part, idx) => {
+        if (idx % 2 === 1) {
+          return `<span class="inline-block align-middle mx-0.5">${renderKaTeXString(part)}</span>`;
+        }
+        return escapeHtmlText(part);
+      }).join('');
+    }
+
+    function stripMathDelimiters(str) {
+      return String(str || '')
+        .replace(/\$([^$]+)\$/g, (_, tex) => {
+          return tex
+            .replace(/\\dfrac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+            .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+            .replace(/\\pi\s*/g, 'π')
+            .replace(/\\times/g, '×')
+            .replace(/\\cdot/g, '·')
+            .replace(/[{}]/g, '')
+            .trim();
+        });
+    }
+
+    function splitEquationLatex(eqLatex) {
+      const s = String(eqLatex || '');
+      const eqIdx = s.indexOf('=');
+      if (eqIdx === -1) return { lhs: s.trim(), rhs: '' };
+      return {
+        lhs: s.slice(0, eqIdx).trim(),
+        rhs: s.slice(eqIdx + 1).trim()
+      };
+    }
+
+    const SOLVE_EQ_BANK = [
+      // -------------------- P.34 (10問) --------------------
+      {
+        id: 'p34_1', group: 'p34', sourceLabel: 'P.34 ①',
+        pickerLabel: 'P.34 ① 2x + y = 5 [y]',
+        origLatex: '2x + y = 5', targetVar: 'y',
+        steps: [
+          {
+            name: '移項',
+            action: '$2x$ を移項する',
+            latex: 'y = 5 - 2x',
+            distractors: [
+              { action: '$2x$ を移項する', latex: 'y = 5 + 2x', reason: '移項するときは符号（＋と－）を逆にする必要があります。' },
+              { action: '$2x$ を移項する', latex: 'y = 2x - 5', reason: '右辺にもとからある 5 の符号は変わらず、移項した 2x が -2x になります。' },
+              { action: '両辺を $2$ で割る', latex: 'x + y = \\dfrac{5}{2}', reason: 'y について解くには、まず 2x を右辺へ移項します。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_2', group: 'p34', sourceLabel: 'P.34 ②',
+        pickerLabel: 'P.34 ② -3x + y = 9 [y]',
+        origLatex: '-3x + y = 9', targetVar: 'y',
+        steps: [
+          {
+            name: '移項',
+            action: '$-3x$ を移項する',
+            latex: 'y = 9 + 3x',
+            distractors: [
+              { action: '$-3x$ を移項する', latex: 'y = 9 - 3x', reason: '-3x を右辺へ移項するときは符号が逆の +3x になります。' },
+              { action: '$-3x$ を移項する', latex: 'y = -9 - 3x', reason: '右辺にもとからある 9 の符号は変わりません。' },
+              { action: '両辺を $-3$ で割る', latex: 'x + y = -3', reason: 'y について解くには、まず -3x を右辺へ移項します。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_3', group: 'p34', sourceLabel: 'P.34 ③',
+        pickerLabel: 'P.34 ③ 2y = 4 - x [x]',
+        origLatex: '2y = 4 - x', targetVar: 'x',
+        steps: [
+          {
+            name: '移項',
+            action: '$2y$ と $-x$ を移項する',
+            latex: 'x = 4 - 2y',
+            distractors: [
+              { action: '$2y$ と $-x$ を移項する', latex: 'x = 4 + 2y', reason: '左辺の 2y を右辺に移項するときは -2y に符号が変わります。' },
+              { action: '$2y$ と $-x$ を移項する', latex: 'x = -4 - 2y', reason: '右辺に残る 4 の符号はそのままです。' },
+              { action: '$4$ を移項する', latex: '-x = 2y + 4', reason: '右辺の 4 を左辺に移項すると 2y - 4 = -x となります。x を左辺に移項しましょう。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_4', group: 'p34', sourceLabel: 'P.34 ④',
+        pickerLabel: 'P.34 ④ 2a - b = c [a]',
+        origLatex: '2a - b = c', targetVar: 'a',
+        steps: [
+          {
+            name: '移項',
+            action: '$-b$ を移項する',
+            latex: '2a = b + c',
+            distractors: [
+              { action: '$-b$ を移項する', latex: '2a = c - b', reason: '-b を右辺に移項するときは符号を変えて +b にします。' },
+              { action: '$2a$ を移項する', latex: '-b = c + 2a', reason: '2a を移項しても -2a になり、求めたい文字 a が孤立しません。' },
+              { action: '両辺を $2$ で割る', latex: 'a - b = \\dfrac{c}{2}', reason: '2 で割るときは左辺の -b も 2 で割る必要があります。先に -b を移項しましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $2$ で割る',
+            latex: 'a = \\dfrac{b + c}{2}',
+            distractors: [
+              { action: '両辺を $2$ で割る', latex: 'a = \\dfrac{b}{2} + c', reason: '右辺の c も 2 で割る必要があります。' },
+              { action: '両辺を $2$ で割る', latex: 'a = \\dfrac{2}{b + c}', reason: '分子と分母が逆になっています。両辺を 2 で割るので分母が 2 です。' },
+              { action: '両辺から $2$ を引く', latex: 'a = b + c - 2', reason: '2a の 2 はかけ算されているので、引くのではなく 2 で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_5', group: 'p34', sourceLabel: 'P.34 ⑤',
+        pickerLabel: 'P.34 ⑤ 4x - y = 16 [x]',
+        origLatex: '4x - y = 16', targetVar: 'x',
+        steps: [
+          {
+            name: '移項',
+            action: '$-y$ を移項する',
+            latex: '4x = y + 16',
+            distractors: [
+              { action: '$-y$ を移項する', latex: '4x = 16 - y', reason: '-y を右辺に移項すると符号が逆の +y になります。' },
+              { action: '$-y$ を移項する', latex: '4x = y - 16', reason: '右辺の 16 の符号は変わりません。' },
+              { action: '両辺を $4$ で割る', latex: 'x - y = 4', reason: '4 で割る場合は -y も 4 で割らなければなりません。まず -y を移項しましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $4$ で割る',
+            latex: 'x = \\dfrac{y}{4} + 4',
+            distractors: [
+              { action: '両辺を $4$ で割る', latex: 'x = \\dfrac{y}{4} + 16', reason: '右辺の 16 も 4 で割って 4 にする必要があります。' },
+              { action: '両辺を $4$ で割る', latex: 'x = y + 4', reason: '右辺の y も 4 で割る必要があります。' },
+              { action: '両辺を $4$ で割る', latex: 'x = 4y + 4', reason: '4 で割るとき y は 4y ではなく y/4 になります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_6', group: 'p34', sourceLabel: 'P.34 ⑥',
+        pickerLabel: 'P.34 ⑥ 7x - 2y = 4 [x]',
+        origLatex: '7x - 2y = 4', targetVar: 'x',
+        steps: [
+          {
+            name: '移項',
+            action: '$-2y$ を移項する',
+            latex: '7x = 2y + 4',
+            distractors: [
+              { action: '$-2y$ を移項する', latex: '7x = 4 - 2y', reason: '-2y を移項するので符号を変えて +2y にします。' },
+              { action: '$-2y$ を移項する', latex: '7x = 2y - 4', reason: '右辺の 4 の符号はそのままです。' },
+              { action: '両辺を $7$ で割る', latex: 'x - 2y = \\dfrac{4}{7}', reason: '先に -2y を移項してから 7 で割りましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $7$ で割る',
+            latex: 'x = \\dfrac{2y + 4}{7}',
+            distractors: [
+              { action: '両辺を $7$ で割る', latex: 'x = \\dfrac{2y}{7} + 4', reason: '右辺の +4 も 7 で割る必要があります。' },
+              { action: '両辺を $7$ で割る', latex: 'x = \\dfrac{7}{2y + 4}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺から $7$ を引く', latex: 'x = 2y - 3', reason: '7x の 7 はかけられているので、引くのではなく 7 で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_7', group: 'p34', sourceLabel: 'P.34 ⑦',
+        pickerLabel: 'P.34 ⑦ 4x + 3y = 15 [y]',
+        origLatex: '4x + 3y = 15', targetVar: 'y',
+        steps: [
+          {
+            name: '移項',
+            action: '$4x$ を移項する',
+            latex: '3y = 15 - 4x',
+            distractors: [
+              { action: '$4x$ を移項する', latex: '3y = 15 + 4x', reason: '4x を右辺に移項すると符号が逆の -4x になります。' },
+              { action: '$4x$ を移項する', latex: '3y = 4x - 15', reason: '右辺の 15 の符号はそのまま +15、移項する 4x が -4x です。' },
+              { action: '両辺を $3$ で割る', latex: '4x + y = 5', reason: '左辺の 4x も 3 で割る必要があります。まず 4x を移項しましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $3$ で割る',
+            latex: 'y = 5 - \\dfrac{4}{3}x',
+            distractors: [
+              { action: '両辺を $3$ で割る', latex: 'y = 15 - \\dfrac{4}{3}x', reason: '15 も 3 で割って 5 にする必要があります。' },
+              { action: '両辺を $3$ で割る', latex: 'y = 5 - \\dfrac{3}{4}x', reason: '4x を 3 で割るので分母が 3、分子が 4 になります。' },
+              { action: '両辺を $3$ で割る', latex: 'y = 5 - 4x', reason: '-4x も 3 で割る必要があります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_8', group: 'p34', sourceLabel: 'P.34 ⑧',
+        pickerLabel: 'P.34 ⑧ 9x - 4y = 8 [y]',
+        origLatex: '9x - 4y = 8', targetVar: 'y',
+        steps: [
+          {
+            name: '移項',
+            action: '$9x$ を移項する',
+            latex: '-4y = 8 - 9x',
+            distractors: [
+              { action: '$9x$ を移項する', latex: '-4y = 8 + 9x', reason: '9x を移項するので符号が -9x になります。' },
+              { action: '$9x$ を移項する', latex: '4y = 8 - 9x', reason: '-4y のマイナスを消してはいけません。' },
+              { action: '$9x$ を移項する', latex: '-4y = 9x - 8', reason: '右辺の 8 は移項しないので符号は変わりません。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $-4$ で割る',
+            latex: 'y = -2 + \\dfrac{9}{4}x',
+            distractors: [
+              { action: '両辺を $-4$ で割る', latex: 'y = -2 - \\dfrac{9}{4}x', reason: '-9x を -4 で割ると、マイナス÷マイナスでプラスになります。' },
+              { action: '両辺を $-4$ で割る', latex: 'y = 2 - \\dfrac{9}{4}x', reason: '-4 で割るので 8 ÷ (-4) = -2 になります。' },
+              { action: '両辺を $-4$ で割る', latex: 'y = -2 + \\dfrac{4}{9}x', reason: '9 を 4 で割るので 9/4 になります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_9', group: 'p34', sourceLabel: 'P.34 ⑨',
+        pickerLabel: 'P.34 ⑨ 3a - 5b = c [b]',
+        origLatex: '3a - 5b = c', targetVar: 'b',
+        steps: [
+          {
+            name: '移項',
+            action: '$3a$ を移項する',
+            latex: '-5b = -3a + c',
+            distractors: [
+              { action: '$3a$ を移項する', latex: '-5b = 3a + c', reason: '3a を右辺に移項すると -3a に符号が変わります。' },
+              { action: '$3a$ を移項する', latex: '5b = -3a + c', reason: '-5b のマイナスを忘れないようにしましょう。' },
+              { action: '$3a$ を移項する', latex: '-5b = -3a - c', reason: '右辺の c の符号はそのまま +c です。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $-5$ で割る',
+            latex: 'b = \\dfrac{3}{5}a - \\dfrac{1}{5}c',
+            distractors: [
+              { action: '両辺を $-5$ で割る', latex: 'b = \\dfrac{3}{5}a + \\dfrac{1}{5}c', reason: '+c を -5 で割るので、符号がマイナス（-1/5 c）になります。' },
+              { action: '両辺を $-5$ で割る', latex: 'b = -\\dfrac{3}{5}a + \\dfrac{1}{5}c', reason: '-5 で割るので -3a ÷ (-5) はプラス、+c ÷ (-5) はマイナスになります。' },
+              { action: '両辺を $-5$ で割る', latex: 'b = \\dfrac{3}{5}a - c', reason: 'c も -5 で割る必要があります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p34_10', group: 'p34', sourceLabel: 'P.34 ⑩',
+        pickerLabel: 'P.34 ⑩ 7x + 8y = 2y - 6 [x]',
+        origLatex: '7x + 8y = 2y - 6', targetVar: 'x',
+        steps: [
+          {
+            name: '移項',
+            action: '$8y$ を移項する',
+            latex: '7x = 2y - 6 - 8y',
+            distractors: [
+              { action: '$8y$ を移項する', latex: '7x = 2y - 6 + 8y', reason: '+8y を右辺に移項すると符号が変わって -8y になります。' },
+              { action: '$8y$ を移項する', latex: '7x = 2y + 6 - 8y', reason: '右辺にもとからある -6 の符号は変わりません。' },
+              { action: '$2y$ を移項する', latex: '7x + 8y + 2y = -6', reason: 'x について解くので、y の項はすべて右辺に集めましょう。' }
+            ]
+          },
+          {
+            name: '計算',
+            action: '計算する',
+            latex: '7x = -6y - 6',
+            distractors: [
+              { action: '計算する', latex: '7x = 10y - 6', reason: '2y - 8y は 10y ではなく -6y です。' },
+              { action: '計算する', latex: '7x = 6y - 6', reason: '2 - 8 = -6 なので符号に注意しましょう。' },
+              { action: '計算する', latex: '7x = -12y', reason: '-6y と -6 は文字のある項と数の項なので、まとめることはできません。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $7$ で割る',
+            latex: 'x = \\dfrac{-6y - 6}{7}',
+            distractors: [
+              { action: '両辺を $7$ で割る', latex: 'x = \\dfrac{-6y}{7} - 6', reason: '右辺の -6 も 7 で割る必要があります。' },
+              { action: '両辺を $7$ で割る', latex: 'x = \\dfrac{7}{-6y - 6}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺を $7$ で割る', latex: 'x = \\dfrac{6y + 6}{7}', reason: '+7 で割るので分子の符号は変わりません。' }
+            ]
+          }
+        ]
+      },
+
+      // -------------------- P.35 (10問) --------------------
+      {
+        id: 'p35_1', group: 'p35', sourceLabel: 'P.35 ①',
+        pickerLabel: 'P.35 ① a + b = 180 - c [c]',
+        origLatex: 'a + b = 180 - c', targetVar: 'c',
+        steps: [
+          {
+            name: '移項',
+            action: '$a, b, -c$ を移項する',
+            latex: 'c = 180 - a - b',
+            distractors: [
+              { action: '$a, b, -c$ を移項する', latex: 'c = 180 + a + b', reason: 'a と b を右辺へ移項すると符号が逆の -a - b になります。' },
+              { action: '$a, b, -c$ を移項する', latex: 'c = -180 + a + b', reason: '右辺に残る 180 の符号はそのままです。' },
+              { action: '$a, b$ を移項する', latex: 'c = 180 - a + b', reason: 'b も右辺へ移項するので -b になります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_2', group: 'p35', sourceLabel: 'P.35 ②',
+        pickerLabel: 'P.35 ② 5x - 2y = 3 [x]',
+        origLatex: '5x - 2y = 3', targetVar: 'x',
+        steps: [
+          {
+            name: '移項',
+            action: '$-2y$ を移項する',
+            latex: '5x = 2y + 3',
+            distractors: [
+              { action: '$-2y$ を移項する', latex: '5x = 3 - 2y', reason: '-2y を移項するので符号が逆の +2y になります。' },
+              { action: '$-2y$ を移項する', latex: '5x = 2y - 3', reason: '右辺の 3 の符号はそのまま +3 です。' },
+              { action: '両辺を $5$ で割る', latex: 'x - 2y = \\dfrac{3}{5}', reason: '先に -2y を移項してから 5 で割りましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $5$ で割る',
+            latex: 'x = \\dfrac{2y + 3}{5}',
+            distractors: [
+              { action: '両辺を $5$ で割る', latex: 'x = \\dfrac{2y}{5} + 3', reason: '右辺の 3 も 5 で割る必要があります。' },
+              { action: '両辺を $5$ で割る', latex: 'x = \\dfrac{5}{2y + 3}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺から $5$ を引く', latex: 'x = 2y - 2', reason: '5 がかけられているので、引くのではなく 5 で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_3', group: 'p35', sourceLabel: 'P.35 ③',
+        pickerLabel: 'P.35 ③ 5x + 6y = 2 [x]',
+        origLatex: '5x + 6y = 2', targetVar: 'x',
+        steps: [
+          {
+            name: '移項',
+            action: '$6y$ を移項する',
+            latex: '5x = -6y + 2',
+            distractors: [
+              { action: '$6y$ を移項する', latex: '5x = 6y + 2', reason: '+6y を右辺に移項すると -6y になります。' },
+              { action: '$6y$ を移項する', latex: '5x = -6y - 2', reason: '右辺の 2 の符号は変わりません。' },
+              { action: '両辺を $5$ で割る', latex: 'x + 6y = \\dfrac{2}{5}', reason: '先に 6y を右辺へ移項しましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $5$ で割る',
+            latex: 'x = -\\dfrac{6}{5}y + \\dfrac{2}{5}',
+            distractors: [
+              { action: '両辺を $5$ で割る', latex: 'x = -\\dfrac{6}{5}y + 2', reason: '右辺の +2 も 5 で割る必要があります。' },
+              { action: '両辺を $5$ で割る', latex: 'x = -\\dfrac{5}{6}y + \\dfrac{5}{2}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺を $5$ で割る', latex: 'x = \\dfrac{6}{5}y + \\dfrac{2}{5}', reason: '-6y を +5 で割るので符号はマイナスのままです。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_4', group: 'p35', sourceLabel: 'P.35 ④',
+        pickerLabel: 'P.35 ④ a - 2y = 4x - 3a [x]',
+        origLatex: 'a - 2y = 4x - 3a', targetVar: 'x',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: '4x - 3a = a - 2y',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-4x - 3a = a - 2y', reason: '左辺と右辺をまるごと入れ替えるときは、どの項の符号も変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '4x + 3a = a - 2y', reason: 'まるごと入れ替えるときは -3a の符号はそのままです。' },
+              { action: '$4x$ を移項する', latex: '4x = a - 2y - 3a', reason: '左辺と右辺をそのまま入れ替えると 4x - 3a = a - 2y になります。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$-3a$ を移項する',
+            latex: '4x = a - 2y + 3a',
+            distractors: [
+              { action: '$-3a$ を移項する', latex: '4x = a - 2y - 3a', reason: '-3a を移項するときは符号を逆にして +3a にします。' },
+              { action: '$-3a$ を移項する', latex: '4x = a + 2y + 3a', reason: '右辺の -2y の符号は変わりません。' },
+              { action: '$-2y$ を移項する', latex: '4x - 3a - 2y = a', reason: 'x について解くので -3a を右辺へ移項しましょう。' }
+            ]
+          },
+          {
+            name: '計算',
+            action: '計算する',
+            latex: '4x = 4a - 2y',
+            distractors: [
+              { action: '計算する', latex: '4x = -2a - 2y', reason: 'a + 3a は 4a になります。' },
+              { action: '計算する', latex: '4x = 3a - 2y', reason: '1a + 3a = 4a です。' },
+              { action: '計算する', latex: '4x = 2ay', reason: '4a と -2y は文字が違うのでまとめられません。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $4$ で割る',
+            latex: 'x = a - \\dfrac{1}{2}y',
+            distractors: [
+              { action: '両辺を $4$ で割る', latex: 'x = a - 2y', reason: '-2y も 4 で割って約分する必要があります。' },
+              { action: '両辺を $4$ で割る', latex: 'x = 4a - \\dfrac{1}{2}y', reason: '4a も 4 で割って a にする必要があります。' },
+              { action: '両辺を $4$ で割る', latex: 'x = a + \\dfrac{1}{2}y', reason: '+4 で割るので -2y の符号はマイナスのままです。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_5', group: 'p35', sourceLabel: 'P.35 ⑤',
+        pickerLabel: 'P.35 ⑤ S = vh [v]',
+        origLatex: 'S = vh', targetVar: 'v',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: 'vh = S',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-vh = S', reason: '左辺と右辺をまるごと入れ替えるだけなら符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: 'vh = -S', reason: '左辺と右辺を入れ替えても S の符号は変わりません。' },
+              { action: '両辺に $h$ をかける', latex: 'vh = Sh', reason: '右辺だけ h をかけてはいけません。まず左辺と右辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $h$ で割る',
+            latex: 'v = \\dfrac{S}{h}',
+            distractors: [
+              { action: '両辺を $h$ で割る', latex: 'v = \\dfrac{h}{S}', reason: 'S を h で割るので、S が分子、h が分母になります。' },
+              { action: '両辺に $h$ をかける', latex: 'v = Sh', reason: 'h がかけられているので、かけるのではなく h で割ります。' },
+              { action: '両辺から $h$ を引く', latex: 'v = S - h', reason: 'vh は v×h なので、引くのではなく h で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_2_1', group: 'p35', sourceLabel: 'P.35 (2) ①',
+        pickerLabel: 'P.35 (2) ① S = 2πrh [r]',
+        origLatex: 'S = 2\\pi rh', targetVar: 'r',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: '2\\pi rh = S',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-2\\pi rh = S', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '2\\pi rh = -S', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '両辺に $2\\pi h$ をかける', latex: 'r = 2\\pi hS', reason: 'かけるのではなく、あとで 2πh で割ります。まず両辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $2\\pi h$ で割る',
+            latex: 'r = \\dfrac{S}{2\\pi h}',
+            distractors: [
+              { action: '両辺を $2\\pi h$ で割る', latex: 'r = \\dfrac{2\\pi h}{S}', reason: '分子と分母が逆になっています。S が分子です。' },
+              { action: '両辺を $2\\pi$ で割る', latex: 'r = \\dfrac{S}{2\\pi}', reason: 'r にかけられている h も分母にもってくる必要があります。' },
+              { action: '両辺から $2\\pi h$ を引く', latex: 'r = S - 2\\pi h', reason: 'かけ算なので引くのではなく 2πh で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_2_2', group: 'p35', sourceLabel: 'P.35 (2) ②',
+        pickerLabel: 'P.35 (2) ② l = 2(a + b + c) [b]',
+        origLatex: 'l = 2(a + b + c)', targetVar: 'b',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: '2(a + b + c) = l',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-2(a + b + c) = l', reason: '左辺と右辺を入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '2(a + b + c) = -l', reason: '左辺と右辺を入れ替えるときは符号は変わりません。' },
+              { action: '右辺を展開する', latex: 'l = 2a + b + c', reason: '展開するなら b と c にも 2 を掛ける必要があります。まずは両辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $2$ で割る',
+            latex: 'a + b + c = \\dfrac{l}{2}',
+            distractors: [
+              { action: '両辺を $2$ で割る', latex: 'a + b + c = 2l', reason: '2 で割るので 2l ではなく l/2 になります。' },
+              { action: '両辺を $2$ で割る', latex: 'a + b + c = \\dfrac{2}{l}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺から $2$ を引く', latex: 'a + b + c = l - 2', reason: '2 がかけられているので引くのではなく 2 で割ります。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$a, c$ を移項する',
+            latex: 'b = \\dfrac{l}{2} - a - c',
+            distractors: [
+              { action: '$a, c$ を移項する', latex: 'b = \\dfrac{l}{2} + a + c', reason: 'a と c を移項するときは符号を変えて -a - c にします。' },
+              { action: '$a, c$ を移項する', latex: 'b = \\dfrac{l}{2} - a + c', reason: 'c も移項するので -c になります。' },
+              { action: '$a, c$ を移項する', latex: 'b = \\dfrac{l - a - c}{2}', reason: 'a と c は分母の 2 の上にのせてはいけません。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_2_3', group: 'p35', sourceLabel: 'P.35 (2) ③',
+        pickerLabel: 'P.35 (2) ③ S = vt + a [v]',
+        origLatex: 'S = vt + a', targetVar: 'v',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: 'vt + a = S',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: 'vt - a = S', reason: 'まるごと入れ替えるときは +a の符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '-vt + a = S', reason: 'まるごと入れ替えるときは vt の符号は変わりません。' },
+              { action: '両辺を $t$ で割る', latex: 'S = v + a', reason: 'S と a も t で割る必要があります。まず両辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$a$ を移項する',
+            latex: 'vt = S - a',
+            distractors: [
+              { action: '$a$ を移項する', latex: 'vt = S + a', reason: '+a を移項するときは符号を変えて -a にします。' },
+              { action: '$a$ を移項する', latex: 'vt = a - S', reason: '右辺にもとからある S は +S、移項した a が -a です。' },
+              { action: '両辺を $t$ で割る', latex: 'v + a = \\dfrac{S}{t}', reason: '先に +a を移項してから t で割りましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $t$ で割る',
+            latex: 'v = \\dfrac{S - a}{t}',
+            distractors: [
+              { action: '両辺を $t$ で割る', latex: 'v = \\dfrac{S}{t} - a', reason: '右辺の -a も t で割る必要があります。' },
+              { action: '両辺を $t$ で割る', latex: 'v = \\dfrac{t}{S - a}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺に $t$ をかける', latex: 'v = t(S - a)', reason: 't がかけられているので、かけるのではなく t で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_2_4', group: 'p35', sourceLabel: 'P.35 (2) ④',
+        pickerLabel: 'P.35 (2) ④ S = (a + b)h/2 [h]',
+        origLatex: 'S = \\dfrac{(a + b)h}{2}', targetVar: 'h',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: '\\dfrac{(a + b)h}{2} = S',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-\\dfrac{(a + b)h}{2} = S', reason: '左辺と右辺を入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '\\dfrac{(a + b)h}{2} = -S', reason: '左辺と右辺を入れ替えるときは符号は変わりません。' },
+              { action: '分母と分子を入れ替える', latex: '\\dfrac{2}{(a + b)h} = S', reason: '分母と分子をひっくり返してはいけません。左辺と右辺を入れ替えます。' }
+            ]
+          },
+          {
+            name: 'かける',
+            action: '両辺に $2$ をかける',
+            latex: '(a + b)h = 2S',
+            distractors: [
+              { action: '両辺に $2$ をかける', latex: '(a + b)h = \\dfrac{S}{2}', reason: '右辺にも 2 をかけるので 2S になります。' },
+              { action: '両辺に $2$ をかける', latex: '2(a + b)h = 2S', reason: '左辺の分母の 2 が約分されて消えるので 2 は残りません。' },
+              { action: '両辺に $2$ をかける', latex: '(a + b)h = S + 2', reason: '2 を足すのではなく 2 をかけます。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $a + b$ で割る',
+            latex: 'h = \\dfrac{2S}{a + b}',
+            distractors: [
+              { action: '両辺を $a + b$ で割る', latex: 'h = \\dfrac{2S}{a} + b', reason: '(a + b) 全体で割るので、分母に a + b が来ます。' },
+              { action: '両辺を $a + b$ で割る', latex: 'h = \\dfrac{a + b}{2S}', reason: '分子と分母が逆になっています。' },
+              { action: '$a + b$ を移項する', latex: 'h = 2S - a - b', reason: '(a + b) は h にかけられているので、移項ではなく (a + b) で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p35_2_5', group: 'p35', sourceLabel: 'P.35 (2) ⑤',
+        pickerLabel: 'P.35 (2) ⑤ m = (a + b + c)/2 [b]',
+        origLatex: 'm = \\dfrac{a + b + c}{2}', targetVar: 'b',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: '\\dfrac{a + b + c}{2} = m',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-\\dfrac{a + b + c}{2} = m', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '\\dfrac{a + b + c}{2} = -m', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '$a, c$ を移項する', latex: 'b = m - a - c', reason: '分母の 2 を払わずに分子の a, c だけを移項することはできません。' }
+            ]
+          },
+          {
+            name: 'かける',
+            action: '両辺に $2$ をかける',
+            latex: 'a + b + c = 2m',
+            distractors: [
+              { action: '両辺に $2$ をかける', latex: 'a + b + c = \\dfrac{m}{2}', reason: '右辺にも 2 をかけるので 2m になります。' },
+              { action: '両辺に $2$ をかける', latex: '2(a + b + c) = 2m', reason: '左辺は分母の 2 が約分されて消えます。' },
+              { action: '両辺に $2$ をかける', latex: 'a + b + c = m + 2', reason: '2 を足すのではなく 2 をかけます。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$a, c$ を移項する',
+            latex: 'b = 2m - a - c',
+            distractors: [
+              { action: '$a, c$ を移項する', latex: 'b = 2m + a + c', reason: 'a と c を移項するときは符号を変えて -a - c にします。' },
+              { action: '$a, c$ を移項する', latex: 'b = 2m - a + c', reason: 'c も移項するので符号を変えて -c にします。' },
+              { action: '$a, c$ を移項する', latex: 'b = m - a - c', reason: '2m の 2 が抜けています。' }
+            ]
+          }
+        ]
+      },
+
+      // -------------------- P.36 (10問) --------------------
+      {
+        id: 'p36_3_1', group: 'p36', sourceLabel: 'P.36 (3) ①',
+        pickerLabel: 'P.36 (3) ① 5y/x = 1/(3y) [x]',
+        origLatex: '\\dfrac{5y}{x} = \\dfrac{1}{3y}', targetVar: 'x',
+        steps: [
+          {
+            name: '分母を払う',
+            action: '両辺に $3xy$ をかける',
+            latex: '15y^2 = x',
+            distractors: [
+              { action: '両辺に $3xy$ をかける', latex: '15y = x', reason: '5y × 3y は 15y ではなく 15y^2 になります。' },
+              { action: '両辺に $3xy$ をかける', latex: '5y = 3x', reason: '両辺の分母の最小公倍数 3xy をかけましょう。' },
+              { action: '両辺に $3xy$ をかける', latex: '3x = 5y^2', reason: '左辺は 5y × 3y = 15y^2、右辺は 1 × x = x になります。' }
+            ]
+          },
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: 'x = 15y^2',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: 'x = -15y^2', reason: '左辺と右辺を入れ替えるだけなので符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: 'x = \\dfrac{1}{15y^2}', reason: '逆数にする必要はありません。そのまま入れ替えます。' },
+              { action: '左辺と右辺を入れ替える', latex: 'x = 15y', reason: 'y の 2 乗（y^2）を落とさないようにしましょう。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_3_2', group: 'p36', sourceLabel: 'P.36 (3) ②',
+        pickerLabel: 'P.36 (3) ② S = A(1 + nr) [r]',
+        origLatex: 'S = A(1 + nr)', targetVar: 'r',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: 'A(1 + nr) = S',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-A(1 + nr) = S', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: 'A(1 - nr) = S', reason: 'カッコの中の符号を変えてはいけません。' },
+              { action: '右辺を展開する', latex: 'S = A + nr', reason: '展開するなら nr にも A をかける必要があります。まずは両辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $A$ で割る',
+            latex: '1 + nr = \\dfrac{S}{A}',
+            distractors: [
+              { action: '両辺を $A$ で割る', latex: '1 + nr = SA', reason: 'A で割るので SA ではなく S/A になります。' },
+              { action: '両辺を $A$ で割る', latex: '1 + nr = \\dfrac{A}{S}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺から $A$ を引く', latex: '1 + nr = S - A', reason: 'A がかけられているので引くのではなく A で割ります。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$1$ を移項する',
+            latex: 'nr = \\dfrac{S}{A} - 1',
+            distractors: [
+              { action: '$1$ を移項する', latex: 'nr = \\dfrac{S}{A} + 1', reason: '+1 を右辺へ移項するときは符号を変えて -1 にします。' },
+              { action: '$1$ を移項する', latex: 'nr = \\dfrac{S - 1}{A}', reason: '-1 は分数の分子の上に入れてはいけません。' },
+              { action: '$1$ を移項する', latex: 'nr = 1 - \\dfrac{S}{A}', reason: 'S/A と 1 の符号が逆になっています。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $n$ で割る',
+            latex: 'r = \\dfrac{S}{An} - \\dfrac{1}{n}',
+            distractors: [
+              { action: '両辺を $n$ で割る', latex: 'r = \\dfrac{S}{An} - 1', reason: '-1 も n で割って -1/n にする必要があります。' },
+              { action: '両辺を $n$ で割る', latex: 'r = \\dfrac{Sn}{A} - n', reason: 'n をかけるのではなく n で割ります。' },
+              { action: '両辺を $n$ で割る', latex: 'r = \\dfrac{S}{A} - \\dfrac{1}{n}', reason: 'S/A の分母にも n を掛けて S/(An) にする必要があります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_3_3', group: 'p36', sourceLabel: 'P.36 (3) ③',
+        pickerLabel: 'P.36 (3) ③ -2(x + y) - 6 = x - y [y]',
+        origLatex: '-2(x + y) - 6 = x - y', targetVar: 'y',
+        steps: [
+          {
+            name: '展開',
+            action: '左辺を展開する',
+            latex: '-2x - 2y - 6 = x - y',
+            distractors: [
+              { action: '左辺を展開する', latex: '-2x + 2y - 6 = x - y', reason: '-2 を +y にかけるので -2y になります。' },
+              { action: '左辺を展開する', latex: '-2x + y - 6 = x - y', reason: 'カッコ内の y にも -2 を掛け忘れています。' },
+              { action: '左辺を展開する', latex: '-2x - 2y + 12 = x - y', reason: '-6 はカッコの外にあるので -2 を掛けません。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$-2x, -6, -y$ を移項する',
+            latex: '-2y + y = x + 2x + 6',
+            distractors: [
+              { action: '$-2x, -6, -y$ を移項する', latex: '-2y - y = x + 2x + 6', reason: '右辺の -y を左辺へ移項すると符号が変わって +y になります。' },
+              { action: '$-2x, -6, -y$ を移項する', latex: '-2y + y = x - 2x - 6', reason: '-2x と -6 を右辺へ移項するときは符号を変えて +2x + 6 にします。' },
+              { action: '$-2x, -6, -y$ を移項する', latex: '-2y + y = x + 2x - 6', reason: '-6 も右辺へ移項するので +6 になります。' }
+            ]
+          },
+          {
+            name: '計算',
+            action: '計算する',
+            latex: '-y = 3x + 6',
+            distractors: [
+              { action: '計算する', latex: '-3y = 3x + 6', reason: '-2y + y は -3y ではなく -y です。' },
+              { action: '計算する', latex: 'y = 3x + 6', reason: '-2y + y = -y なのでマイナスが残ります。' },
+              { action: '計算する', latex: '-y = 9x', reason: '3x と 6 は文字が違うのでまとめることはできません。' }
+            ]
+          },
+          {
+            name: '符号反転',
+            action: '両辺に $-1$ をかける',
+            latex: 'y = -3x - 6',
+            distractors: [
+              { action: '両辺に $-1$ をかける', latex: 'y = -3x + 6', reason: '+6 にも -1 をかけて -6 にする必要があります。' },
+              { action: '両辺に $-1$ をかける', latex: 'y = 3x - 6', reason: '3x にも -1 をかけて -3x にする必要があります。' },
+              { action: '両辺に $-1$ をかける', latex: 'y = 3x + 6', reason: '右辺のすべての項にも -1 をかける必要があります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_3_4', group: 'p36', sourceLabel: 'P.36 (3) ④',
+        pickerLabel: 'P.36 (3) ④ S = a + vt [v]',
+        origLatex: 'S = a + vt', targetVar: 'v',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: 'a + vt = S',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: 'a - vt = S', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '-a + vt = S', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '両辺を $t$ で割る', latex: 'S = a + v', reason: 'S と a も t で割る必要があります。まず両辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$a$ を移項する',
+            latex: 'vt = S - a',
+            distractors: [
+              { action: '$a$ を移項する', latex: 'vt = S + a', reason: '+a を移項するときは符号を変えて -a にします。' },
+              { action: '$a$ を移項する', latex: 'vt = a - S', reason: 'S の符号はそのまま +S、移項した a が -a です。' },
+              { action: '両辺を $t$ で割る', latex: 'a + v = \\dfrac{S}{t}', reason: '先に a を移項してから t で割りましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $t$ で割る',
+            latex: 'v = \\dfrac{S - a}{t}',
+            distractors: [
+              { action: '両辺を $t$ で割る', latex: 'v = \\dfrac{S}{t} - a', reason: '右辺の -a も t で割る必要があります。' },
+              { action: '両辺を $t$ で割る', latex: 'v = \\dfrac{t}{S - a}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺に $t$ をかける', latex: 'v = t(S - a)', reason: 't がかけられているので、かけるのではなく t で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_3_5', group: 'p36', sourceLabel: 'P.36 (3) ⑤',
+        pickerLabel: 'P.36 (3) ⑤ (2x - y)/3 = x - 2 [x]',
+        origLatex: '\\dfrac{2x - y}{3} = x - 2', targetVar: 'x',
+        steps: [
+          {
+            name: '分母を払う',
+            action: '両辺に $3$ をかける',
+            latex: '2x - y = 3x - 6',
+            distractors: [
+              { action: '両辺に $3$ をかける', latex: '2x - y = 3x - 2', reason: '右辺の -2 にも 3 を掛けて -6 にする必要があります。' },
+              { action: '両辺に $3$ をかける', latex: '2x - y = x - 6', reason: '右辺の x にも 3 を掛けて 3x にする必要があります。' },
+              { action: '両辺に $3$ をかける', latex: '6x - 3y = 3x - 6', reason: '左辺は分母の 3 が約分されるので、分子にさらに 3 を掛けません。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$-y, 3x$ を移項する',
+            latex: '2x - 3x = -6 + y',
+            distractors: [
+              { action: '$-y, 3x$ を移項する', latex: '2x + 3x = -6 + y', reason: '3x を左辺へ移項すると符号が変わって -3x になります。' },
+              { action: '$-y, 3x$ を移項する', latex: '2x - 3x = -6 - y', reason: '-y を右辺へ移項すると符号が変わって +y になります。' },
+              { action: '$-y, 3x$ を移項する', latex: '2x - 3x = 6 + y', reason: '右辺にもとからある -6 の符号は変わりません。' }
+            ]
+          },
+          {
+            name: '計算',
+            action: '計算する',
+            latex: '-x = -6 + y',
+            distractors: [
+              { action: '計算する', latex: 'x = -6 + y', reason: '2x - 3x は x ではなく -x です。' },
+              { action: '計算する', latex: '-5x = -6 + y', reason: '2 - 3 = -1 なので -x になります。' },
+              { action: '計算する', latex: '-x = -6y', reason: '-6 と +y はまとめられません。' }
+            ]
+          },
+          {
+            name: '符号反転',
+            action: '両辺に $-1$ をかける',
+            latex: 'x = 6 - y',
+            distractors: [
+              { action: '両辺に $-1$ をかける', latex: 'x = 6 + y', reason: '+y にも -1 を掛けて -y にする必要があります。' },
+              { action: '両辺に $-1$ をかける', latex: 'x = -6 - y', reason: '-6 にも -1 を掛けて +6 にする必要があります。' },
+              { action: '両辺に $-1$ をかける', latex: 'x = -6 + y', reason: '右辺のすべての項にも -1 を掛ける必要があります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_4_1', group: 'p36', sourceLabel: 'P.36 (4) ①',
+        pickerLabel: 'P.36 (4) ① V = (1/3)πr²h [h]',
+        origLatex: 'V = \\dfrac{1}{3}\\pi r^2 h', targetVar: 'h',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: '\\dfrac{1}{3}\\pi r^2 h = V',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-\\dfrac{1}{3}\\pi r^2 h = V', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: '3\\pi r^2 h = V', reason: '1/3 を勝手に 3 にしてはいけません。' },
+              { action: '両辺を $3$ で割る', latex: '\\pi r^2 h = \\dfrac{V}{3}', reason: '1/3 を消すには 3 で割るのではなく 3 を掛けます。まず両辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: 'かける',
+            action: '両辺に $3$ をかける',
+            latex: '\\pi r^2 h = 3V',
+            distractors: [
+              { action: '両辺に $3$ をかける', latex: '\\pi r^2 h = \\dfrac{V}{3}', reason: '右辺にも 3 を掛けるので 3V になります。' },
+              { action: '両辺に $3$ をかける', latex: '3\\pi r^2 h = 3V', reason: '左辺の 1/3 と 3 が約分されて消えるので 3 は残りません。' },
+              { action: '両辺に $3$ をかける', latex: '\\pi r^2 h = V + 3', reason: '3 を足すのではなく 3 を掛けます。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $\\pi r^2$ で割る',
+            latex: 'h = \\dfrac{3V}{\\pi r^2}',
+            distractors: [
+              { action: '両辺を $\\pi r^2$ で割る', latex: 'h = \\dfrac{\\pi r^2}{3V}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺を $\\pi r$ で割る', latex: 'h = \\dfrac{3V}{\\pi r}', reason: 'r^2 の 2 乗を落とさないようにしましょう。' },
+              { action: '両辺から $\\pi r^2$ を引く', latex: 'h = 3V - \\pi r^2', reason: 'πr^2 は h にかけられているので、引くのではなく πr^2 で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_4_2', group: 'p36', sourceLabel: 'P.36 (4) ②',
+        pickerLabel: 'P.36 (4) ② P = A(l + rt) [r]',
+        origLatex: 'P = A(l + rt)', targetVar: 'r',
+        steps: [
+          {
+            name: '入れ替え',
+            action: '左辺と右辺を入れ替える',
+            latex: 'A(l + rt) = P',
+            distractors: [
+              { action: '左辺と右辺を入れ替える', latex: '-A(l + rt) = P', reason: 'まるごと入れ替えるときは符号は変わりません。' },
+              { action: '左辺と右辺を入れ替える', latex: 'A(l - rt) = P', reason: 'カッコの中の符号を変えてはいけません。' },
+              { action: '右辺を展開する', latex: 'P = Al + rt', reason: '展開するなら rt にも A を掛ける必要があります。まずは両辺を入れ替えましょう。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $A$ で割る',
+            latex: 'l + rt = \\dfrac{P}{A}',
+            distractors: [
+              { action: '両辺を $A$ で割る', latex: 'l + rt = PA', reason: 'A で割るので PA ではなく P/A になります。' },
+              { action: '両辺を $A$ で割る', latex: 'l + rt = \\dfrac{A}{P}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺から $A$ を引く', latex: 'l + rt = P - A', reason: 'A がかけられているので引くのではなく A で割ります。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$l$ を移項する',
+            latex: 'rt = \\dfrac{P}{A} - l',
+            distractors: [
+              { action: '$l$ を移項する', latex: 'rt = \\dfrac{P}{A} + l', reason: 'l を移項するときは符号を変えて -l にします。' },
+              { action: '$l$ を移項する', latex: 'rt = \\dfrac{P - l}{A}', reason: '-l は分数の分子の上に入れてはいけません。' },
+              { action: '$l$ を移項する', latex: 'rt = l - \\dfrac{P}{A}', reason: 'P/A と l の符号が逆になっています。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $t$ で割る',
+            latex: 'r = \\dfrac{P}{At} - \\dfrac{l}{t}',
+            distractors: [
+              { action: '両辺を $t$ で割る', latex: 'r = \\dfrac{P}{At} - l', reason: '-l も t で割って -l/t にする必要があります。' },
+              { action: '両辺を $t$ で割る', latex: 'r = \\dfrac{P}{A} - \\dfrac{l}{t}', reason: 'P/A の分母にも t を掛けて P/(At) にする必要があります。' },
+              { action: '両辺を $t$ で割る', latex: 'r = \\dfrac{Pt}{A} - lt', reason: 't を掛けるのではなく t で割ります。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_4_3', group: 'p36', sourceLabel: 'P.36 (4) ③',
+        pickerLabel: 'P.36 (4) ③ 1/x + 1/y = 1/a [x]',
+        origLatex: '\\dfrac{1}{x} + \\dfrac{1}{y} = \\dfrac{1}{a}', targetVar: 'x',
+        steps: [
+          {
+            name: '分母を払う',
+            action: '両辺に $axy$ をかける',
+            latex: 'ay + ax = xy',
+            distractors: [
+              { action: '両辺に $axy$ をかける', latex: 'x + y = a', reason: '逆数を足した式と元の式はイコールになりません。分母の公倍数 axy を掛けます。' },
+              { action: '両辺に $axy$ をかける', latex: 'ax + ay = a', reason: '右辺の 1/a にも axy を掛けるので xy になります。' },
+              { action: '両辺に $axy$ をかける', latex: 'y + x = xy', reason: '左辺にも a を掛け忘れています。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$ay, xy$ を移項する',
+            latex: 'ax - xy = -ay',
+            distractors: [
+              { action: '$ay, xy$ を移項する', latex: 'ax + xy = -ay', reason: 'xy を左辺へ移項するときは符号を変えて -xy にします。' },
+              { action: '$ay, xy$ を移項する', latex: 'ax - xy = ay', reason: 'ay を右辺へ移項するときは符号を変えて -ay にします。' },
+              { action: '$ay, xy$ を移項する', latex: 'ax + xy = ay', reason: '移項するときはどちらの符号も逆にする必要があります。' }
+            ]
+          },
+          {
+            name: 'くくる',
+            action: '左辺を $x$ でくくる',
+            latex: 'x(a - y) = -ay',
+            distractors: [
+              { action: '左辺を $x$ でくくる', latex: 'x(a + y) = -ay', reason: 'ax - xy を x でくくると、カッコの中は a - y になります。' },
+              { action: '左辺を $x$ でくくる', latex: 'x(y - a) = -ay', reason: 'ax - xy なので順番が逆（y - a）になっています。' },
+              { action: '左辺を $x$ でくくる', latex: 'x(a - 1) = -ay', reason: '-xy から x をくくり出すと残るのは -1 ではなく -y です。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $a - y$ で割る',
+            latex: 'x = \\dfrac{-ay}{a - y}',
+            distractors: [
+              { action: '両辺を $a - y$ で割る', latex: 'x = \\dfrac{a - y}{-ay}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺を $a - y$ で割る', latex: 'x = \\dfrac{ay}{a - y}', reason: '分子のマイナス（-ay）が抜けています。' },
+              { action: '両辺を $a - y$ で割る', latex: 'x = \\dfrac{-ay}{a + y}', reason: '分母は a + y ではなく a - y です。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_4_4', group: 'p36', sourceLabel: 'P.36 (4) ④',
+        pickerLabel: 'P.36 (4) ④ n = W/(W - V) [W]',
+        origLatex: 'n = \\dfrac{W}{W - V}', targetVar: 'W',
+        steps: [
+          {
+            name: '分母を払う',
+            action: '両辺に $W - V$ をかける',
+            latex: 'n(W - V) = W',
+            distractors: [
+              { action: '両辺に $W - V$ をかける', latex: 'n(W + V) = W', reason: '分母は W - V なので、かけるのは W - V です。' },
+              { action: '両辺に $W - V$ をかける', latex: 'nW - V = W', reason: 'W - V 全体に n を掛けるのでカッコが必要です。' },
+              { action: '両辺に $W - V$ をかける', latex: 'n = W(W - V)', reason: '右辺の分母と (W - V) が約分されて消えます。' }
+            ]
+          },
+          {
+            name: '展開',
+            action: '左辺を展開する',
+            latex: 'nW - nV = W',
+            distractors: [
+              { action: '左辺を展開する', latex: 'nW - V = W', reason: '-V にも n を掛け忘れています。' },
+              { action: '左辺を展開する', latex: 'nW + nV = W', reason: 'n × (-V) は -nV になります。' },
+              { action: '左辺を展開する', latex: 'nW - nV = nW', reason: '左辺だけ展開するので、右辺に n を掛けてはいけません。' }
+            ]
+          },
+          {
+            name: '移項',
+            action: '$-nV, W$ を移項する',
+            latex: 'nW - W = nV',
+            distractors: [
+              { action: '$-nV, W$ を移項する', latex: 'nW + W = nV', reason: '右辺の W を左辺へ移項するときは符号を変えて -W にします。' },
+              { action: '$-nV, W$ を移項する', latex: 'nW - W = -nV', reason: '-nV を右辺へ移項するときは符号を変えて +nV にします。' },
+              { action: '$-nV, W$ を移項する', latex: 'nW + W = -nV', reason: '移項するときは符号を逆にする必要があります。' }
+            ]
+          },
+          {
+            name: 'くくる',
+            action: '左辺を $W$ でくくる',
+            latex: 'W(n - 1) = nV',
+            distractors: [
+              { action: '左辺を $W$ でくくる', latex: 'W(n + 1) = nV', reason: 'nW - W を W でくくると、カッコの中は n - 1 になります。' },
+              { action: '左辺を $W$ でくくる', latex: 'Wn = nV', reason: '-W を W でくくると -1 が残ります（消えません）。' },
+              { action: '左辺を $W$ でくくる', latex: 'W(1 - n) = nV', reason: 'nW - W なので順番が逆（1 - n）になっています。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $n - 1$ で割る',
+            latex: 'W = \\dfrac{nV}{n - 1}',
+            distractors: [
+              { action: '両辺を $n - 1$ で割る', latex: 'W = \\dfrac{n - 1}{nV}', reason: '分子と分母が逆になっています。' },
+              { action: '両辺を $n - 1$ で割る', latex: 'W = \\dfrac{nV}{n + 1}', reason: '分母は n + 1 ではなく n - 1 です。' },
+              { action: '両辺を $n - 1$ で割る', latex: 'W = \\dfrac{nV}{n} - 1', reason: 'n - 1 全体で割るので、分母に n - 1 が来ます。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p36_4_5', group: 'p36', sourceLabel: 'P.36 (4) ⑤',
+        pickerLabel: 'P.36 (4) ⑤ 1/2 : x = 6 : 4 [x]',
+        origLatex: '\\dfrac{1}{2} : x = 6 : 4', targetVar: 'x',
+        steps: [
+          {
+            name: '比例式',
+            action: '内項の積＝外項の積 にする',
+            latex: '6x = 2',
+            distractors: [
+              { action: '内項の積＝外項の積 にする', latex: '4x = 3', reason: '内項どうし (x × 6) と外項どうし (1/2 × 4) をそれぞれ掛けます。' },
+              { action: '内項の積＝外項の積 にする', latex: '6x = \\dfrac{1}{8}', reason: '1/2 × 4 は 1/8 ではなく 2 になります。' },
+              { action: '内項の積＝外項の積 にする', latex: '\\dfrac{1}{2}x = 24', reason: '内項どうし・外項どうしを掛けます（左どうし・右どうしではありません）。' }
+            ]
+          },
+          {
+            name: '割る',
+            action: '両辺を $6$ で割る',
+            latex: 'x = \\dfrac{1}{3}',
+            distractors: [
+              { action: '両辺を $6$ で割る', latex: 'x = 3', reason: '2 ÷ 6 なので 3 ではなく 1/3 になります。' },
+              { action: '両辺を $6$ で割る', latex: 'x = 12', reason: '6 を掛けるのではなく 6 で割ります。' },
+              { action: '両辺から $6$ を引く', latex: 'x = -4', reason: '6 がかけられているので引くのではなく 6 で割ります。' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let solveEqGroup = 'all';
+    let solveEqSequential = false;
+    let solveEqBag = [];
+    let solveEqSeqIdx = 0;
+
+    function getSolveEqPool(group = solveEqGroup) {
+      if (group === 'all') return SOLVE_EQ_BANK;
+      return SOLVE_EQ_BANK.filter(entry => entry.group === group);
+    }
+
+    function buildSolveEqProblem(entry) {
+      const steps = entry.steps.map(st => {
+        const correctChoice = {
+          latex: st.latex,
+          action: st.action,
+          isCorrect: true,
+          reason: ''
+        };
+        const distractorChoices = st.distractors.map(d => ({
+          latex: d.latex,
+          action: d.action,
+          isCorrect: false,
+          reason: d.reason
+        }));
+        return {
+          name: st.name,
+          hint: `[${entry.targetVar}] について解くための正しい操作と式を選ぼう`,
+          action: st.action,
+          correct: { latex: st.latex, action: st.action },
+          choices: shuffleArray([correctChoice, ...distractorChoices])
+        };
+      });
+
+      return {
+        kind: 'solve_eq',
+        id: entry.id,
+        group: entry.group,
+        sourceLabel: entry.sourceLabel,
+        origLatex: entry.origLatex,
+        targetVar: entry.targetVar,
+        category: `等式の変形（${entry.sourceLabel}）`,
+        steps
+      };
+    }
+
+    function generateSolveEqProblem(group = solveEqGroup, sequential = solveEqSequential) {
+      const pool = getSolveEqPool(group);
+      if (pool.length === 0) return buildSolveEqProblem(SOLVE_EQ_BANK[0]);
+
+      if (sequential) {
+        const entry = pool[solveEqSeqIdx % pool.length];
+        solveEqSeqIdx = (solveEqSeqIdx + 1) % pool.length;
+        return buildSolveEqProblem(entry);
+      }
+
+      if (solveEqBag.length === 0) {
+        solveEqBag = shuffleArray(pool);
+      }
+      const picked = solveEqBag.pop();
+      return buildSolveEqProblem(picked);
+    }
+
     let intFracOrderBag = [];
     function nextIntFracOrder() {
       if (intFracOrderBag.length === 0) {
@@ -2408,6 +3537,7 @@
           mode = 'reduce';
         } else {
           const chosen = randPick(baseModes);
+          if (chosen === 'solve_eq') return generateSolveEqProblem(solveEqGroup, solveEqSequential);
           if (chosen === 'root_frac') return generateRootFracProblem(forceReduce);
           if (chosen === 'frac_paren') return generateFracParenProblem(forceReduce);
           mode = chosen;
@@ -2559,8 +3689,9 @@
     }
 
     function renderKaTeX(tex, elem) {
+      const displayTex = String(tex || '').replace(/\\frac\{/g, '\\dfrac{');
       try {
-        katex.render(`\\displaystyle ${tex}`, elem, {
+        katex.render(`\\displaystyle ${displayTex}`, elem, {
           throwOnError: false,
           displayMode: false
         });
@@ -2610,6 +3741,7 @@
     function renderStepPills() {
       const container = document.getElementById('stepPills');
       container.innerHTML = '';
+      const isSolveEq = currentProblem.kind === 'solve_eq';
 
       currentProblem.steps.forEach((st, idx) => {
         if (idx > 0) {
@@ -2620,16 +3752,17 @@
         const pill = document.createElement('span');
         const isDone = problemCompleted || idx < currentStepIdx;
         const isCurrent = !problemCompleted && idx === currentStepIdx;
+        const pendingLabel = isSolveEq ? `手順 ${idx + 1}` : st.name;
 
         if (isDone) {
           pill.className = 'px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800';
-          pill.innerHTML = `<i class="fa-solid fa-check mr-1 text-[9px]"></i>${st.name}`;
+          pill.innerHTML = `<i class="fa-solid fa-check mr-1 text-[9px]"></i>${escapeHtmlText(st.name)}`;
         } else if (isCurrent) {
           pill.className = 'px-2 py-0.5 rounded-full bg-indigo-600 text-white shadow-xs';
-          pill.textContent = st.name;
+          pill.textContent = pendingLabel;
         } else {
           pill.className = 'px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700';
-          pill.textContent = st.name;
+          pill.textContent = pendingLabel;
         }
         container.appendChild(pill);
       });
@@ -2640,12 +3773,89 @@
       wrap.innerHTML = '';
 
       const totalSteps = currentProblem.steps.length;
-      // Number of rows currently visible:
-      // During step k (0-indexed), rows 0..k are visible (rows 0..k-1 have answers, row k has either active slot or just-inserted answer)
       const visibleRows = problemCompleted
         ? totalSteps
         : Math.min(totalSteps, currentStepIdx + 1);
 
+      if (currentProblem.kind === 'solve_eq') {
+        wrap.style.rowGap = '0.55rem';
+        const origParts = splitEquationLatex(currentProblem.origLatex);
+
+        const origL = document.createElement('div');
+        origL.className = 'eq-col-left';
+        renderKaTeX(origParts.lhs, origL);
+        wrap.appendChild(origL);
+
+        const origEq = document.createElement('div');
+        origEq.className = 'eq-col-eq text-slate-700 dark:text-slate-300';
+        origEq.textContent = '=';
+        wrap.appendChild(origEq);
+
+        const origR = document.createElement('div');
+        origR.className = 'eq-col-right flex items-center gap-4';
+        const origRhsSpan = document.createElement('span');
+        renderKaTeX(origParts.rhs, origRhsSpan);
+        origR.appendChild(origRhsSpan);
+        if (currentProblem.targetVar) {
+          const targetSpan = document.createElement('span');
+          targetSpan.className = 'text-indigo-600 dark:text-indigo-400 font-bold';
+          renderKaTeX(`[${currentProblem.targetVar}]`, targetSpan);
+          origR.appendChild(targetSpan);
+        }
+        wrap.appendChild(origR);
+
+        for (let r = 0; r < visibleRows; r++) {
+          const isFilled = problemCompleted || r < currentStepIdx || (justInsertedRowIdx === r);
+          if (isFilled) {
+            const st = currentProblem.steps[r];
+            const actionRow = document.createElement('div');
+            actionRow.style.gridColumn = '1 / -1';
+            actionRow.className = 'text-center text-sm lg:text-base font-bold text-indigo-600 dark:text-indigo-400 pt-0.5 leading-tight';
+            if (justInsertedRowIdx === r) actionRow.classList.add('animate-write');
+            actionRow.innerHTML = `<span class="opacity-80 mr-1">↓</span>${renderRichMathHtml(st.action)}`;
+            wrap.appendChild(actionRow);
+
+            const parts = splitEquationLatex(st.correct.latex);
+            const isFinalComplete = problemCompleted && r === totalSteps - 1;
+            const finalCls = isFinalComplete ? ' text-emerald-700 dark:text-emerald-300 font-bold' : '';
+
+            const cL = document.createElement('div');
+            cL.className = 'eq-col-left' + finalCls;
+            if (justInsertedRowIdx === r) cL.classList.add('animate-write');
+            renderKaTeX(parts.lhs, cL);
+            wrap.appendChild(cL);
+
+            const cEq = document.createElement('div');
+            cEq.className = 'eq-col-eq ' + (isFinalComplete ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-300');
+            if (justInsertedRowIdx === r) cEq.classList.add('animate-write');
+            cEq.textContent = '=';
+            wrap.appendChild(cEq);
+
+            const cR = document.createElement('div');
+            cR.className = 'eq-col-right' + finalCls;
+            if (justInsertedRowIdx === r) cR.classList.add('animate-write');
+            renderKaTeX(parts.rhs, cR);
+            wrap.appendChild(cR);
+          } else {
+            const slotRow = document.createElement('div');
+            slotRow.style.gridColumn = '1 / -1';
+            slotRow.style.justifySelf = 'center';
+            slotRow.className = 'mt-1.5';
+            const slot = document.createElement('div');
+            slot.className = 'eq-slot';
+            slot.innerHTML = `<i class="fa-regular fa-hand-pointer mr-1.5"></i>右の4択から選択`;
+            slotRow.appendChild(slot);
+            wrap.appendChild(slotRow);
+          }
+        }
+
+        requestAnimationFrame(() => fitEquation());
+        return;
+      }
+
+      wrap.style.rowGap = '';
+      // Number of rows currently visible:
+      // During step k (0-indexed), rows 0..k are visible (rows 0..k-1 have answers, row k has either active slot or just-inserted answer)
       for (let r = 0; r < visibleRows; r++) {
         // Col 1: Original expression only on row 0
         const colLeft = document.createElement('div');
@@ -2673,7 +3883,7 @@
             exprSpan.classList.add('animate-write');
           }
           if (problemCompleted && r === totalSteps - 1) {
-            exprSpan.classList.add('bg-emerald-50', 'dark:bg-emerald-950/50', 'ring-2', 'ring-emerald-400/70', 'dark:ring-emerald-500/60', 'text-emerald-900', 'dark:text-emerald-100');
+            exprSpan.classList.add('text-emerald-700', 'dark:text-emerald-300', 'font-bold');
           }
           renderKaTeX(currentProblem.steps[r].correct.latex, exprSpan);
           colRight.appendChild(exprSpan);
@@ -2734,8 +3944,14 @@
 
     function renderChoices() {
       const step = currentProblem.steps[currentStepIdx];
-      document.getElementById('rightStepLabel').textContent =
-        `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（${step.name}）`;
+      const isSolveEq = currentProblem.kind === 'solve_eq';
+      const rightTitleEl = document.getElementById('rightPaneTitle');
+      if (rightTitleEl) {
+        rightTitleEl.textContent = isSolveEq ? '次の変形を4択から選択' : '次の式を4択から選択';
+      }
+      document.getElementById('rightStepLabel').textContent = isSolveEq
+        ? `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（[${currentProblem.targetVar}] について解く）`
+        : `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（${step.name}）`;
 
       step.choices.forEach((choice, idx) => {
         const btn = document.getElementById(`choice-${idx}`);
@@ -2749,14 +3965,29 @@
         mark.className = 'choice-mark w-5 text-center text-sm font-black shrink-0';
         mark.textContent = '';
 
-        let choiceTex = '';
-        if (currentStepIdx === 0) {
-          choiceTex = `${currentProblem.origLatex} = ${choice.latex}`;
+        if (isSolveEq) {
+          const prevEqLatex = currentStepIdx === 0
+            ? currentProblem.origLatex
+            : currentProblem.steps[currentStepIdx - 1].correct.latex;
+          const targetBadgeHtml = currentProblem.targetVar
+            ? `<span class="text-indigo-600 dark:text-indigo-400 font-bold ml-3">${renderKaTeXString(`[${currentProblem.targetVar}]`)}</span>`
+            : '';
+          mathInner.innerHTML =
+            `<div class="flex flex-col items-center justify-center gap-0.5 leading-snug">` +
+              `<div class="text-base lg:text-lg text-slate-800 dark:text-slate-200 flex items-center justify-center">${renderKaTeXString(prevEqLatex)}${targetBadgeHtml}</div>` +
+              `<div class="text-xs lg:text-sm font-bold text-slate-600 dark:text-slate-300">${renderRichMathHtml(choice.action)}</div>` +
+              `<div class="text-base lg:text-lg font-bold text-slate-900 dark:text-slate-100">${renderKaTeXString(choice.latex)}</div>` +
+            `</div>`;
         } else {
-          const prevLatex = currentProblem.steps[currentStepIdx - 1].correct.latex;
-          choiceTex = `\\begin{aligned} &= {\\displaystyle ${prevLatex}} \\\\[4pt] &= {\\displaystyle ${choice.latex}} \\end{aligned}`;
+          let choiceTex = '';
+          if (currentStepIdx === 0) {
+            choiceTex = `${currentProblem.origLatex} = ${choice.latex}`;
+          } else {
+            const prevLatex = currentProblem.steps[currentStepIdx - 1].correct.latex;
+            choiceTex = `\\begin{aligned} &= {\\displaystyle ${prevLatex}} \\\\[4pt] &= {\\displaystyle ${choice.latex}} \\end{aligned}`;
+          }
+          renderKaTeX(choiceTex, mathInner);
         }
-        renderKaTeX(choiceTex, mathInner);
       });
 
       requestAnimationFrame(() => fitChoiceMath());
@@ -2774,11 +4005,20 @@
       document.getElementById('problemNumBadge').textContent = `第 ${problemIndex} 問`;
       document.getElementById('categoryBadge').textContent = currentProblem.category;
 
+      const picker = document.getElementById('solveEqPicker');
+      if (picker && currentProblem.kind === 'solve_eq' && currentProblem.id) {
+        const hasOpt = Array.from(picker.options).some(o => o.value === currentProblem.id);
+        if (hasOpt) picker.value = currentProblem.id;
+      }
+
       const step = currentProblem.steps[0];
       renderStepPills();
       renderEquationGrid();
       renderChoices();
-      setFeedback('waiting', `Step 1 / ${currentProblem.steps.length}（${step.name}）`, step.hint);
+      const titleText = currentProblem.kind === 'solve_eq'
+        ? `Step 1 / ${currentProblem.steps.length}（[${currentProblem.targetVar}] について解こう）`
+        : `Step 1 / ${currentProblem.steps.length}（${step.name}）`;
+      setFeedback('waiting', titleText, step.hint);
     }
 
     function nextProblem() {
@@ -2788,8 +4028,13 @@
       const isOnlyAll = selectedModes.has('all') && selectedModes.size === 1;
       const isOnlyRoot = selectedModes.has('root_frac') && selectedModes.size === 1;
       const isOnlyFracParen = selectedModes.has('frac_paren') && selectedModes.size === 1;
+      const isOnlySolveEq = selectedModes.has('solve_eq') && selectedModes.size === 1;
 
-      if (isOnlyRoot && problemIndex === 1) {
+      if (isOnlySolveEq && problemIndex === 1 && solveEqGroup === 'all' && !solveEqSequential) {
+        const starter = SOLVE_EQ_BANK.find(e => e.id === 'p34_7') || SOLVE_EQ_BANK[0];
+        solveEqBag = shuffleArray(SOLVE_EQ_BANK.filter(e => e.id !== starter.id));
+        prob = buildSolveEqProblem(starter);
+      } else if (isOnlyRoot && problemIndex === 1) {
         prob = getStarterRoot1();
       } else if (isOnlyRoot && problemIndex === 2) {
         prob = getStarterRoot2();
@@ -2837,7 +4082,11 @@
         mark.className = 'choice-mark w-5 text-center text-sm font-black shrink-0 text-rose-500';
         mark.innerHTML = '<i class="fa-solid fa-xmark"></i>';
 
-        setFeedback('wrong', 'おしい！別の式を選んでみよう', chosen.reason);
+        setFeedback(
+          'wrong',
+          currentProblem.kind === 'solve_eq' ? 'おしい！別の変形を選んでみよう' : 'おしい！別の式を選んでみよう',
+          chosen.reason
+        );
         return;
       }
 
@@ -2916,11 +4165,10 @@
           renderStepPills();
           renderEquationGrid();
           renderChoices();
-          setFeedback(
-            'waiting',
-            `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（${nextSt.name}）`,
-            nextSt.hint
-          );
+          const nextTitle = currentProblem.kind === 'solve_eq'
+            ? `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（[${currentProblem.targetVar}] について解こう）`
+            : `Step ${currentStepIdx + 1} / ${currentProblem.steps.length}（${nextSt.name}）`;
+          setFeedback('waiting', nextTitle, nextSt.hint);
         }, 420);
       }
     }
@@ -2928,6 +4176,80 @@
     // =========================================================================
     // 5. Mode, Stats, Theme, Sound & Fullscreen Controls
     // =========================================================================
+    function updateSolveEqSubBarUI() {
+      const subBar = document.getElementById('solveEqSubBar');
+      if (!subBar) return;
+      const showSolveEq = selectedModes.has('solve_eq');
+      subBar.classList.toggle('hidden', !showSolveEq);
+
+      document.querySelectorAll('.solve-group-btn').forEach(btn => {
+        const active = btn.dataset.solveGroup === solveEqGroup;
+        btn.className = active
+          ? 'solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer bg-indigo-600 text-white'
+          : 'solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700';
+      });
+
+      const orderBtn = document.getElementById('solveEqOrderBtn');
+      if (orderBtn) {
+        orderBtn.textContent = solveEqSequential ? '出題: 順番' : '出題: ランダム';
+        orderBtn.className = solveEqSequential
+          ? 'ml-1 px-2 py-0.5 rounded-md font-bold border border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer'
+          : 'ml-1 px-2 py-0.5 rounded-md font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer';
+      }
+
+      populateSolveEqPicker();
+    }
+
+    function populateSolveEqPicker() {
+      const picker = document.getElementById('solveEqPicker');
+      if (!picker) return;
+      const pool = getSolveEqPool(solveEqGroup);
+      const prevVal = picker.value;
+      picker.innerHTML = pool
+        .map(entry => `<option value="${escapeHtmlText(entry.id)}">${escapeHtmlText(entry.pickerLabel)}</option>`)
+        .join('');
+      if (currentProblem && currentProblem.kind === 'solve_eq' && pool.some(e => e.id === currentProblem.id)) {
+        picker.value = currentProblem.id;
+      } else if (prevVal && pool.some(e => e.id === prevVal)) {
+        picker.value = prevVal;
+      }
+    }
+
+    function setSolveEqGroup(group) {
+      solveEqGroup = group || 'all';
+      solveEqBag = [];
+      solveEqSeqIdx = 0;
+      updateSolveEqSubBarUI();
+      if (!selectedModes.has('solve_eq')) {
+        selectedModes = new Set(['solve_eq']);
+        updateModeButtonsUI();
+      }
+      problemIndex = 0;
+      nextProblem();
+    }
+
+    function toggleSolveEqOrder() {
+      solveEqSequential = !solveEqSequential;
+      solveEqBag = [];
+      solveEqSeqIdx = 0;
+      updateSolveEqSubBarUI();
+      if (selectedModes.has('solve_eq') && solveEqSequential) {
+        problemIndex = 0;
+        nextProblem();
+      }
+    }
+
+    function jumpToSolveEqProblem(id) {
+      const entry = SOLVE_EQ_BANK.find(e => e.id === id);
+      if (!entry) return;
+      if (!selectedModes.has('solve_eq')) {
+        selectedModes = new Set(['solve_eq']);
+        updateModeButtonsUI();
+      }
+      problemIndex++;
+      loadProblem(buildSolveEqProblem(entry));
+    }
+
     function updateModeButtonsUI() {
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const active = selectedModes.has(btn.dataset.mode);
@@ -2935,6 +4257,7 @@
           ? 'mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer bg-indigo-600 text-white shadow-xs'
           : 'mode-btn px-2 py-1 rounded-lg transition-all cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-white';
       });
+      updateSolveEqSubBarUI();
     }
 
     function toggleMode(mode) {
@@ -2974,9 +4297,16 @@
     // =========================================================================
     function snapshotProblem(prob) {
       return {
+        kind: prob.kind || 'expr',
         origLatex: prob.origLatex,
+        targetVar: prob.targetVar || '',
+        sourceLabel: prob.sourceLabel || '',
         category: prob.category,
-        steps: prob.steps.map(s => ({ name: s.name, latex: s.correct.latex }))
+        steps: prob.steps.map(s => ({
+          name: s.name,
+          action: s.action || '',
+          latex: s.correct ? s.correct.latex : s.latex
+        }))
       };
     }
 
@@ -3102,14 +4432,19 @@
 
     function buildPracticePrintHtml(orderedProblems) {
       const renderWorksheetPage = (items, startNum, pageLabel) => {
-        const rows = items.map((p, idx) => `
+        const rows = items.map((p, idx) => {
+          const qTex = p.kind === 'solve_eq'
+            ? `${p.origLatex} \\quad [${p.targetVar}]`
+            : `${p.origLatex} =`;
+          return `
           <div class="q-item">
             <div class="q-row">
               <span class="q-num">(${startNum + idx})</span>
-              <span class="q-expr">${renderPrintKatex(`${p.origLatex} =`)}</span>
+              <span class="q-expr">${renderPrintKatex(qTex)}</span>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         return `
           <section class="sheet-page">
@@ -3124,13 +4459,28 @@
 
       const renderSolutionPage = (items, startNum, pageLabel) => {
         const rows = items.map((p, idx) => {
-          const lines = p.steps.map((st, sIdx) => {
-            if (sIdx === 0) {
-              return `{\\displaystyle ${p.origLatex}} &= {\\displaystyle ${st.latex}}`;
-            }
-            return `&= {\\displaystyle ${st.latex}}`;
-          }).join(' \\\\[5pt] ');
-          const alignedTex = `\\begin{aligned} ${lines} \\end{aligned}`;
+          let alignedTex = '';
+          if (p.kind === 'solve_eq') {
+            const origParts = splitEquationLatex(p.origLatex);
+            const origLine = `{\\displaystyle ${origParts.lhs}} &= {\\displaystyle ${origParts.rhs} \\quad [${p.targetVar}]}`;
+            const stepLines = p.steps.map((st, sIdx) => {
+              const parts = splitEquationLatex(st.latex);
+              const isFinal = sIdx === p.steps.length - 1;
+              if (isFinal) {
+                return `\\textcolor{#dc2626}{\\displaystyle ${parts.lhs}} &= \\textcolor{#dc2626}{\\displaystyle ${parts.rhs}}`;
+              }
+              return `{\\displaystyle ${parts.lhs}} &= {\\displaystyle ${parts.rhs}}`;
+            });
+            alignedTex = `\\begin{aligned} ${[origLine, ...stepLines].join(' \\\\[5pt] ')} \\end{aligned}`;
+          } else {
+            const lines = p.steps.map((st, sIdx) => {
+              if (sIdx === 0) {
+                return `{\\displaystyle ${p.origLatex}} &= {\\displaystyle ${st.latex}}`;
+              }
+              return `&= {\\displaystyle ${st.latex}}`;
+            }).join(' \\\\[5pt] ');
+            alignedTex = `\\begin{aligned} ${lines} \\end{aligned}`;
+          }
           const sizeClass = p.steps.length >= 5 ? 'sol-compact' : (p.steps.length === 4 ? 'sol-mid' : 'sol-roomy');
 
           return `
@@ -3349,14 +4699,16 @@
     // =========================================================================
     // 7. PDF Worksheet Generator (Canvas Preview + Direct PDF + Vector Print)
     // =========================================================================
-    const PDF_MODE_ORDER = ['add', 'sub', 'reduce', 'int_frac', 'frac_paren', 'root_frac'];
+    const EXPR_MODE_ORDER = ['add', 'sub', 'reduce', 'int_frac', 'frac_paren', 'root_frac'];
+    const PDF_MODE_ORDER = [...EXPR_MODE_ORDER, 'solve_eq'];
     const PDF_MODE_LABELS = {
       add: 'たし算',
       sub: 'ひき算',
       reduce: '約分あり',
       int_frac: '整数と分数',
       frac_paren: '分数×カッコ',
-      root_frac: 'ルート'
+      root_frac: 'ルート',
+      solve_eq: '等式の変形'
     };
 
     const PDF_JP_FONT = '"BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif';
@@ -3365,7 +4717,7 @@
 
     const pdfState = {
       initialized: false,
-      modes: new Set(PDF_MODE_ORDER),
+      modes: new Set(EXPR_MODE_ORDER),
       totalCount: 8,
       perPage: 4,
       columns: 1,
@@ -3380,10 +4732,10 @@
 
     function syncPdfStateFromApp() {
       if (selectedModes.has('all') || selectedModes.size === 0) {
-        pdfState.modes = new Set(PDF_MODE_ORDER);
+        pdfState.modes = new Set(EXPR_MODE_ORDER);
       } else {
         pdfState.modes = new Set(PDF_MODE_ORDER.filter(m => selectedModes.has(m)));
-        if (pdfState.modes.size === 0) pdfState.modes = new Set(PDF_MODE_ORDER);
+        if (pdfState.modes.size === 0) pdfState.modes = new Set(EXPR_MODE_ORDER);
       }
       pdfState.usePassedSet = false;
     }
@@ -3398,6 +4750,7 @@
       }
       const modeNames = PDF_MODE_ORDER.filter(m => pdfState.modes.has(m)).map(m => PDF_MODE_LABELS[m]);
       if (modeNames.length === PDF_MODE_ORDER.length) return '全モードミックス';
+      if (EXPR_MODE_ORDER.every(m => pdfState.modes.has(m)) && !pdfState.modes.has('solve_eq')) return '式の計算ミックス';
       return modeNames.join('・') || '未選択';
     }
 
@@ -3527,24 +4880,31 @@
       }
 
       const count = Math.max(1, Math.min(40, pdfState.totalCount || 8));
-      const modeSelection = pdfState.modes.size === PDF_MODE_ORDER.length
-        ? new Set(['all'])
-        : new Set(pdfState.modes);
-
       const list = [];
-      const seen = new Set();
-      for (let i = 0; i < count; i++) {
-        let snap = null;
-        for (let attempt = 0; attempt < 18; attempt++) {
-          const raw = generateProceduralProblem(modeSelection);
-          const cand = snapshotProblem(raw);
-          if (!seen.has(cand.origLatex) || attempt === 17) {
-            snap = cand;
-            seen.add(cand.origLatex);
-            break;
-          }
+
+      if (pdfState.modes.size === 1 && pdfState.modes.has('solve_eq')) {
+        let bag = [];
+        const basePool = getSolveEqPool(selectedModes.has('solve_eq') ? solveEqGroup : 'all');
+        for (let i = 0; i < count; i++) {
+          if (bag.length === 0) bag = shuffleArray(basePool);
+          list.push(snapshotProblem(buildSolveEqProblem(bag.pop())));
         }
-        list.push(snap);
+      } else {
+        const modeSelection = new Set(pdfState.modes);
+        const seen = new Set();
+        for (let i = 0; i < count; i++) {
+          let snap = null;
+          for (let attempt = 0; attempt < 18; attempt++) {
+            const raw = generateProceduralProblem(modeSelection);
+            const cand = snapshotProblem(raw);
+            if (!seen.has(cand.origLatex) || attempt === 17) {
+              snap = cand;
+              seen.add(cand.origLatex);
+              break;
+            }
+          }
+          list.push(snap);
+        }
       }
 
       pdfState.problems = list;
@@ -3561,7 +4921,10 @@
       pdfState.usePassedSet = true;
       pdfState.totalCount = passedProblems.length;
       pdfState.problems = passedProblems.map(p => ({
+        kind: p.kind || 'expr',
         origLatex: p.origLatex,
+        targetVar: p.targetVar || '',
+        sourceLabel: p.sourceLabel || '',
         category: p.category,
         steps: p.steps.map(s => ({ ...s }))
       }));
@@ -3649,6 +5012,45 @@
           i += 6;
           continue;
         }
+        if (s.startsWith('\\pi', i)) {
+          tokens.push({ type: 'text', value: 'π', color, bold });
+          i += 3;
+          continue;
+        }
+        if (s.startsWith('\\quad', i)) {
+          tokens.push({ type: 'space', widthFactor: 1.0, color, bold });
+          i += 5;
+          continue;
+        }
+        if (s.startsWith('\\,', i) || s.startsWith('\\;', i)) {
+          tokens.push({ type: 'space', widthFactor: 0.35, color, bold });
+          i += 2;
+          continue;
+        }
+        if (ch === '^') {
+          i++;
+          let supContent = '';
+          if (i < s.length && s[i] === '{') {
+            const g = readPdfBraceGroup(s, i);
+            supContent = g.content;
+            i = g.nextIdx;
+          } else if (i < s.length) {
+            supContent = s[i];
+            i++;
+          }
+          tokens.push({
+            type: 'sup',
+            innerTokens: parseToshikiLatexToTokens(supContent, color, bold),
+            color,
+            bold
+          });
+          continue;
+        }
+        if (ch === ':') {
+          tokens.push({ type: 'text', value: ' : ', color, bold });
+          i++;
+          continue;
+        }
         if (ch === '{' || ch === '}') {
           i++;
           continue;
@@ -3705,6 +5107,10 @@
         if (tk.type === 'text' || tk.type === 'var') {
           ctx.font = getToshikiTokenFont(tk, fontSize, fontFamily);
           width += ctx.measureText(tk.value).width + (tk.type === 'var' ? fontSize * 0.05 : 0);
+        } else if (tk.type === 'space') {
+          width += fontSize * (tk.widthFactor || 0.5);
+        } else if (tk.type === 'sup') {
+          width += measureToshikiTokensWidth(ctx, tk.innerTokens, fontSize * 0.68, fontFamily);
         } else if (tk.type === 'sqrt') {
           const iw = measureToshikiTokensWidth(ctx, tk.innerTokens, fontSize, fontFamily);
           width += fontSize * 0.52 + iw + fontSize * 0.14;
@@ -3730,6 +5136,12 @@
           ctx.fillStyle = color;
           ctx.fillText(tk.value, x, cy);
           x += ctx.measureText(tk.value).width + (tk.type === 'var' ? fontSize * 0.05 : 0);
+        } else if (tk.type === 'space') {
+          x += fontSize * (tk.widthFactor || 0.5);
+        } else if (tk.type === 'sup') {
+          const supSize = fontSize * 0.68;
+          drawToshikiTokens(ctx, x, cy - fontSize * 0.36, tk.innerTokens, supSize, fontFamily);
+          x += measureToshikiTokensWidth(ctx, tk.innerTokens, supSize, fontFamily);
         } else if (tk.type === 'sqrt') {
           const iw = measureToshikiTokensWidth(ctx, tk.innerTokens, fontSize, fontFamily);
           const hookW = fontSize * 0.52;
@@ -3878,6 +5290,8 @@
         const exprX = colX + numAreaW;
         const maxBodyW = colW - numAreaW - 8;
 
+        const isSolveEq = p.kind === 'solve_eq';
+
         if (!isAns) {
           const topY = rowTop + Math.min(82, rowH * 0.24);
           ctx.fillStyle = '#111827';
@@ -3886,7 +5300,9 @@
           ctx.font = `700 ${numFontSize}px ${PDF_MATH_FONT}`;
           ctx.fillText(`(${globalNum})`, colX, topY);
 
-          const tex = pdfState.showEq ? `${p.origLatex} =` : p.origLatex;
+          const tex = isSolveEq
+            ? `${p.origLatex} \\quad [${p.targetVar}]`
+            : (pdfState.showEq ? `${p.origLatex} =` : p.origLatex);
           const tokens = parseToshikiLatexToTokens(tex, '#111827', true);
           let drawSize = qBaseSize;
           const tw = measureToshikiTokensWidth(ctx, tokens, drawSize, fontFamily);
@@ -3907,8 +5323,9 @@
           ctx.font = `700 ${Math.min(numFontSize, Math.round(stepFontSize * 0.92))}px ${PDF_MATH_FONT}`;
           ctx.fillText(`(${globalNum})`, colX, firstY);
 
-          // Line 0: Original expression
-          const origTokens = parseToshikiLatexToTokens(p.origLatex, '#111827', true);
+          // Line 0: Original expression / equation
+          const origTex = isSolveEq ? `${p.origLatex} \\quad [${p.targetVar}]` : p.origLatex;
+          const origTokens = parseToshikiLatexToTokens(origTex, '#111827', true);
           let line0Size = stepFontSize;
           const origW = measureToshikiTokensWidth(ctx, origTokens, line0Size, fontFamily);
           if (origW > maxBodyW && maxBodyW > 0) {
@@ -3921,13 +5338,35 @@
             const isFinal = sIdx === p.steps.length - 1;
             const sy = rowTop + 10 + lineStep * (sIdx + 1.5);
             const color = isFinal ? '#dc2626' : '#374151';
-            const lineTokens = parseToshikiLatexToTokens(`= ${st.latex}`, color, isFinal);
+            const stepTex = isSolveEq ? st.latex : `= ${st.latex}`;
+            const lineTokens = parseToshikiLatexToTokens(stepTex, color, isFinal);
+            const actionText = (isSolveEq && st.action) ? `（${stripMathDelimiters(st.action)}）` : '';
+            const noteFontSize = Math.max(12, Math.round(stepFontSize * 0.72));
             let drawS = stepFontSize;
             const sw = measureToshikiTokensWidth(ctx, lineTokens, drawS, fontFamily);
-            if (sw > maxBodyW && maxBodyW > 0) {
-              drawS = Math.max(13, Math.floor(drawS * (maxBodyW / sw)));
+
+            let noteW = 0;
+            if (actionText) {
+              ctx.font = `500 ${noteFontSize}px ${fontFamily}`;
+              noteW = ctx.measureText(actionText).width + 20;
             }
-            drawToshikiTokens(ctx, exprX, sy, lineTokens, drawS, fontFamily);
+            if (sw + noteW > maxBodyW && maxBodyW > 0) {
+              const availForEq = actionText ? Math.max(maxBodyW * 0.58, maxBodyW - noteW) : maxBodyW;
+              if (sw > availForEq) {
+                drawS = Math.max(13, Math.floor(drawS * (availForEq / sw)));
+              }
+            }
+            const endX = drawToshikiTokens(ctx, exprX, sy, lineTokens, drawS, fontFamily);
+            if (actionText) {
+              const remainW = (exprX + maxBodyW) - (endX + 14);
+              if (remainW > 40) {
+                ctx.fillStyle = '#6b7280';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.font = `500 ${noteFontSize}px ${fontFamily}`;
+                ctx.fillText(actionText, endX + 14, sy, remainW);
+              }
+            }
           });
         } else {
           const midY = rowTop + rowH * 0.50;
@@ -3938,7 +5377,11 @@
           ctx.fillText(`(${globalNum})`, colX, midY);
 
           const finalLatex = (p.steps && p.steps.length > 0) ? p.steps[p.steps.length - 1].latex : '';
-          const origTokens = parseToshikiLatexToTokens(`${p.origLatex} =`, '#111827', true);
+          const origTokens = parseToshikiLatexToTokens(
+            isSolveEq ? `${p.origLatex} \\quad [${p.targetVar}] \\quad` : `${p.origLatex} =`,
+            '#111827',
+            true
+          );
           const ansTokens = parseToshikiLatexToTokens(finalLatex, '#dc2626', true);
           const allTokens = [...origTokens, ...ansTokens];
 
@@ -3952,9 +5395,15 @@
       });
 
       // Footer
+      const allSolveEq = pageMeta.problems.every(p => p.kind === 'solve_eq');
+      const someSolveEq = pageMeta.problems.some(p => p.kind === 'solve_eq');
       const footerText = isAns
         ? '【答え】'
-        : '※ 途中式（通分・展開・同類項・約分）をていねいに書いて計算しよう！';
+        : (allSolveEq
+            ? '※ 途中式をていねいに書いて、[ ] の中の文字について解こう！'
+            : (someSolveEq
+                ? '※ 途中式をていねいに書いて計算・変形しよう！'
+                : '※ 途中式（通分・展開・同類項・約分）をていねいに書いて計算しよう！'));
       ctx.fillStyle = '#6b7280';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -4156,8 +5605,11 @@
 
         const rowsHtml = meta.problems.map((p, localIdx) => {
           const globalNum = meta.startNumber + localIdx;
+          const isSolveEq = p.kind === 'solve_eq';
           if (!isAns) {
-            const qTex = pdfState.showEq ? `${p.origLatex} =` : p.origLatex;
+            const qTex = isSolveEq
+              ? `${p.origLatex} \\quad [${p.targetVar}]`
+              : (pdfState.showEq ? `${p.origLatex} =` : p.origLatex);
             return `
               <div class="print-item">
                 <div class="print-q-row" style="font-size:${fontPt}pt;">
@@ -4171,17 +5623,22 @@
           if (pdfState.showSteps && p.steps && p.steps.length > 0) {
             const stepsHtml = p.steps.map((st, sIdx) => {
               const isFinal = sIdx === p.steps.length - 1;
+              const stepTex = isSolveEq ? st.latex : `= ${st.latex}`;
+              const actionHtml = (isSolveEq && st.action)
+                ? `<span style="color:#6b7280;font-weight:500;font-size:0.85em;margin-left:0.6em;">（${escapeHtmlText(stripMathDelimiters(st.action))}）</span>`
+                : '';
               return `
                 <div class="print-step-line ${isFinal ? 'print-ans-text' : ''}" style="font-size:${stepPt}pt;">
-                  ${renderPrintKatex(`= ${st.latex}`)}
+                  ${renderPrintKatex(stepTex)}${actionHtml}
                 </div>
               `;
             }).join('');
+            const origTex = isSolveEq ? `${p.origLatex} \\quad [${p.targetVar}]` : p.origLatex;
             return `
               <div class="print-item">
                 <div class="print-q-row" style="font-size:${stepPt}pt;">
                   <span class="print-num">(${globalNum})</span>
-                  <span class="print-expr">${renderPrintKatex(p.origLatex)}</span>
+                  <span class="print-expr">${renderPrintKatex(origTex)}</span>
                 </div>
                 <div class="print-steps-wrap">
                   ${stepsHtml}
@@ -4191,6 +5648,17 @@
           }
 
           const finalLatex = (p.steps && p.steps.length > 0) ? p.steps[p.steps.length - 1].latex : '';
+          if (isSolveEq) {
+            return `
+              <div class="print-item">
+                <div class="print-q-row" style="font-size:${fontPt}pt;">
+                  <span class="print-num">(${globalNum})</span>
+                  <span class="print-expr">${renderPrintKatex(`${p.origLatex} \\quad [${p.targetVar}]`)}</span>
+                  <span class="print-ans-text" style="margin-left:1.5em;">${renderPrintKatex(finalLatex)}</span>
+                </div>
+              </div>
+            `;
+          }
           return `
             <div class="print-item">
               <div class="print-q-row" style="font-size:${fontPt}pt;">
@@ -4206,9 +5674,15 @@
           ? `grid-template-rows: repeat(${rowsPerCol}, 1fr);`
           : `grid-template-rows: repeat(${perPage}, 1fr);`;
 
+        const allSolveEq = meta.problems.every(p => p.kind === 'solve_eq');
+        const someSolveEq = meta.problems.some(p => p.kind === 'solve_eq');
         const footerText = isAns
           ? '【答え】'
-          : '※ 途中式（通分・展開・同類項・約分）をていねいに書いて計算しよう！';
+          : (allSolveEq
+              ? '※ 途中式をていねいに書いて、[ ] の中の文字について解こう！'
+              : (someSolveEq
+                  ? '※ 途中式をていねいに書いて計算・変形しよう！'
+                  : '※ 途中式（通分・展開・同類項・約分）をていねいに書いて計算しよう！'));
 
         return `
           <div class="print-page">
