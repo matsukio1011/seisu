@@ -403,6 +403,10 @@
         <!-- Compact Sub-filter & Direct Problem Picker for 等式の変形 -->
         <div id="solveEqSubBar" class="hidden shrink-0 flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 mb-2 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px]">
           <div class="flex items-center gap-1 flex-wrap">
+            <button type="button" id="openSolveEqSelectBtn" onclick="openSolveEqSelectModal()" class="px-2.5 py-0.5 rounded-md font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer flex items-center gap-1 mr-1">
+              <i class="fa-solid fa-list-check text-[10px]"></i>
+              <span>問題を選ぶ</span>
+            </button>
             <span class="font-extrabold text-indigo-600 dark:text-indigo-400 mr-0.5">範囲:</span>
             <button type="button" data-solve-group="all" onclick="setSolveEqGroup('all')" class="solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer">全30問</button>
             <button type="button" data-solve-group="p34" onclick="setSolveEqGroup('p34')" class="solve-group-btn px-2 py-0.5 rounded-md font-bold transition-colors cursor-pointer">P.34</button>
@@ -557,6 +561,60 @@
         <button onclick="closePassModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs lg:text-sm transition-colors cursor-pointer">
           閉じる
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SOLVE_EQ PROBLEM SELECTOR MODAL ==================== -->
+  <div id="solveEqSelectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-2 sm:p-4" onclick="if(event.target===this) closeSolveEqSelectModal()">
+    <div class="w-full max-w-5xl max-h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-800 dark:text-slate-100" role="dialog" aria-modal="true" aria-labelledby="solveEqSelectModalTitle">
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-50 dark:bg-slate-950/60">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base font-bold shadow">
+            <i class="fa-solid fa-list-check"></i>
+          </span>
+          <div>
+            <h3 id="solveEqSelectModalTitle" class="text-sm sm:text-base font-extrabold">等式の変形 問題を選ぶ</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">解きたい問題をクリックしてすぐ始めるか、チェックで出題したい問題を選んでスタートできます</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSolveEqSelectModal()" class="px-3 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">✕ 閉じる</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900 text-xs">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-modal-group="all" onclick="setSolveEqModalTab('all')" class="solve-modal-tab-btn px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer">すべて (30問)</button>
+          <button type="button" data-modal-group="p34" onclick="setSolveEqModalTab('p34')" class="solve-modal-tab-btn px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer">P.34 (10問)</button>
+          <button type="button" data-modal-group="p35" onclick="setSolveEqModalTab('p35')" class="solve-modal-tab-btn px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer">P.35 (10問)</button>
+          <button type="button" data-modal-group="p36" onclick="setSolveEqModalTab('p36')" class="solve-modal-tab-btn px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer">P.36 (10問)</button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="selectAllSolveEqInTab()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition-colors cursor-pointer">表示中を全選択</button>
+          <button type="button" onclick="deselectAllSolveEqInTab()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition-colors cursor-pointer">表示中を解除</button>
+          <button type="button" id="solveEqModalOrderBtn" onclick="toggleSolveEqOrder()" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-[11px] font-bold transition-colors cursor-pointer">出題順: ランダム</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Problem Grid -->
+      <div id="solveEqModalGrid" class="flex-1 min-h-0 overflow-y-auto pdf-scroll p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-slate-50/70 dark:bg-slate-950/40">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900">
+        <div id="solveEqModalCount" class="text-xs font-extrabold text-slate-600 dark:text-slate-300">
+          選択中: 30 / 30 問
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeSolveEqSelectModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer">
+            キャンセル
+          </button>
+          <button type="button" id="btnStartSolveEqSelection" onclick="startSolveEqFromSelection()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors cursor-pointer">
+            選択した 30 問でスタート
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -3449,10 +3507,20 @@
     let solveEqSequential = false;
     let solveEqBag = [];
     let solveEqSeqIdx = 0;
+    let solveEqModalTab = 'all';
+    let solveEqSelectedIds = new Set(SOLVE_EQ_BANK.map(e => e.id));
+    let clearedSolveEqIds = new Set();
+    let solveEqUseCustomSelection = false;
 
     function getSolveEqPool(group = solveEqGroup) {
-      if (group === 'all') return SOLVE_EQ_BANK;
-      return SOLVE_EQ_BANK.filter(entry => entry.group === group);
+      let pool = group === 'all'
+        ? SOLVE_EQ_BANK
+        : SOLVE_EQ_BANK.filter(entry => entry.group === group);
+      if (solveEqUseCustomSelection && solveEqSelectedIds.size > 0) {
+        const filtered = pool.filter(entry => solveEqSelectedIds.has(entry.id));
+        if (filtered.length > 0) pool = filtered;
+      }
+      return pool;
     }
 
     function buildSolveEqProblem(entry) {
@@ -4030,7 +4098,7 @@
       const isOnlyFracParen = selectedModes.has('frac_paren') && selectedModes.size === 1;
       const isOnlySolveEq = selectedModes.has('solve_eq') && selectedModes.size === 1;
 
-      if (isOnlySolveEq && problemIndex === 1 && solveEqGroup === 'all' && !solveEqSequential) {
+      if (isOnlySolveEq && problemIndex === 1 && solveEqGroup === 'all' && !solveEqSequential && !solveEqUseCustomSelection) {
         const starter = SOLVE_EQ_BANK.find(e => e.id === 'p34_7') || SOLVE_EQ_BANK[0];
         solveEqBag = shuffleArray(SOLVE_EQ_BANK.filter(e => e.id !== starter.id));
         prob = buildSolveEqProblem(starter);
@@ -4113,6 +4181,9 @@
       if (isFinalStep) {
         problemCompleted = true;
         stats.cleared++;
+        if (currentProblem.kind === 'solve_eq' && currentProblem.id) {
+          clearedSolveEqIds.add(currentProblem.id);
+        }
 
         if (!hadMistakeOnProblem) {
           streakProblems.push(snapshotProblem(currentProblem));
@@ -4216,7 +4287,9 @@
     }
 
     function setSolveEqGroup(group) {
+      solveEqUseCustomSelection = false;
       solveEqGroup = group || 'all';
+      solveEqSelectedIds = new Set(getSolveEqPool(solveEqGroup).map(e => e.id));
       solveEqBag = [];
       solveEqSeqIdx = 0;
       updateSolveEqSubBarUI();
@@ -4233,7 +4306,9 @@
       solveEqBag = [];
       solveEqSeqIdx = 0;
       updateSolveEqSubBarUI();
-      if (selectedModes.has('solve_eq') && solveEqSequential) {
+      if (isSolveEqModalOpen()) {
+        renderSolveEqModalUI();
+      } else if (selectedModes.has('solve_eq') && solveEqSequential) {
         problemIndex = 0;
         nextProblem();
       }
@@ -4250,6 +4325,178 @@
       loadProblem(buildSolveEqProblem(entry));
     }
 
+    function isSolveEqModalOpen() {
+      const modal = document.getElementById('solveEqSelectModal');
+      return Boolean(modal && modal.classList.contains('flex'));
+    }
+
+    function openSolveEqSelectModal() {
+      clearTimers();
+      solveEqModalTab = solveEqGroup || 'all';
+      renderSolveEqModalUI();
+      const modal = document.getElementById('solveEqSelectModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeSolveEqSelectModal() {
+      const modal = document.getElementById('solveEqSelectModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function setSolveEqModalTab(tab) {
+      solveEqModalTab = tab || 'all';
+      renderSolveEqModalUI();
+    }
+
+    function toggleSolveEqItemSelection(id, checked) {
+      if (checked) solveEqSelectedIds.add(id);
+      else solveEqSelectedIds.delete(id);
+      updateSolveEqModalFooter();
+      const card = document.querySelector(`[data-solve-card-id="${id}"]`);
+      if (card) {
+        card.classList.toggle('border-indigo-400', checked);
+        card.classList.toggle('dark:border-indigo-500', checked);
+        card.classList.toggle('border-slate-200', !checked);
+        card.classList.toggle('dark:border-slate-700', !checked);
+      }
+    }
+
+    function selectAllSolveEqInTab() {
+      const items = solveEqModalTab === 'all'
+        ? SOLVE_EQ_BANK
+        : SOLVE_EQ_BANK.filter(e => e.group === solveEqModalTab);
+      items.forEach(e => solveEqSelectedIds.add(e.id));
+      renderSolveEqModalUI();
+    }
+
+    function deselectAllSolveEqInTab() {
+      const items = solveEqModalTab === 'all'
+        ? SOLVE_EQ_BANK
+        : SOLVE_EQ_BANK.filter(e => e.group === solveEqModalTab);
+      items.forEach(e => solveEqSelectedIds.delete(e.id));
+      renderSolveEqModalUI();
+    }
+
+    function updateSolveEqModalFooter() {
+      const count = solveEqSelectedIds.size;
+      const countEl = document.getElementById('solveEqModalCount');
+      if (countEl) {
+        countEl.textContent = `選択中: ${count} / ${SOLVE_EQ_BANK.length} 問`;
+      }
+      const startBtn = document.getElementById('btnStartSolveEqSelection');
+      if (startBtn) {
+        startBtn.disabled = count === 0;
+        startBtn.textContent = count > 0
+          ? `選択した ${count} 問でスタート`
+          : '問題を1問以上選んでください';
+      }
+    }
+
+    function renderSolveEqModalUI() {
+      document.querySelectorAll('.solve-modal-tab-btn').forEach(btn => {
+        const active = btn.dataset.modalGroup === solveEqModalTab;
+        btn.className = active
+          ? 'solve-modal-tab-btn px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer bg-indigo-600 text-white shadow-xs'
+          : 'solve-modal-tab-btn px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+      });
+
+      const orderBtn = document.getElementById('solveEqModalOrderBtn');
+      if (orderBtn) {
+        orderBtn.textContent = solveEqSequential ? '出題順: 番号順' : '出題順: ランダム';
+        orderBtn.className = solveEqSequential
+          ? 'px-2.5 py-1 rounded-lg border border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition-colors cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-[11px] font-bold transition-colors cursor-pointer';
+      }
+
+      const grid = document.getElementById('solveEqModalGrid');
+      if (grid) {
+        const items = solveEqModalTab === 'all'
+          ? SOLVE_EQ_BANK
+          : SOLVE_EQ_BANK.filter(e => e.group === solveEqModalTab);
+
+        grid.innerHTML = items.map(entry => {
+          const checked = solveEqSelectedIds.has(entry.id);
+          const isCleared = clearedSolveEqIds.has(entry.id);
+          const borderCls = checked
+            ? 'border-indigo-400 dark:border-indigo-500'
+            : 'border-slate-200 dark:border-slate-700';
+          const clearedBadge = isCleared
+            ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-[10px] font-extrabold">✓ 済</span>'
+            : '';
+
+          return `
+            <div data-solve-card-id="${escapeHtmlText(entry.id)}" onclick="startSolveEqFromCard('${escapeHtmlText(entry.id)}')" class="group rounded-2xl border-2 ${borderCls} bg-white dark:bg-slate-900 hover:border-indigo-500 dark:hover:border-indigo-400 hover:shadow-md p-3 flex items-center gap-3 transition-all cursor-pointer">
+              <label class="shrink-0 flex items-center justify-center p-1 cursor-pointer" onclick="event.stopPropagation()">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSolveEqItemSelection('${escapeHtmlText(entry.id)}', this.checked)" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
+              </label>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-extrabold">${escapeHtmlText(entry.sourceLabel)}</span>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">${entry.steps.length}ステップ</span>
+                    ${clearedBadge}
+                  </div>
+                  <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">クリックで開始 ▶</span>
+                </div>
+                <div class="text-base sm:text-lg text-slate-900 dark:text-slate-100 flex items-center flex-wrap gap-2 overflow-x-auto">
+                  <span>${renderKaTeXString(entry.origLatex)}</span>
+                  <span class="text-indigo-600 dark:text-indigo-400 font-bold">${renderKaTeXString(`[${entry.targetVar}]`)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateSolveEqModalFooter();
+    }
+
+    function startSolveEqFromCard(id) {
+      const entry = SOLVE_EQ_BANK.find(e => e.id === id);
+      if (!entry) return;
+      if (solveEqSelectedIds.size > 0 && solveEqSelectedIds.size < SOLVE_EQ_BANK.length) {
+        solveEqUseCustomSelection = true;
+        solveEqSelectedIds.add(entry.id);
+      } else {
+        solveEqUseCustomSelection = false;
+      }
+      solveEqGroup = solveEqModalTab || 'all';
+      const pool = getSolveEqPool(solveEqGroup);
+      solveEqBag = shuffleArray(pool.filter(e => e.id !== entry.id));
+      const idxInPool = pool.findIndex(e => e.id === entry.id);
+      solveEqSeqIdx = idxInPool >= 0 ? (idxInPool + 1) % pool.length : 0;
+
+      if (!selectedModes.has('solve_eq')) {
+        selectedModes = new Set(['solve_eq']);
+      }
+      closeSolveEqSelectModal();
+      updateModeButtonsUI();
+      problemIndex = 1;
+      loadProblem(buildSolveEqProblem(entry));
+    }
+
+    function startSolveEqFromSelection() {
+      if (solveEqSelectedIds.size === 0) return;
+      solveEqUseCustomSelection = solveEqSelectedIds.size < SOLVE_EQ_BANK.length;
+      solveEqGroup = 'all';
+      solveEqBag = [];
+      solveEqSeqIdx = 0;
+
+      if (!selectedModes.has('solve_eq')) {
+        selectedModes = new Set(['solve_eq']);
+      }
+      closeSolveEqSelectModal();
+      updateModeButtonsUI();
+      problemIndex = 0;
+      nextProblem();
+    }
+
     function updateModeButtonsUI() {
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const active = selectedModes.has(btn.dataset.mode);
@@ -4261,6 +4508,7 @@
     }
 
     function toggleMode(mode) {
+      const wasSolveEq = selectedModes.has('solve_eq');
       if (mode === 'all') {
         selectedModes = new Set(['all']);
       } else {
@@ -4278,6 +4526,9 @@
       updateModeButtonsUI();
       problemIndex = 0;
       nextProblem();
+      if (!wasSolveEq && selectedModes.has('solve_eq')) {
+        openSolveEqSelectModal();
+      }
     }
 
     function updateStatsUI() {
@@ -5972,6 +6223,13 @@
         if (e.key === 'Escape') {
           e.preventDefault();
           closePdfModal();
+        }
+        return;
+      }
+      if (isSolveEqModalOpen()) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeSolveEqSelectModal();
         }
         return;
       }
