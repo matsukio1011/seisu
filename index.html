@@ -44,19 +44,13 @@
   </script>
 
   <style>
-    /* Strict PC No-Scroll Guarantee */
+    /* Enable vertical scroll on all screen sizes */
     html, body {
-      height: 100vh;
-      max-height: 100vh;
+      min-height: 100vh;
       overflow-y: auto;
+      overflow-x: hidden;
       margin: 0;
       padding: 0;
-    }
-
-    @media (min-width: 1024px) {
-      html, body {
-        overflow: hidden;
-      }
     }
 
     /* Subtle background grid */
@@ -84,10 +78,10 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200 math-grid-bg flex flex-col min-h-screen lg:h-screen lg:max-h-screen">
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200 math-grid-bg flex flex-col min-h-screen">
 
   <!-- ==================== HEADER (Compact) ==================== -->
-  <header class="w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/85 backdrop-blur px-6 py-3 shrink-0 z-30">
+  <header class="sticky top-0 w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/85 backdrop-blur px-6 py-3 shrink-0 z-30">
     <div class="max-w-6xl mx-auto flex items-center justify-between">
       
       <div class="flex items-center space-x-3">
@@ -115,7 +109,7 @@
   </header>
 
   <!-- ==================== MAIN CONTENT: APP SELECTION ==================== -->
-  <main class="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col justify-center items-center min-h-0">
+  <main class="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col items-center">
 
     <!-- Title & Instruction -->
     <div class="text-center mb-3 sm:mb-4 shrink-0">
@@ -123,11 +117,11 @@
         <span>どの数学トレーニングを始めますか？</span>
       </h2>
       <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-        カードをクリックするか、キーボードの <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">1</kbd> 〜 <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">9</kbd>・<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">0</kbd>・<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">E</kbd>・<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">A</kbd> または矢印キーで選んで <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">Enter</kbd> でスタートできます
+        カードをクリックするか、キーボードの <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">1</kbd> 〜 <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">9</kbd>・<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">0</kbd>・<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">E</kbd>・<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">A</kbd>・<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">B</kbd> または矢印キーで選んで <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">Enter</kbd> でスタートできます
       </p>
     </div>
 
-    <!-- App Cards Container (12 Cards: 6+6 on PC) -->
+    <!-- App Cards Container (13 Cards) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 xl:grid-cols-6 gap-2 sm:gap-2.5 w-full shrink-0 animate-pop">
 <a href="seisu.html" id="cardSeisu" class="app-card group glass-card rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-pink-500 dark:hover:border-pink-500 shadow-md hover:shadow-xl hover:shadow-pink-500/10 p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-200 relative overflow-hidden cursor-pointer">
         <!-- Top Badge & Number -->
@@ -571,6 +565,43 @@
           <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
         </div>
       </a>
+<a href="bai10_100.html" id="cardBai10" class="app-card group glass-card rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-orange-500 dark:hover:border-orange-500 shadow-md hover:shadow-xl hover:shadow-orange-500/10 p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-200 relative overflow-hidden cursor-pointer">
+        <!-- Top Badge & Number -->
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center text-base sm:text-lg font-bold shadow-inner group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/80 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
+              6択・方程式PDF
+            </span>
+            <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:bg-orange-600 group-hover:text-white text-slate-500 dark:text-slate-300 font-mono font-black text-xs flex items-center justify-center border border-slate-200 dark:border-slate-700 transition-colors shadow-xs">B</span>
+          </div>
+        </div>
+
+        <!-- Title & Description -->
+        <div class="space-y-1 mb-2.5">
+          <h3 class="text-sm sm:text-base font-black tracking-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors flex items-center gap-1.5">
+            <span>10倍・100倍マスター</span>
+          </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+            小数の式を10倍・100倍した正しい変形を6択から選択！連続正解・履歴・小数方程式プリント30問PDF対応。
+          </p>
+        </div>
+
+        <!-- Feature Tags -->
+        <div class="flex flex-wrap gap-1 mb-3">
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800">6択複数選択</span>
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">連続正解・履歴</span>
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">方程式PDF 30問</span>
+        </div>
+
+        <!-- Launch Button -->
+        <div class="w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 group-hover:from-orange-600 group-hover:to-amber-600 text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5 transition-all">
+          <span>10倍・100倍へ</span>
+          <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      </a>
     </div>
 
   </main>
@@ -581,10 +612,10 @@
       <div class="flex items-center gap-2">
         <span class="font-bold text-slate-700 dark:text-slate-300">数学トレーニングシリーズ</span>
         <span>•</span>
-        <span>全12アプリ収録</span>
+        <span>全13アプリ収録</span>
       </div>
       <div class="text-[11px] text-slate-400">
-        キーボードショートカット対応 (1〜9, 0, E, A / 矢印 / Enter / F)
+        キーボードショートカット対応 (1〜9, 0, E, A, B / 矢印 / Enter / F)
       </div>
     </div>
   </footer>
@@ -603,6 +634,7 @@
       cardBaainokazu: document.getElementById('cardBaainokazu'),
       cardToshikiHenkei: document.getElementById('cardToshikiHenkei'),
       cardRootApprox: document.getElementById('cardRootApprox'),
+      cardBai10: document.getElementById('cardBai10'),
       themeToggleBtn: document.getElementById('themeToggleBtn'),
       themeIcon: document.getElementById('themeIcon'),
       fullscreenToggleBtn: document.getElementById('fullscreenToggleBtn'),
@@ -622,7 +654,8 @@
       el.cardTakoushiki,
       el.cardBaainokazu,
       el.cardToshikiHenkei,
-      el.cardRootApprox
+      el.cardRootApprox,
+      el.cardBai10
     ];
 
     function updateCardFocus() {
@@ -633,6 +666,9 @@
           c.classList.remove('focused');
         }
       });
+      if (cards[selectedIndex]) {
+        cards[selectedIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     }
 
     function isFullscreen() {
@@ -724,6 +760,9 @@
       } else if (e.key === 'a' || e.key === 'A') {
         e.preventDefault();
         window.location.href = 'root/index.html';
+      } else if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        window.location.href = 'bai10_100.html';
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         selectedIndex = (selectedIndex - 1 + cards.length) % cards.length;

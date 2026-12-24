@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10倍・100倍</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-hover: #eef4ff;
+    --text: #182230;
+    --muted: #5a687a;
+    --border: #d2dbe6;
+    --accent: #2563eb;
+    --accent-soft: #e0ebff;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --ok-faint: rgba(21, 128, 61, 0.14);
+    --ng: #dc2626;
+    --ng-soft: #fee2e2;
+    --btn-text: #ffffff;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  body.dark {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #273549;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.2);
+    --ok: #4ade80;
+    --ok-soft: rgba(74, 222, 128, 0.18);
+    --ok-faint: rgba(74, 222, 128, 0.1);
+    --ng: #f87171;
+    --ng-soft: rgba(248, 113, 113, 0.18);
+    --btn-text: #0f172a;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "BIZ UDPGothic", "Meiryo", sans-serif;
+    user-select: none;
+  }
+
+  .app {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: clamp(8px, 1.4vh, 16px);
+    padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2.6vw, 34px);
+    max-width: 1380px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.6vw, 22px);
+  }
+
+  h1 {
+    font-size: clamp(1.15rem, 2.2vh, 1.55rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    box-shadow: var(--shadow);
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: clamp(0.85rem, 1.6vh, 1rem);
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .mode-btn.active {
+    background: var(--accent);
+    color: var(--btn-text);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.1vw, 14px);
+  }
+
+  .status {
+    font-size: clamp(0.95rem, 1.9vh, 1.18rem);
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .status b {
+    color: var(--text);
+  }
+
+  .streak-badge {
+    font-size: clamp(0.88rem, 1.7vh, 1.06rem);
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .streak-badge b {
+    color: var(--text);
+  }
+
+  .streak-badge.hot b {
+    color: var(--ok);
+  }
+
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: clamp(0.82rem, 1.5vh, 0.95rem);
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .icon-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+  }
+
+  /* Problem area */
+  .problem-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 1.2vh, 14px);
+    padding: clamp(6px, 1.4vh, 14px) 0;
+  }
+
+  .problem-expr {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: clamp(10px, 1.5vw, 18px);
+    font-size: clamp(2rem, 6.2vh, 4.1rem);
+    line-height: 1.2;
+    min-height: 1.3em;
+  }
+
+  .problem-num {
+    font-size: clamp(1.3rem, 3.3vh, 2.2rem);
+    color: var(--muted);
+    font-family: "KaTeX_Main", "Century", "Times New Roman", "BIZ UDPMincho", serif;
+  }
+
+  .instruction-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2vw, 28px);
+    font-size: clamp(1.05rem, 2.3vh, 1.45rem);
+  }
+
+  .need-count {
+    color: var(--accent);
+    font-size: 1.15em;
+    font-weight: 700;
+  }
+
+  .select-counter {
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .select-counter.ready {
+    color: var(--accent);
+  }
+
+  /* Choices grid */
+  .choices-wrap {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: clamp(10px, 1.8vh, 20px) clamp(12px, 1.6vw, 22px);
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    color: var(--text);
+    border: 3px solid var(--border);
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    font-size: clamp(1.2rem, 3.3vh, 2.2rem);
+    padding: 8px 40px;
+    transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    overflow: hidden;
+  }
+
+  .choice-math {
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  .choice:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+  }
+
+  .choice:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .choice.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .choice .key-hint {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    font-size: clamp(0.75rem, 1.4vh, 0.92rem);
+    font-weight: 700;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  .choice .mark {
+    position: absolute;
+    top: 6px;
+    right: 14px;
+    font-size: clamp(1.5rem, 3.4vh, 2.3rem);
+    font-weight: 900;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .choice.correct-picked {
+    border-color: var(--ok);
+    background: var(--ok-soft);
+  }
+  .choice.correct-picked .mark {
+    color: var(--ok);
+  }
+
+  .choice.wrong-picked {
+    border-color: var(--ng);
+    background: var(--ng-soft);
+  }
+  .choice.wrong-picked .mark {
+    color: var(--ng);
+  }
+
+  .choice.correct-missed {
+    border-color: var(--ok);
+    border-style: dashed;
+    background: var(--ok-faint);
+  }
+  .choice.correct-missed .mark {
+    color: var(--ok);
+    opacity: 0.55;
+  }
+
+  .choice.dimmed {
+    opacity: 0.45;
+  }
+
+  .choice:disabled {
+    cursor: default;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .shake {
+    animation: shake 0.22s ease;
+  }
+
+  /* Footer */
+  footer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    min-height: clamp(60px, 9.5vh, 88px);
+  }
+
+  /* Plain text explanation with NO border box */
+  .feedback {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 100%;
+    overflow: hidden;
+  }
+
+  .verdict {
+    font-size: clamp(1.1rem, 2.4vh, 1.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .verdict.ok { color: var(--ok); }
+  .verdict.ng { color: var(--ng); }
+
+  .chain {
+    font-size: clamp(1.05rem, 2.5vh, 1.6rem);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .primary-btn {
+    border: none;
+    background: var(--accent);
+    color: var(--btn-text);
+    font-family: inherit;
+    font-size: clamp(1.05rem, 2.2vh, 1.35rem);
+    font-weight: 700;
+    padding: clamp(12px, 1.8vh, 16px) clamp(26px, 3vw, 44px);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: opacity 0.15s, transform 0.08s;
+    white-space: nowrap;
+  }
+
+  .primary-btn:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  .primary-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .primary-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  /* Result view for プリント mode */
+  .result-view {
+    display: none;
+    grid-row: 2 / 5;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 4vh, 40px);
+    text-align: center;
+  }
+
+  .result-score {
+    font-size: clamp(2.4rem, 7vh, 4.4rem);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .result-sub {
+    font-size: clamp(1.1rem, 2.5vh, 1.5rem);
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .app.finished .problem-area,
+  .app.finished .choices-wrap,
+  .app.finished footer {
+    display: none;
+  }
+
+  .app.finished .result-view {
+    display: flex;
+  }
+
+  /* Sheet selector view (方程式プリント) */
+  .sheet-view {
+    display: none;
+    grid-row: 2 / 5;
+    flex-direction: column;
+    gap: clamp(8px, 1.3vh, 14px);
+    min-height: 0;
+  }
+
+  .app.sheet .problem-area,
+  .app.sheet .choices-wrap,
+  .app.sheet footer,
+  .app.sheet .result-view {
+    display: none;
+  }
+
+  .app.sheet .sheet-view {
+    display: flex;
+  }
+
+  .sheet-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 4px 0;
+  }
+
+  .sheet-ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sheet-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: clamp(0.82rem, 1.5vh, 0.96rem);
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .sheet-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+  }
+
+  .sheet-rand-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sheet-num-input {
+    width: 54px;
+    padding: 5px 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: clamp(0.85rem, 1.55vh, 0.98rem);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .sheet-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(0.85rem, 1.55vh, 0.98rem);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .sheet-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .sheet-check.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .sheet-check.disabled input {
+    cursor: not-allowed;
+  }
+
+  .sheet-print-btn {
+    padding: 7px 20px;
+    font-size: clamp(0.9rem, 1.7vh, 1.05rem);
+    border-radius: 10px;
+  }
+
+  .sheet-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    gap: clamp(5px, 0.85vh, 9px) clamp(7px, 0.9vw, 12px);
+    min-height: 0;
+  }
+
+  .eq-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 2px 10px;
+    cursor: pointer;
+    font-size: clamp(0.82rem, 1.9vh, 1.1rem);
+    overflow: hidden;
+    text-align: left;
+    transition: border-color 0.12s, background 0.12s;
+  }
+
+  .eq-tile:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+  }
+
+  .eq-tile.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .eq-no {
+    flex: 0 0 auto;
+    font-size: 0.82em;
+    font-weight: 700;
+    color: var(--muted);
+    font-family: "KaTeX_Main", "Century", "Times New Roman", "BIZ UDPMincho", serif;
+    min-width: 2.1em;
+  }
+
+  .eq-tile.selected .eq-no {
+    color: var(--accent);
+  }
+
+  .eq-math {
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  /* History view (履歴) */
+  .history-view {
+    display: none;
+    grid-row: 2 / 5;
+    flex-direction: column;
+    gap: clamp(8px, 1.3vh, 14px);
+    min-height: 0;
+  }
+
+  .app.history .problem-area,
+  .app.history .choices-wrap,
+  .app.history footer,
+  .app.history .result-view,
+  .app.history .sheet-view {
+    display: none;
+  }
+
+  .app.history .history-view {
+    display: flex;
+  }
+
+  .app.sheet .history-view,
+  .app.finished .history-view {
+    display: none;
+  }
+
+  .history-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 4px 0;
+    flex-wrap: wrap;
+  }
+
+  .history-stats {
+    font-size: clamp(0.9rem, 1.75vh, 1.08rem);
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .history-ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hist-filter-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: clamp(0.82rem, 1.5vh, 0.95rem);
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+
+  .hist-filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--btn-text);
+  }
+
+  .hist-nav-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: clamp(0.82rem, 1.5vh, 0.95rem);
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+
+  .hist-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .hist-page {
+    font-size: clamp(0.85rem, 1.55vh, 0.98rem);
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 3.4em;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .hist-clear-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ng);
+    font-family: inherit;
+    font-size: clamp(0.82rem, 1.5vh, 0.95rem);
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+
+  .hist-clear-btn.confirming {
+    background: var(--ng);
+    border-color: var(--ng);
+    color: #fff;
+  }
+
+  .history-list {
+    flex: 1;
+    display: grid;
+    grid-template-rows: repeat(8, 1fr);
+    min-height: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 4px 18px;
+  }
+
+  .history-empty {
+    grid-row: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1rem, 2.2vh, 1.3rem);
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .hist-row {
+    display: grid;
+    grid-template-columns: 44px 145px minmax(220px, 0.95fr) minmax(300px, 1.65fr) 76px;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: clamp(0.86rem, 1.8vh, 1.06rem);
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .hist-row:last-child {
+    border-bottom: none;
+  }
+
+  .hist-mark {
+    font-size: clamp(1.15rem, 2.4vh, 1.5rem);
+    font-weight: 900;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .hist-mark.ok { color: var(--ok); }
+  .hist-mark.ng { color: var(--ng); }
+
+  .hist-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.88em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .hist-problem {
+    white-space: nowrap;
+    overflow: hidden;
+    color: var(--text);
+  }
+
+  .hist-picked {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hist-picked-ok { color: var(--ok); }
+  .hist-picked-ng { color: var(--ng); }
+  .hist-picked-sep { color: var(--muted); }
+
+  .hist-streak {
+    text-align: right;
+    font-weight: 700;
+    font-size: 0.9em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .hist-streak.ok {
+    color: var(--ok);
+  }
+
+  /* Keep KaTeX clean and proportional */
+  .katex {
+    font-size: 1em;
+  }
+
+  .katex-display {
+    margin: 0;
+  }
+
+  /* Print-only area */
+  #printArea {
+    display: none;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  @media print {
+    html, body {
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+      color: #000 !important;
+      font-family: "BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    }
+
+    .app {
+      display: none !important;
+    }
+
+    #printArea {
+      display: block !important;
+      color: #000;
+      background: #fff;
+    }
+
+    .print-page {
+      page-break-after: always;
+      break-after: page;
+      height: 269mm;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      color: #000;
+      font-family: "BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    }
+
+    .print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .print-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #222;
+      padding-bottom: 2.5mm;
+      margin-bottom: 5mm;
+    }
+
+    .print-header h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #000;
+      font-family: "BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    }
+
+    .print-meta {
+      font-size: 11pt;
+      color: #000;
+      font-family: "BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      white-space: nowrap;
+    }
+
+    .print-line {
+      display: inline-block;
+      border-bottom: 1px solid #333;
+      min-width: 12mm;
+      margin: 0 1mm;
+    }
+
+    .print-line.name {
+      min-width: 44mm;
+    }
+
+    .print-problems {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      column-gap: 8mm;
+      row-gap: 0;
+    }
+
+    .print-cell {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 2mm;
+      padding-top: 2mm;
+      overflow: hidden;
+    }
+
+    .print-num {
+      flex: 0 0 auto;
+      font-size: 11.5pt;
+      line-height: 1.4;
+      color: #000;
+      font-family: "KaTeX_Main", "Century", "Times New Roman", "BIZ UDPMincho", "Yu Mincho", serif;
+    }
+
+    .print-eq {
+      font-size: 12pt;
+      line-height: 1.4;
+      white-space: nowrap;
+      color: #000;
+    }
+
+    .print-answers {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6mm 8mm;
+      align-content: start;
+      padding-top: 3mm;
+    }
+
+    .print-ans-item {
+      display: flex;
+      align-items: baseline;
+      gap: 2.5mm;
+      font-size: 12pt;
+      color: #000;
+    }
+
+    .print-ans-item .print-num {
+      font-size: 12pt;
+    }
+
+    .print-ans-item .print-ans-math {
+      font-size: 12pt;
+      color: #000;
+    }
+
+    .print-steps-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      column-gap: 8mm;
+      row-gap: 0;
+    }
+
+    .print-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 2mm;
+      padding-top: 1.5mm;
+      overflow: hidden;
+    }
+
+    .print-step-lines {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .print-step-line {
+      font-size: 11pt;
+      line-height: 1.5;
+      white-space: nowrap;
+      color: #000;
+    }
+
+    #printArea .katex {
+      font-size: 1em;
+      color: #000;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="header-left">
+      <h1>10倍・100倍</h1>
+      <div class="mode-switch" role="group" aria-label="モード切替">
+        <button class="mode-btn active" id="modePrint" type="button">プリント</button>
+        <button class="mode-btn" id="modeRandom" type="button">ランダム</button>
+        <button class="mode-btn" id="modeSheet" type="button">方程式プリント</button>
+        <button class="mode-btn" id="modeHistory" type="button">履歴</button>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="streak-badge" id="streakBadge">連続 <b>0</b>（最高 0）</div>
+      <div class="status" id="statusText">(1) / 8</div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="効果音切替">音 ON</button>
+      <button class="icon-btn" id="darkBtn" type="button" aria-label="ダークモード切替">ダーク</button>
+      <button class="icon-btn" id="fsBtn" type="button" aria-label="全画面表示切替">全画面</button>
+    </div>
+  </header>
+
+  <section class="problem-area">
+    <div class="problem-expr">
+      <span class="problem-num" id="problemNum"></span>
+      <span id="problemMath"></span>
+    </div>
+    <div class="instruction-row">
+      <span id="instructionText">正しい式を <span class="need-count">2つ</span> 選ぼう</span>
+      <span class="select-counter" id="selectCounter">選択 0 / 2</span>
+    </div>
+  </section>
+
+  <main class="choices-wrap" id="choicesGrid"></main>
+
+  <footer>
+    <div class="feedback">
+      <div class="verdict" id="verdictText"></div>
+      <div class="chain" id="chainMath"></div>
+    </div>
+    <div class="actions">
+      <button class="primary-btn" id="checkBtn" type="button" disabled>答え合わせ</button>
+      <button class="primary-btn" id="nextBtn" type="button" style="display:none;">次へ</button>
+    </div>
+  </footer>
+
+  <section class="result-view" id="resultView">
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="actions">
+      <button class="primary-btn" id="retryBtn" type="button">もう一度</button>
+      <button class="primary-btn" id="toRandomBtn" type="button" style="background:var(--surface);color:var(--text);border:2px solid var(--border);">ランダムへ</button>
+    </div>
+  </section>
+
+  <section class="sheet-view" id="sheetView">
+    <div class="sheet-controls">
+      <div class="sheet-ctrl-group">
+        <button class="sheet-btn" id="sheetSelectAll" type="button">全部選択</button>
+        <button class="sheet-btn" id="sheetClearAll" type="button">全部解除</button>
+        <span class="sheet-rand-wrap">
+          <input class="sheet-num-input" id="sheetRandCount" type="number" min="1" max="30" value="8" aria-label="ランダム選択数">
+          <button class="sheet-btn" id="sheetRandBtn" type="button">ランダム</button>
+        </span>
+      </div>
+      <div class="sheet-ctrl-group">
+        <label class="sheet-check">
+          <input id="sheetIncludeAns" type="checkbox" checked>
+          解答ページをつける
+        </label>
+        <label class="sheet-check" id="sheetStepsLabel">
+          <input id="sheetIncludeSteps" type="checkbox">
+          途中式をつける
+        </label>
+        <button class="primary-btn sheet-print-btn" id="sheetPrintBtn" type="button" disabled>印刷・PDF保存</button>
+      </div>
+    </div>
+    <div class="sheet-grid" id="sheetGrid"></div>
+  </section>
+
+  <section class="history-view" id="historyView">
+    <div class="history-controls">
+      <div class="history-stats" id="historyStats">全 0問　正解 0（0%）　現在 0連続　最高 0連続</div>
+      <div class="history-ctrl-group">
+        <button class="hist-filter-btn active" id="histFilterAll" type="button">すべて</button>
+        <button class="hist-filter-btn" id="histFilterWrong" type="button">×のみ</button>
+        <button class="hist-nav-btn" id="histPrev" type="button" aria-label="前のページ">◀</button>
+        <span class="hist-page" id="histPage">1 / 1</span>
+        <button class="hist-nav-btn" id="histNext" type="button" aria-label="次のページ">▶</button>
+        <button class="hist-clear-btn" id="histClear" type="button">履歴を消去</button>
+      </div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+</div>
+<div id="printArea"></div>
+
+<script id="logic">
+// すべての数値は 1000 倍した整数で保持して小数誤差を防ぐ
+// 例: 0.3 -> 300, -0.4 -> -400, 5 -> 5000, 0.03 -> 30
+const SCALE = 1000;
+
+const FIXED_PROBLEMS = [
+  { a: 300, b: 700, c: -400, m: 1 }, // (1) 0.3(0.7x-0.4)×10
+  { a: 900, b: 300, c: -700, m: 1 }, // (2) 0.9(0.3x-0.7)×10
+  { a: 500, b: 200, c: -3000, m: 1 }, // (3) 0.5(0.2x-3)×10
+  { a: 700, b: 400, c: 5000, m: 1 },  // (4) 0.7(0.4x+5)×10
+  { a: 300, b: 700, c: -400, m: 2 }, // (5) 0.3(0.7x-0.4)×100
+  { a: 900, b: 300, c: -700, m: 2 }, // (6) 0.9(0.3x-0.7)×100
+  { a: 500, b: 200, c: -3000, m: 2 }, // (7) 0.5(0.2x-3)×100
+  { a: 700, b: 400, c: 5000, m: 2 },  // (8) 0.7(0.4x+5)×100
+];
+
+function pow10(n) {
+  let r = 1;
+  for (let i = 0; i < n; i++) r *= 10;
+  return r;
+}
+
+// 1000倍の整数 -> 小数表記文字列（末尾の不要な0を除去）
+// 例: 300 -> "0.3", 3000 -> "3", -40000 -> "-40", 30 -> "0.03", 0 -> "0"
+function fmt(n) {
+  if (!Number.isInteger(n)) {
+    throw new Error("fmt expects integer thousandths, got: " + n);
+  }
+  if (n === 0) return "0";
+  const neg = n < 0;
+  const abs = Math.abs(n);
+  const intPart = Math.floor(abs / SCALE);
+  const fracPart = abs % SCALE;
+  if (fracPart === 0) {
+    return (neg ? "-" : "") + String(intPart);
+  }
+  const fracStr = String(fracPart).padStart(3, "0").replace(/0+$/, "");
+  return (neg ? "-" : "") + String(intPart) + "." + fracStr;
+}
+
+// a(bx+c) の TeX 文字列（係数1は省略、bの符号・cの符号を整形）
+function formToTex(form) {
+  const { a, b, c } = form;
+  const aStr = a === SCALE ? "" : (a === -SCALE ? "-" : fmt(a));
+  const bStr = b === SCALE ? "x" : (b === -SCALE ? "-x" : fmt(b) + "x");
+  const sign = c < 0 ? "-" : "+";
+  const cStr = fmt(Math.abs(c));
+  return `${aStr}\\left(${bStr}${sign}${cStr}\\right)`;
+}
+
+// 問題文 TeX（例: 0.3(0.7x-0.4)\times 10）
+function problemToTex(problem) {
+  const mult = pow10(problem.m);
+  return `${formToTex(problem)}\\times ${mult}`;
+}
+
+// a(bx+c) と target a_t(b_t x + c_t)×10^m の同値判定（整数演算のみ）
+function isEquivalent(form, problem) {
+  const mult = pow10(problem.m);
+  const lhsX = form.a * form.b;
+  const rhsX = problem.a * problem.b * mult;
+  const lhsC = form.a * form.c;
+  const rhsC = problem.a * problem.c * mult;
+  return lhsX === rhsX && lhsC === rhsC;
+}
+
+function getCorrectForms(problem) {
+  const { a, b, c, m } = problem;
+  const list = [];
+  for (let k = 0; k <= m; k++) {
+    list.push({
+      a: a * pow10(k),
+      b: b * pow10(m - k),
+      c: c * pow10(m - k),
+    });
+  }
+  return list;
+}
+
+function randInt(min, max, rng = Math.random) {
+  return min + Math.floor(rng() * (max - min + 1));
+}
+
+function shuffle(arr, rng = Math.random) {
+  const out = arr.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = out[i];
+    out[i] = out[j];
+    out[j] = tmp;
+  }
+  return out;
+}
+
+function makeRandomProblem(rng = Math.random) {
+  const a = randInt(2, 9, rng) * 100; // 0.2〜0.9
+  const b = randInt(2, 9, rng) * 100; // 0.2〜0.9
+  const sign = rng() < 0.5 ? -1 : 1;
+  const isDecimal = rng() < 0.5;
+  const c = sign * randInt(1, 9, rng) * (isDecimal ? 100 : 1000); // ±0.1〜0.9 または ±1〜9
+  const m = rng() < 0.5 ? 1 : 2;
+  return { a, b, c, m };
+}
+
+function buildDistractorPool(problem) {
+  const { a, b, c, m } = problem;
+  const candidates = [];
+
+  // 1) xの項だけに掛ける（定数項はそのまま）
+  for (let j = 1; j <= m; j++) {
+    const outer = pow10(m - j);
+    const inner = pow10(j);
+    candidates.push({ a: a * outer, b: b * inner, c });
+  }
+
+  // 2) 定数項だけに掛ける（xの項はそのまま）
+  for (let j = 1; j <= m; j++) {
+    const outer = pow10(m - j);
+    const inner = pow10(j);
+    candidates.push({ a: a * outer, b, c: c * inner });
+  }
+
+  // 3) 全体が 10^(m+1) 倍になってしまう誤り
+  for (let k = 0; k <= m + 1; k++) {
+    candidates.push({
+      a: a * pow10(k),
+      b: b * pow10(m + 1 - k),
+      c: c * pow10(m + 1 - k),
+    });
+  }
+
+  // 4) 全体が 10^(m-1) 倍しか掛かっていない誤り（m=1 では元の式を含む）
+  for (let k = 0; k <= m - 1; k++) {
+    candidates.push({
+      a: a * pow10(k),
+      b: b * pow10(m - 1 - k),
+      c: c * pow10(m - 1 - k),
+    });
+  }
+
+  // 5) 符号ミス（各正解形の定数項の符号を反転）
+  for (const cf of getCorrectForms(problem)) {
+    candidates.push({ a: cf.a, b: cf.b, c: -cf.c });
+  }
+
+  // 6) 前を 1/10 倍して括弧内を動かすパターン（同値になるものは後で除外）
+  if (a % 10 === 0) {
+    const aDiv = a / 10;
+    candidates.push({ a: aDiv, b: b * pow10(m), c: c * pow10(m) });
+    candidates.push({ a: aDiv, b: b * pow10(m + 1), c: c * pow10(m + 1) });
+    candidates.push({ a: aDiv, b: b * pow10(m + 2), c: c * pow10(m + 2) });
+    candidates.push({ a: aDiv, b: b * pow10(m), c });
+    candidates.push({ a: aDiv, b, c: c * pow10(m) });
+  }
+
+  // 重複除去 & 正解と同値なものを完全に除外
+  const correctTexSet = new Set(getCorrectForms(problem).map(formToTex));
+  const seen = new Set();
+  const pool = [];
+
+  for (const cand of candidates) {
+    if (!Number.isInteger(cand.a) || !Number.isInteger(cand.b) || !Number.isInteger(cand.c)) {
+      continue;
+    }
+    if (isEquivalent(cand, problem)) continue;
+    const tex = formToTex(cand);
+    if (correctTexSet.has(tex) || seen.has(tex)) continue;
+    seen.add(tex);
+    pool.push({ ...cand, tex, isCorrect: false });
+  }
+
+  return pool;
+}
+
+function generateQuestion(problem, rng = Math.random) {
+  const correctForms = getCorrectForms(problem).map((f) => ({
+    ...f,
+    tex: formToTex(f),
+    isCorrect: true,
+  }));
+  const pool = buildDistractorPool(problem);
+  const needDistractors = 6 - correctForms.length;
+  if (pool.length < needDistractors) {
+    throw new Error("Insufficient distractors: " + pool.length);
+  }
+  const pickedDistractors = shuffle(pool, rng).slice(0, needDistractors);
+  const choices = shuffle(correctForms.concat(pickedDistractors), rng);
+  return {
+    problem,
+    problemTex: problemToTex(problem),
+    needCount: correctForms.length,
+    correctForms,
+    chainTex: [problemToTex(problem)].concat(correctForms.map((c) => c.tex)).join(" = "),
+    choices,
+  };
+}
+</script>
+
+<script id="equations">
+const EQUATIONS = [
+  { no: 1, type: "A", tex: "0.5\\left(0.8x+0.6\\right)=0.7x", ans: 1, steps: ["5\\left(8x+6\\right)=70x", "40x+30=70x", "-30x=-30", "x=1"] },
+  { no: 2, type: "A", tex: "0.3\\left(0.8x+0.4\\right)=0.2x", ans: -3, steps: ["3\\left(8x+4\\right)=20x", "24x+12=20x", "4x=-12", "x=-3"] },
+  { no: 3, type: "A", tex: "0.6\\left(0.6x-0.7\\right)=0.6x+0.3", ans: -3, steps: ["6\\left(6x-7\\right)=60x+30", "36x-42=60x+30", "-24x=72", "x=-3"] },
+  { no: 4, type: "A", tex: "0.5\\left(0.8x+1\\right)=0.3x-0.5", ans: -10, steps: ["5\\left(8x+10\\right)=30x-50", "40x+50=30x-50", "10x=-100", "x=-10"] },
+  { no: 5, type: "A", tex: "0.2\\left(0.9x+0.9\\right)=-0.18", ans: -2, steps: ["2\\left(9x+9\\right)=-18", "18x+18=-18", "18x=-36", "x=-2"] },
+  { no: 6, type: "A", tex: "0.3\\left(0.5x+3\\right)=0.3", ans: -4, steps: ["3\\left(5x+30\\right)=30", "15x+90=30", "15x=-60", "x=-4"] },
+  { no: 7, type: "B", tex: "0.5\\left(0.7x-0.9\\right)=0.4\\left(0.1x-5\\right)", ans: -5, steps: ["5\\left(7x-9\\right)=4\\left(x-50\\right)", "35x-45=4x-200", "31x=-155", "x=-5"] },
+  { no: 8, type: "B", tex: "1.4\\left(0.5x-0.5\\right)=0.4\\left(0.9x-0.9\\right)", ans: 1, steps: ["14\\left(5x-5\\right)=4\\left(9x-9\\right)", "70x-70=36x-36", "34x=34", "x=1"] },
+  { no: 9, type: "B", tex: "0.2\\left(0.2x-1\\right)=0.2\\left(0.1x+1\\right)", ans: 20, steps: ["2\\left(2x-10\\right)=2\\left(x+10\\right)", "4x-20=2x+20", "2x=40", "x=20"] },
+  { no: 10, type: "B", tex: "0.6\\left(0.8x-8\\right)=1.6\\left(0.1x+0.6\\right)", ans: 18, steps: ["6\\left(8x-80\\right)=16\\left(x+6\\right)", "48x-480=16x+96", "32x=576", "x=18"] },
+  { no: 11, type: "B", tex: "1.8\\left(0.6x-6\\right)=0.4\\left(0.1x-1\\right)", ans: 10, steps: ["18\\left(6x-60\\right)=4\\left(x-10\\right)", "108x-1080=4x-40", "104x=1040", "x=10"] },
+  { no: 12, type: "B", tex: "0.5\\left(0.2x-0.6\\right)=0.2\\left(0.4x+0.1\\right)", ans: 16, steps: ["5\\left(2x-6\\right)=2\\left(4x+1\\right)", "10x-30=8x+2", "2x=32", "x=16"] },
+  { no: 13, type: "B", tex: "1.5\\left(0.3x-6\\right)=1.5\\left(0.8x-0.5\\right)", ans: -11, steps: ["15\\left(3x-60\\right)=15\\left(8x-5\\right)", "45x-900=120x-75", "-75x=825", "x=-11"] },
+  { no: 14, type: "B", tex: "0.3\\left(0.4x-4\\right)=0.6\\left(0.3x-0.5\\right)", ans: -15, steps: ["3\\left(4x-40\\right)=6\\left(3x-5\\right)", "12x-120=18x-30", "-6x=90", "x=-15"] },
+  { no: 15, type: "C", tex: "0.25\\left(8+0.6x\\right)=0.5\\left(0.4-0.6x\\right)", ans: -4, steps: ["25\\left(8+0.6x\\right)=5\\left(4-6x\\right)", "200+15x=20-30x", "45x=-180", "x=-4"] },
+  { no: 16, type: "C", tex: "0.22\\left(2-0.5x\\right)=0.7\\left(0.8-0.2x\\right)", ans: 4, steps: ["22\\left(2-0.5x\\right)=7\\left(8-2x\\right)", "44-11x=56-14x", "3x=12", "x=4"] },
+  { no: 17, type: "C", tex: "0.15\\left(0.6x+7\\right)=0.3\\left(0.2-0.8x\\right)", ans: -3, steps: ["15\\left(0.6x+7\\right)=3\\left(2-8x\\right)", "9x+105=6-24x", "33x=-99", "x=-3"] },
+  { no: 18, type: "C", tex: "0.26\\left(0.5x-6\\right)=0.1\\left(0.6+0.4x\\right)", ans: 18, steps: ["26\\left(0.5x-6\\right)=6+4x", "13x-156=6+4x", "9x=162", "x=18"] },
+  { no: 19, type: "C", tex: "0.8\\left(1-0.3x\\right)=0.32\\left(2-0.5x\\right)", ans: 2, steps: ["8\\left(10-3x\\right)=32\\left(2-0.5x\\right)", "80-24x=64-16x", "-8x=-16", "x=2"] },
+  { no: 20, type: "C", tex: "0.1\\left(0.7x-0.5\\right)=0.15\\left(3-0.2x\\right)", ans: 5, steps: ["7x-5=15\\left(3-0.2x\\right)", "7x-5=45-3x", "10x=50", "x=5"] },
+  { no: 21, type: "D", tex: "0.3\\left(0.4x+0.7\\right)-0.3\\left(0.7x-0.4\\right)=0.06", ans: 3, steps: ["3\\left(4x+7\\right)-3\\left(7x-4\\right)=6", "12x+21-21x+12=6", "-9x=-27", "x=3"] },
+  { no: 22, type: "D", tex: "0.3\\left(0.2x-0.4\\right)-0.4\\left(0.2x-0.7\\right)=0.5", ans: -17, steps: ["3\\left(2x-4\\right)-4\\left(2x-7\\right)=50", "6x-12-8x+28=50", "-2x=34", "x=-17"] },
+  { no: 23, type: "D", tex: "0.4\\left(0.9x-7\\right)-0.2\\left(0.3x+0.5\\right)=0.7", ans: 12, steps: ["4\\left(9x-70\\right)-2\\left(3x+5\\right)=70", "36x-280-6x-10=70", "30x=360", "x=12"] },
+  { no: 24, type: "D", tex: "0.2\\left(0.6x+0.1\\right)-0.5\\left(0.2x+2\\right)=-0.9", ans: 4, steps: ["2\\left(6x+1\\right)-5\\left(2x+20\\right)=-90", "12x+2-10x-100=-90", "2x=8", "x=4"] },
+  { no: 25, type: "D", tex: "0.5\\left(0.6x+0.6\\right)-0.7\\left(0.2x-0.6\\right)=0.24", ans: -3, steps: ["5\\left(6x+6\\right)-7\\left(2x-6\\right)=24", "30x+30-14x+42=24", "16x=-48", "x=-3"] },
+  { no: 26, type: "D", tex: "0.9\\left(0.6x-5\\right)-0.3\\left(0.6x+0.8\\right)=0.3", ans: 14, steps: ["9\\left(6x-50\\right)-3\\left(6x+8\\right)=30", "54x-450-18x-24=30", "36x=504", "x=14"] },
+  { no: 27, type: "D", tex: "0.4\\left(0.3x-0.2\\right)-0.8\\left(0.2x-0.1\\right)=0.16", ans: -4, steps: ["4\\left(3x-2\\right)-8\\left(2x-1\\right)=16", "12x-8-16x+8=16", "-4x=16", "x=-4"] },
+  { no: 28, type: "D", tex: "0.7\\left(0.4x-6\\right)+0.4\\left(0.4x-7\\right)=-0.4", ans: 15, steps: ["7\\left(4x-60\\right)+4\\left(4x-70\\right)=-40", "28x-420+16x-280=-40", "44x=660", "x=15"] },
+  { no: 29, type: "D", tex: "0.7\\left(0.4x+4\\right)+0.8\\left(0.5x-0.2\\right)=0.6", ans: -3, steps: ["7\\left(4x+40\\right)+8\\left(5x-2\\right)=60", "28x+280+40x-16=60", "68x=-204", "x=-3"] },
+  { no: 30, type: "D", tex: "0.9\\left(0.7x+9\\right)+0.6\\left(0.5x+3\\right)=0.6", ans: -10, steps: ["9\\left(7x+90\\right)+6\\left(5x+30\\right)=60", "63x+810+30x+180=60", "93x=-930", "x=-10"] },
+];
+</script>
+
+<script>
+(function () {
+  const appEl = document.getElementById("app");
+  const modePrintBtn = document.getElementById("modePrint");
+  const modeRandomBtn = document.getElementById("modeRandom");
+  const modeSheetBtn = document.getElementById("modeSheet");
+  const modeHistoryBtn = document.getElementById("modeHistory");
+  const streakBadge = document.getElementById("streakBadge");
+  const statusText = document.getElementById("statusText");
+  const soundBtn = document.getElementById("soundBtn");
+  const darkBtn = document.getElementById("darkBtn");
+  const fsBtn = document.getElementById("fsBtn");
+  const problemNumEl = document.getElementById("problemNum");
+  const problemMathEl = document.getElementById("problemMath");
+  const instructionText = document.getElementById("instructionText");
+  const selectCounter = document.getElementById("selectCounter");
+  const choicesGrid = document.getElementById("choicesGrid");
+  const verdictText = document.getElementById("verdictText");
+  const chainMath = document.getElementById("chainMath");
+  const checkBtn = document.getElementById("checkBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const resultScore = document.getElementById("resultScore");
+  const resultSub = document.getElementById("resultSub");
+  const retryBtn = document.getElementById("retryBtn");
+  const toRandomBtn = document.getElementById("toRandomBtn");
+  const sheetGrid = document.getElementById("sheetGrid");
+  const sheetSelectAll = document.getElementById("sheetSelectAll");
+  const sheetClearAll = document.getElementById("sheetClearAll");
+  const sheetRandCount = document.getElementById("sheetRandCount");
+  const sheetRandBtn = document.getElementById("sheetRandBtn");
+  const sheetIncludeAns = document.getElementById("sheetIncludeAns");
+  const sheetIncludeSteps = document.getElementById("sheetIncludeSteps");
+  const sheetStepsLabel = document.getElementById("sheetStepsLabel");
+  const sheetPrintBtn = document.getElementById("sheetPrintBtn");
+  const printArea = document.getElementById("printArea");
+  const historyStats = document.getElementById("historyStats");
+  const histFilterAll = document.getElementById("histFilterAll");
+  const histFilterWrong = document.getElementById("histFilterWrong");
+  const histPrev = document.getElementById("histPrev");
+  const histNext = document.getElementById("histNext");
+  const histPage = document.getElementById("histPage");
+  const histClear = document.getElementById("histClear");
+  const historyList = document.getElementById("historyList");
+
+  const STORAGE_KEY = "mul10_100_state_v1";
+  const HIST_PER_PAGE = 8;
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { streak: 0, bestStreak: 0, soundOn: true, history: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        streak: Number.isInteger(parsed.streak) && parsed.streak >= 0 ? parsed.streak : 0,
+        bestStreak: Number.isInteger(parsed.bestStreak) && parsed.bestStreak >= 0 ? parsed.bestStreak : 0,
+        soundOn: typeof parsed.soundOn === "boolean" ? parsed.soundOn : true,
+        history: Array.isArray(parsed.history) ? parsed.history.slice(0, 200) : [],
+      };
+    } catch (_) {
+      return { streak: 0, bestStreak: 0, soundOn: true, history: [] };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ streak, bestStreak, soundOn, history }));
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  const saved = loadSavedState();
+  let mode = "print"; // "print" | "random" | "sheet" | "history"
+  let index = 0;
+  let score = 0;
+  let answeredCount = 0;
+  let current = null;
+  let selected = new Set();
+  let checked = false;
+  let sheetSelected = new Set();
+  let sheetBuilt = false;
+  let streak = saved.streak;
+  let bestStreak = saved.bestStreak;
+  let soundOn = saved.soundOn;
+  let history = saved.history;
+  let histFilter = "all"; // "all" | "wrong"
+  let histPageIdx = 0;
+  let autoNextTimer = null;
+  let clearConfirmTimer = null;
+  let audioCtx = null;
+
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playCorrectSound() {
+    if (!soundOn) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [
+      { freq: 880, start: 0, end: 0.11 },
+      { freq: 1318.5, start: 0.10, end: 0.38 },
+    ];
+    notes.forEach(({ freq, start, end }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + start);
+      gain.gain.setValueAtTime(0.001, now + start);
+      gain.gain.linearRampToValueAtTime(0.22, now + start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + end);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + start);
+      osc.stop(now + end + 0.02);
+    });
+  }
+
+  function playWrongSound() {
+    if (!soundOn) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const pulses = [
+      { freq: 175, start: 0, end: 0.13 },
+      { freq: 145, start: 0.16, end: 0.34 },
+    ];
+    pulses.forEach(({ freq, start, end }) => {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, now + start);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(600, now + start);
+      gain.gain.setValueAtTime(0.001, now + start);
+      gain.gain.linearRampToValueAtTime(0.16, now + start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + end);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + start);
+      osc.stop(now + end + 0.02);
+    });
+  }
+
+  function cancelAutoNext() {
+    if (autoNextTimer !== null) {
+      clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+  }
+
+  function resetClearConfirm() {
+    if (clearConfirmTimer !== null) {
+      clearTimeout(clearConfirmTimer);
+      clearConfirmTimer = null;
+    }
+    histClear.classList.remove("confirming");
+    histClear.textContent = "履歴を消去";
+  }
+
+  function updateStreakUI() {
+    streakBadge.innerHTML = `連続 <b>${streak}</b>（最高 ${bestStreak}）`;
+    streakBadge.classList.toggle("hot", streak > 0);
+  }
+
+  function updateSoundUI() {
+    soundBtn.textContent = soundOn ? "音 ON" : "音 OFF";
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+
+  function formatTimestamp(ts) {
+    const d = new Date(ts);
+    const mo = d.getMonth() + 1;
+    const da = d.getDate();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `${mo}/${da} ${hh}:${mm}`;
+  }
+
+  function renderHistory() {
+    const total = history.length;
+    const okCount = history.filter((item) => item.correct).length;
+    const pct = total > 0 ? Math.round((okCount / total) * 100) : 0;
+    historyStats.textContent = `全 ${total}問　正解 ${okCount}（${pct}%）　現在 ${streak}連続　最高 ${bestStreak}連続`;
+
+    const filtered = histFilter === "wrong" ? history.filter((item) => !item.correct) : history;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / HIST_PER_PAGE));
+    if (histPageIdx >= totalPages) histPageIdx = totalPages - 1;
+    if (histPageIdx < 0) histPageIdx = 0;
+
+    histFilterAll.classList.toggle("active", histFilter === "all");
+    histFilterWrong.classList.toggle("active", histFilter === "wrong");
+    histPage.textContent = `${histPageIdx + 1} / ${totalPages}`;
+    histPrev.disabled = histPageIdx <= 0;
+    histNext.disabled = histPageIdx >= totalPages - 1;
+    histClear.disabled = history.length === 0;
+
+    historyList.innerHTML = "";
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = histFilter === "wrong" ? "不正解の履歴はありません" : "まだ履歴がありません";
+      historyList.appendChild(empty);
+      return;
+    }
+
+    const slice = filtered.slice(histPageIdx * HIST_PER_PAGE, (histPageIdx + 1) * HIST_PER_PAGE);
+    slice.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "hist-row";
+
+      const mark = document.createElement("span");
+      mark.className = "hist-mark " + (item.correct ? "ok" : "ng");
+      mark.textContent = item.correct ? "○" : "×";
+      row.appendChild(mark);
+
+      const meta = document.createElement("span");
+      meta.className = "hist-meta";
+      const mLabel = item.mode === "random" ? "ランダム" : "プリント";
+      meta.textContent = `${mLabel} ${formatTimestamp(item.ts)}`;
+      row.appendChild(meta);
+
+      const prob = document.createElement("span");
+      prob.className = "hist-problem";
+      renderTex(item.problemTex || "", prob);
+      row.appendChild(prob);
+
+      const picked = document.createElement("span");
+      picked.className = "hist-picked";
+      (item.picked || []).forEach((p, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement("span");
+          sep.className = "hist-picked-sep";
+          sep.textContent = " , ";
+          picked.appendChild(sep);
+        }
+        const span = document.createElement("span");
+        span.className = p.ok ? "hist-picked-ok" : "hist-picked-ng";
+        renderTex(p.tex, span);
+        picked.appendChild(span);
+      });
+      row.appendChild(picked);
+
+      const st = document.createElement("span");
+      st.className = "hist-streak" + (item.correct ? " ok" : "");
+      st.textContent = item.correct ? `${item.streakAfter}連続` : "—";
+      row.appendChild(st);
+
+      historyList.appendChild(row);
+    });
+  }
+
+  function renderTex(tex, el) {
+    if (window.katex) {
+      katex.render(tex, el, { throwOnError: false });
+    } else {
+      el.textContent = tex;
+    }
+  }
+
+  function updateStatus() {
+    if (mode === "history") {
+      statusText.innerHTML = `全 <b>${history.length}</b> 件`;
+    } else if (mode === "sheet") {
+      statusText.innerHTML = `選択 <b>${sheetSelected.size}</b> / ${EQUATIONS.length}`;
+    } else if (mode === "print") {
+      const shown = Math.min(index + 1, FIXED_PROBLEMS.length);
+      statusText.innerHTML = `(${shown}) / ${FIXED_PROBLEMS.length}`;
+    } else {
+      statusText.innerHTML = `正解 <b>${score}</b> / ${answeredCount}`;
+    }
+  }
+
+  function updateSelectionUI() {
+    const need = current.needCount;
+    selectCounter.textContent = `選択 ${selected.size} / ${need}`;
+    selectCounter.classList.toggle("ready", selected.size === need);
+    checkBtn.disabled = checked || selected.size !== need;
+
+    const buttons = choicesGrid.querySelectorAll(".choice");
+    buttons.forEach((btn, i) => {
+      btn.classList.toggle("selected", !checked && selected.has(i));
+    });
+  }
+
+  function fitSpanInBox(container, span, reservePx, minPx) {
+    if (!container || !span) return;
+    container.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(container).fontSize);
+    const maxWidth = container.clientWidth - reservePx;
+    if (maxWidth <= 0) return;
+    while (span.scrollWidth > maxWidth && size > minPx) {
+      size -= 0.5;
+      container.style.fontSize = size + "px";
+    }
+  }
+
+  function fitChoice(btn) {
+    fitSpanInBox(btn, btn.querySelector(".choice-math"), 80, 12);
+  }
+
+  function fitAllChoices() {
+    if (mode === "history") return;
+    if (mode === "sheet") {
+      fitAllSheetTiles();
+      return;
+    }
+    choicesGrid.querySelectorAll(".choice").forEach(fitChoice);
+  }
+
+  function fitAllSheetTiles() {
+    sheetGrid.querySelectorAll(".eq-tile").forEach((tile) => {
+      const numEl = tile.querySelector(".eq-no");
+      const numW = numEl ? numEl.offsetWidth : 28;
+      fitSpanInBox(tile, tile.querySelector(".eq-math"), numW + 30, 8);
+    });
+  }
+
+  function updateSheetUI() {
+    const tiles = sheetGrid.querySelectorAll(".eq-tile");
+    tiles.forEach((tile, idx) => {
+      const isSel = sheetSelected.has(idx);
+      tile.classList.toggle("selected", isSel);
+      tile.setAttribute("aria-pressed", isSel ? "true" : "false");
+    });
+    sheetPrintBtn.disabled = sheetSelected.size === 0;
+    if (mode === "sheet") updateStatus();
+  }
+
+  function buildSheetGrid() {
+    if (sheetBuilt) return;
+    sheetBuilt = true;
+    sheetGrid.innerHTML = "";
+    EQUATIONS.forEach((eq, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "eq-tile";
+      btn.setAttribute("aria-pressed", "false");
+
+      const numSpan = document.createElement("span");
+      numSpan.className = "eq-no";
+      numSpan.textContent = `(${eq.no})`;
+      btn.appendChild(numSpan);
+
+      const mathSpan = document.createElement("span");
+      mathSpan.className = "eq-math";
+      renderTex(eq.tex, mathSpan);
+      btn.appendChild(mathSpan);
+
+      btn.addEventListener("click", () => {
+        if (sheetSelected.has(idx)) {
+          sheetSelected.delete(idx);
+        } else {
+          sheetSelected.add(idx);
+        }
+        updateSheetUI();
+      });
+
+      sheetGrid.appendChild(btn);
+    });
+  }
+
+  function buildPrintArea() {
+    const picked = Array.from(sheetSelected)
+      .sort((a, b) => a - b)
+      .map((idx) => EQUATIONS[idx]);
+
+    printArea.innerHTML = "";
+    if (picked.length === 0) return;
+
+    const perPage = 8;
+    for (let start = 0; start < picked.length; start += perPage) {
+      const chunk = picked.slice(start, start + perPage);
+      const page = document.createElement("div");
+      page.className = "print-page";
+
+      const header = document.createElement("div");
+      header.className = "print-header";
+      header.innerHTML = `<h1>方程式を解け</h1><div class="print-meta"><span class="print-line"></span>月<span class="print-line"></span>日　名前<span class="print-line name"></span></div>`;
+      page.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "print-problems";
+      chunk.forEach((eq, offset) => {
+        const cell = document.createElement("div");
+        cell.className = "print-cell";
+
+        const numEl = document.createElement("span");
+        numEl.className = "print-num";
+        numEl.textContent = `(${start + offset + 1})`;
+        cell.appendChild(numEl);
+
+        const eqEl = document.createElement("span");
+        eqEl.className = "print-eq";
+        renderTex(eq.tex, eqEl);
+        cell.appendChild(eqEl);
+
+        grid.appendChild(cell);
+      });
+      page.appendChild(grid);
+      printArea.appendChild(page);
+    }
+
+    if (sheetIncludeAns.checked) {
+      if (sheetIncludeSteps.checked) {
+        const ansPerPage = 12;
+        for (let start = 0; start < picked.length; start += ansPerPage) {
+          const chunk = picked.slice(start, start + ansPerPage);
+          const ansPage = document.createElement("div");
+          ansPage.className = "print-page";
+
+          const header = document.createElement("div");
+          header.className = "print-header";
+          header.innerHTML = `<h1>解答</h1><div class="print-meta">方程式（${picked.length}問）</div>`;
+          ansPage.appendChild(header);
+
+          const stepsGrid = document.createElement("div");
+          stepsGrid.className = "print-steps-grid";
+          chunk.forEach((eq, offset) => {
+            const item = document.createElement("div");
+            item.className = "print-step-item";
+
+            const numEl = document.createElement("span");
+            numEl.className = "print-num";
+            numEl.textContent = `(${start + offset + 1})`;
+            item.appendChild(numEl);
+
+            const linesEl = document.createElement("div");
+            linesEl.className = "print-step-lines";
+
+            [eq.tex].concat(eq.steps).forEach((lineTex) => {
+              const lineEl = document.createElement("div");
+              lineEl.className = "print-step-line";
+              renderTex(lineTex, lineEl);
+              linesEl.appendChild(lineEl);
+            });
+
+            item.appendChild(linesEl);
+            stepsGrid.appendChild(item);
+          });
+          ansPage.appendChild(stepsGrid);
+          printArea.appendChild(ansPage);
+        }
+      } else {
+        const ansPage = document.createElement("div");
+        ansPage.className = "print-page";
+
+        const header = document.createElement("div");
+        header.className = "print-header";
+        header.innerHTML = `<h1>解答</h1><div class="print-meta">方程式（${picked.length}問）</div>`;
+        ansPage.appendChild(header);
+
+        const ansGrid = document.createElement("div");
+        ansGrid.className = "print-answers";
+        picked.forEach((eq, i) => {
+          const item = document.createElement("div");
+          item.className = "print-ans-item";
+
+          const numEl = document.createElement("span");
+          numEl.className = "print-num";
+          numEl.textContent = `(${i + 1})`;
+          item.appendChild(numEl);
+
+          const mathEl = document.createElement("span");
+          mathEl.className = "print-ans-math";
+          renderTex(`x = ${eq.ans}`, mathEl);
+          item.appendChild(mathEl);
+
+          ansGrid.appendChild(item);
+        });
+        ansPage.appendChild(ansGrid);
+        printArea.appendChild(ansPage);
+      }
+    }
+  }
+
+  function loadQuestion() {
+    cancelAutoNext();
+    appEl.classList.remove("finished");
+    checked = false;
+    selected = new Set();
+
+    const problem = mode === "print" ? FIXED_PROBLEMS[index] : makeRandomProblem();
+    current = generateQuestion(problem);
+
+    problemNumEl.textContent = mode === "print" ? `(${index + 1})` : "";
+    renderTex(current.problemTex, problemMathEl);
+    instructionText.innerHTML = `正しい式を <span class="need-count">${current.needCount}つ</span> 選ぼう`;
+
+    verdictText.textContent = "";
+    verdictText.className = "verdict";
+    chainMath.innerHTML = "";
+    checkBtn.style.display = "";
+    checkBtn.disabled = true;
+    nextBtn.style.display = "none";
+
+    choicesGrid.innerHTML = "";
+    current.choices.forEach((choice, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      btn.setAttribute("aria-pressed", "false");
+
+      const keyHint = document.createElement("span");
+      keyHint.className = "key-hint";
+      keyHint.textContent = String(i + 1);
+      btn.appendChild(keyHint);
+
+      const mathSpan = document.createElement("span");
+      mathSpan.className = "choice-math";
+      renderTex(current.problemTex + " = " + choice.tex, mathSpan);
+      btn.appendChild(mathSpan);
+
+      const markSpan = document.createElement("span");
+      markSpan.className = "mark";
+      btn.appendChild(markSpan);
+
+      btn.addEventListener("click", () => toggleChoice(i, btn));
+      choicesGrid.appendChild(btn);
+    });
+
+    updateStatus();
+    updateSelectionUI();
+    requestAnimationFrame(fitAllChoices);
+  }
+
+  function toggleChoice(i, btnEl) {
+    if (checked || !current) return;
+    if (selected.has(i)) {
+      selected.delete(i);
+    } else {
+      if (selected.size >= current.needCount) {
+        if (btnEl) {
+          btnEl.classList.remove("shake");
+          void btnEl.offsetWidth;
+          btnEl.classList.add("shake");
+        }
+        return;
+      }
+      selected.add(i);
+    }
+    const buttons = choicesGrid.querySelectorAll(".choice");
+    buttons.forEach((b, idx) => {
+      b.setAttribute("aria-pressed", selected.has(idx) ? "true" : "false");
+    });
+    updateSelectionUI();
+  }
+
+  function checkAnswer() {
+    if (checked || !current || selected.size !== current.needCount) return;
+    checked = true;
+
+    let allCorrect = true;
+    const buttons = choicesGrid.querySelectorAll(".choice");
+    current.choices.forEach((choice, i) => {
+      const btn = buttons[i];
+      const mark = btn.querySelector(".mark");
+      const picked = selected.has(i);
+      btn.disabled = true;
+      btn.classList.remove("selected");
+
+      if (picked && choice.isCorrect) {
+        btn.classList.add("correct-picked");
+        mark.textContent = "○";
+      } else if (picked && !choice.isCorrect) {
+        btn.classList.add("wrong-picked");
+        mark.textContent = "×";
+        allCorrect = false;
+      } else if (!picked && choice.isCorrect) {
+        btn.classList.add("correct-missed");
+        mark.textContent = "○";
+        allCorrect = false;
+      } else {
+        btn.classList.add("dimmed");
+      }
+    });
+
+    answeredCount += 1;
+    if (allCorrect) {
+      score += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+    } else {
+      streak = 0;
+    }
+
+    history.unshift({
+      ts: Date.now(),
+      mode,
+      problemTex: current.problemTex,
+      correct: allCorrect,
+      picked: Array.from(selected).sort((a, b) => a - b).map((idx) => ({
+        tex: current.choices[idx].tex,
+        ok: current.choices[idx].isCorrect,
+      })),
+      streakAfter: streak,
+    });
+    if (history.length > 200) history.length = 200;
+    saveState();
+    updateStreakUI();
+
+    if (allCorrect) {
+      playCorrectSound();
+    } else {
+      playWrongSound();
+    }
+
+    verdictText.textContent = allCorrect ? "○ 正解！" : "× もう一度確認しよう";
+    verdictText.className = "verdict " + (allCorrect ? "ok" : "ng");
+    renderTex(current.chainTex, chainMath);
+
+    checkBtn.style.display = "none";
+    nextBtn.textContent = (mode === "print" && index === FIXED_PROBLEMS.length - 1) ? "結果を見る" : "次へ";
+    nextBtn.style.display = "";
+    updateStatus();
+
+    if (allCorrect) {
+      cancelAutoNext();
+      autoNextTimer = setTimeout(() => {
+        autoNextTimer = null;
+        goNext();
+      }, 1000);
+    }
+  }
+
+  function goNext() {
+    cancelAutoNext();
+    if (!checked) return;
+    if (mode === "print") {
+      if (index + 1 >= FIXED_PROBLEMS.length) {
+        appEl.classList.add("finished");
+        resultScore.textContent = `${FIXED_PROBLEMS.length}問中 ${score}問正解`;
+        resultSub.textContent = `現在の連続正解: ${streak}　最高連続正解: ${bestStreak}`;
+        statusText.innerHTML = `完了`;
+        return;
+      }
+      index += 1;
+    }
+    loadQuestion();
+  }
+
+  function switchMode(newMode) {
+    cancelAutoNext();
+    resetClearConfirm();
+    mode = newMode;
+    index = 0;
+    score = 0;
+    answeredCount = 0;
+    modePrintBtn.classList.toggle("active", mode === "print");
+    modeRandomBtn.classList.toggle("active", mode === "random");
+    modeSheetBtn.classList.toggle("active", mode === "sheet");
+    modeHistoryBtn.classList.toggle("active", mode === "history");
+    appEl.classList.toggle("sheet", mode === "sheet");
+    appEl.classList.toggle("history", mode === "history");
+    streakBadge.style.display = (mode === "print" || mode === "random") ? "" : "none";
+
+    if (mode === "sheet") {
+      appEl.classList.remove("finished");
+      buildSheetGrid();
+      updateSheetUI();
+      requestAnimationFrame(fitAllSheetTiles);
+    } else if (mode === "history") {
+      appEl.classList.remove("finished");
+      histPageIdx = 0;
+      renderHistory();
+      updateStatus();
+    } else {
+      loadQuestion();
+    }
+  }
+
+  modePrintBtn.addEventListener("click", () => switchMode("print"));
+  modeRandomBtn.addEventListener("click", () => switchMode("random"));
+  modeSheetBtn.addEventListener("click", () => switchMode("sheet"));
+  modeHistoryBtn.addEventListener("click", () => switchMode("history"));
+  checkBtn.addEventListener("click", checkAnswer);
+  nextBtn.addEventListener("click", goNext);
+  retryBtn.addEventListener("click", () => switchMode("print"));
+  toRandomBtn.addEventListener("click", () => switchMode("random"));
+
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    updateSoundUI();
+    saveState();
+    if (soundOn) playCorrectSound();
+  });
+
+  histFilterAll.addEventListener("click", () => {
+    histFilter = "all";
+    histPageIdx = 0;
+    renderHistory();
+  });
+
+  histFilterWrong.addEventListener("click", () => {
+    histFilter = "wrong";
+    histPageIdx = 0;
+    renderHistory();
+  });
+
+  histPrev.addEventListener("click", () => {
+    if (histPageIdx > 0) {
+      histPageIdx -= 1;
+      renderHistory();
+    }
+  });
+
+  histNext.addEventListener("click", () => {
+    histPageIdx += 1;
+    renderHistory();
+  });
+
+  histClear.addEventListener("click", () => {
+    if (history.length === 0) return;
+    if (!histClear.classList.contains("confirming")) {
+      histClear.classList.add("confirming");
+      histClear.textContent = "本当に消す？";
+      clearConfirmTimer = setTimeout(resetClearConfirm, 3000);
+      return;
+    }
+    resetClearConfirm();
+    history = [];
+    streak = 0;
+    bestStreak = 0;
+    histPageIdx = 0;
+    saveState();
+    updateStreakUI();
+    renderHistory();
+    updateStatus();
+  });
+
+  sheetSelectAll.addEventListener("click", () => {
+    sheetSelected = new Set(EQUATIONS.map((_, i) => i));
+    updateSheetUI();
+  });
+
+  sheetClearAll.addEventListener("click", () => {
+    sheetSelected = new Set();
+    updateSheetUI();
+  });
+
+  sheetRandBtn.addEventListener("click", () => {
+    let n = parseInt(sheetRandCount.value, 10);
+    if (!Number.isFinite(n) || n < 1) n = 1;
+    if (n > EQUATIONS.length) n = EQUATIONS.length;
+    sheetRandCount.value = String(n);
+    const indices = shuffle(EQUATIONS.map((_, i) => i)).slice(0, n);
+    sheetSelected = new Set(indices);
+    updateSheetUI();
+  });
+
+  function syncStepsCheckbox() {
+    const enabled = sheetIncludeAns.checked;
+    sheetIncludeSteps.disabled = !enabled;
+    sheetStepsLabel.classList.toggle("disabled", !enabled);
+  }
+  sheetIncludeAns.addEventListener("change", syncStepsCheckbox);
+  syncStepsCheckbox();
+
+  sheetPrintBtn.addEventListener("click", () => {
+    if (sheetSelected.size === 0) return;
+    buildPrintArea();
+    window.print();
+  });
+
+  darkBtn.addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark");
+    darkBtn.textContent = isDark ? "ライト" : "ダーク";
+  });
+
+  function updateFsLabel() {
+    fsBtn.textContent = document.fullscreenElement ? "元に戻す" : "全画面";
+  }
+
+  fsBtn.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    updateFsLabel();
+    requestAnimationFrame(fitAllChoices);
+  });
+  window.addEventListener("resize", () => requestAnimationFrame(fitAllChoices));
+
+  document.addEventListener("keydown", (e) => {
+    if (mode === "sheet" || mode === "history") return;
+    if (appEl.classList.contains("finished")) {
+      if (e.key === "Enter") switchMode("print");
+      return;
+    }
+    if (e.key >= "1" && e.key <= "6") {
+      const idx = Number(e.key) - 1;
+      const btn = choicesGrid.querySelectorAll(".choice")[idx];
+      if (btn) toggleChoice(idx, btn);
+    } else if (e.key === "Enter") {
+      if (!checked && selected.size === current.needCount) {
+        checkAnswer();
+      } else if (checked) {
+        goNext();
+      }
+    }
+  });
+
+  // 初回描画（KaTeXロード失敗時でも動作する）
+  updateStreakUI();
+  updateSoundUI();
+  if (new URLSearchParams(location.search).has("printtest")) {
+    switchMode("sheet");
+    sheetSelected = new Set(EQUATIONS.map((_, i) => i));
+    sheetIncludeAns.checked = true;
+    sheetIncludeSteps.checked = true;
+    syncStepsCheckbox();
+    updateSheetUI();
+    buildPrintArea();
+  } else {
+    loadQuestion();
+  }
+})();
+</script>
+</body>
+</html>
