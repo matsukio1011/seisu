@@ -202,10 +202,43 @@
 
   .instruction-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: clamp(14px, 2vw, 28px);
+    gap: clamp(10px, 1.8vw, 24px);
     font-size: clamp(1.05rem, 2.3vh, 1.45rem);
+  }
+
+  .mult-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    box-shadow: var(--shadow);
+  }
+
+  .mult-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: clamp(0.82rem, 1.55vh, 0.98rem);
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .mult-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  .mult-btn.active {
+    background: var(--accent);
+    color: var(--btn-text);
   }
 
   .need-count {
@@ -1009,6 +1042,11 @@
       <span id="problemMath"></span>
     </div>
     <div class="instruction-row">
+      <div class="mult-switch" id="multSwitch" role="group" aria-label="倍率切替">
+        <button class="mult-btn" data-mult="10" type="button" aria-pressed="false">10倍</button>
+        <button class="mult-btn" data-mult="100" type="button" aria-pressed="false">100倍</button>
+        <button class="mult-btn active" data-mult="both" type="button" aria-pressed="true">両方</button>
+      </div>
       <span id="instructionText">正しい式を <span class="need-count">2つ</span> 選ぼう</span>
       <span class="select-counter" id="selectCounter">選択 0 / 2</span>
     </div>
@@ -1032,6 +1070,7 @@
     <div class="result-sub" id="resultSub"></div>
     <div class="actions">
       <button class="primary-btn" id="retryBtn" type="button">もう一度</button>
+      <button class="primary-btn" id="switchMultResultBtn" type="button" style="display:none;background:var(--surface);color:var(--text);border:2px solid var(--border);"></button>
       <button class="primary-btn" id="toRandomBtn" type="button" style="background:var(--surface);color:var(--text);border:2px solid var(--border);">ランダムへ</button>
     </div>
   </section>
@@ -1093,6 +1132,12 @@ const FIXED_PROBLEMS = [
   { a: 500, b: 200, c: -3000, m: 2 }, // (7) 0.5(0.2x-3)×100
   { a: 700, b: 400, c: 5000, m: 2 },  // (8) 0.7(0.4x+5)×100
 ];
+
+function getPrintProblems(multMode = "both") {
+  if (multMode === "10") return FIXED_PROBLEMS.filter((p) => p.m === 1);
+  if (multMode === "100") return FIXED_PROBLEMS.filter((p) => p.m === 2);
+  return FIXED_PROBLEMS;
+}
 
 function pow10(n) {
   let r = 1;
@@ -1172,13 +1217,13 @@ function shuffle(arr, rng = Math.random) {
   return out;
 }
 
-function makeRandomProblem(rng = Math.random) {
+function makeRandomProblem(rng = Math.random, multMode = "both") {
   const a = randInt(2, 9, rng) * 100; // 0.2〜0.9
   const b = randInt(2, 9, rng) * 100; // 0.2〜0.9
   const sign = rng() < 0.5 ? -1 : 1;
   const isDecimal = rng() < 0.5;
   const c = sign * randInt(1, 9, rng) * (isDecimal ? 100 : 1000); // ±0.1〜0.9 または ±1〜9
-  const m = rng() < 0.5 ? 1 : 2;
+  const m = multMode === "10" ? 1 : (multMode === "100" ? 2 : (rng() < 0.5 ? 1 : 2));
   return { a, b, c, m };
 }
 
@@ -1318,6 +1363,8 @@ const EQUATIONS = [
   const modeRandomBtn = document.getElementById("modeRandom");
   const modeSheetBtn = document.getElementById("modeSheet");
   const modeHistoryBtn = document.getElementById("modeHistory");
+  const multBtns = document.querySelectorAll(".mult-btn");
+  const switchMultResultBtn = document.getElementById("switchMultResultBtn");
   const streakBadge = document.getElementById("streakBadge");
   const statusText = document.getElementById("statusText");
   const soundBtn = document.getElementById("soundBtn");
@@ -1361,22 +1408,24 @@ const EQUATIONS = [
   function loadSavedState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { streak: 0, bestStreak: 0, soundOn: true, history: [] };
+      if (!raw) return { streak: 0, bestStreak: 0, soundOn: true, multMode: "both", history: [] };
       const parsed = JSON.parse(raw);
+      const multMode = parsed.multMode === "10" || parsed.multMode === "100" || parsed.multMode === "both" ? parsed.multMode : "both";
       return {
         streak: Number.isInteger(parsed.streak) && parsed.streak >= 0 ? parsed.streak : 0,
         bestStreak: Number.isInteger(parsed.bestStreak) && parsed.bestStreak >= 0 ? parsed.bestStreak : 0,
         soundOn: typeof parsed.soundOn === "boolean" ? parsed.soundOn : true,
+        multMode,
         history: Array.isArray(parsed.history) ? parsed.history.slice(0, 200) : [],
       };
     } catch (_) {
-      return { streak: 0, bestStreak: 0, soundOn: true, history: [] };
+      return { streak: 0, bestStreak: 0, soundOn: true, multMode: "both", history: [] };
     }
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ streak, bestStreak, soundOn, history }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ streak, bestStreak, soundOn, multMode, history }));
     } catch (_) {
       // ignore storage errors
     }
@@ -1384,6 +1433,7 @@ const EQUATIONS = [
 
   const saved = loadSavedState();
   let mode = "print"; // "print" | "random" | "sheet" | "history"
+  let multMode = saved.multMode; // "10" | "100" | "both"
   let index = 0;
   let score = 0;
   let answeredCount = 0;
@@ -1491,6 +1541,31 @@ const EQUATIONS = [
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
   }
 
+  function updateMultUI() {
+    multBtns.forEach((btn) => {
+      const active = btn.dataset.mult === multMode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function setMultMode(newMult) {
+    if (newMult !== "10" && newMult !== "100" && newMult !== "both") return;
+    if (newMult === multMode && !appEl.classList.contains("finished")) return;
+    cancelAutoNext();
+    multMode = newMult;
+    saveState();
+    updateMultUI();
+    if (mode === "print") {
+      index = 0;
+      score = 0;
+      answeredCount = 0;
+      loadQuestion();
+    } else if (mode === "random") {
+      loadQuestion();
+    }
+  }
+
   function formatTimestamp(ts) {
     const d = new Date(ts);
     const mo = d.getMonth() + 1;
@@ -1587,8 +1662,9 @@ const EQUATIONS = [
     } else if (mode === "sheet") {
       statusText.innerHTML = `選択 <b>${sheetSelected.size}</b> / ${EQUATIONS.length}`;
     } else if (mode === "print") {
-      const shown = Math.min(index + 1, FIXED_PROBLEMS.length);
-      statusText.innerHTML = `(${shown}) / ${FIXED_PROBLEMS.length}`;
+      const printProblems = getPrintProblems(multMode);
+      const shown = Math.min(index + 1, printProblems.length);
+      statusText.innerHTML = `(${shown}) / ${printProblems.length}`;
     } else {
       statusText.innerHTML = `正解 <b>${score}</b> / ${answeredCount}`;
     }
@@ -1803,7 +1879,8 @@ const EQUATIONS = [
     checked = false;
     selected = new Set();
 
-    const problem = mode === "print" ? FIXED_PROBLEMS[index] : makeRandomProblem();
+    const printProblems = getPrintProblems(multMode);
+    const problem = mode === "print" ? printProblems[index] : makeRandomProblem(Math.random, multMode);
     current = generateQuestion(problem);
 
     problemNumEl.textContent = mode === "print" ? `(${index + 1})` : "";
@@ -1933,7 +2010,8 @@ const EQUATIONS = [
     renderTex(current.chainTex, chainMath);
 
     checkBtn.style.display = "none";
-    nextBtn.textContent = (mode === "print" && index === FIXED_PROBLEMS.length - 1) ? "結果を見る" : "次へ";
+    const printProblems = getPrintProblems(multMode);
+    nextBtn.textContent = (mode === "print" && index === printProblems.length - 1) ? "結果を見る" : "次へ";
     nextBtn.style.display = "";
     updateStatus();
 
@@ -1950,10 +2028,22 @@ const EQUATIONS = [
     cancelAutoNext();
     if (!checked) return;
     if (mode === "print") {
-      if (index + 1 >= FIXED_PROBLEMS.length) {
+      const printProblems = getPrintProblems(multMode);
+      if (index + 1 >= printProblems.length) {
         appEl.classList.add("finished");
-        resultScore.textContent = `${FIXED_PROBLEMS.length}問中 ${score}問正解`;
+        resultScore.textContent = `${printProblems.length}問中 ${score}問正解`;
         resultSub.textContent = `現在の連続正解: ${streak}　最高連続正解: ${bestStreak}`;
+        if (multMode === "10") {
+          switchMultResultBtn.textContent = "100倍へ";
+          switchMultResultBtn.dataset.targetMult = "100";
+          switchMultResultBtn.style.display = "";
+        } else if (multMode === "100") {
+          switchMultResultBtn.textContent = "10倍へ";
+          switchMultResultBtn.dataset.targetMult = "10";
+          switchMultResultBtn.style.display = "";
+        } else {
+          switchMultResultBtn.style.display = "none";
+        }
         statusText.innerHTML = `完了`;
         return;
       }
@@ -1996,6 +2086,13 @@ const EQUATIONS = [
   modeRandomBtn.addEventListener("click", () => switchMode("random"));
   modeSheetBtn.addEventListener("click", () => switchMode("sheet"));
   modeHistoryBtn.addEventListener("click", () => switchMode("history"));
+  multBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setMultMode(btn.dataset.mult));
+  });
+  switchMultResultBtn.addEventListener("click", () => {
+    const target = switchMultResultBtn.dataset.targetMult;
+    if (target) setMultMode(target);
+  });
   checkBtn.addEventListener("click", checkAnswer);
   nextBtn.addEventListener("click", goNext);
   retryBtn.addEventListener("click", () => switchMode("print"));
@@ -2131,6 +2228,7 @@ const EQUATIONS = [
   // 初回描画（KaTeXロード失敗時でも動作する）
   updateStreakUI();
   updateSoundUI();
+  updateMultUI();
   if (new URLSearchParams(location.search).has("printtest")) {
     switchMode("sheet");
     sheetSelected = new Set(EQUATIONS.map((_, i) => i));
